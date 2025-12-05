@@ -1,87 +1,103 @@
+import { checkWallCollision } from "../game/world";
+
 export default class Character {
-    constructor(x, y) {
-        this.x = x;
-        this.y = y;
-        this.width = 32;  // Hochskaliert von 16px
-        this.height = 32;
-        this.speed = 2;
-        
-        // 0:Rechts, 1:Oben, 2:Links, 3:Unten
-        this.direction = 3; 
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.width = 25;
+    this.height = 25;
+    this.speed = 2;
+    this.direction = 3;
 
-        // --- BILDER LADEN ---
-        this.loaded = false;
-        
-        this.idleImage = new Image();
-        this.idleImage.src = './Characters_free/Adam_idle_16x16.png'; // Pfad prüfen!
+    // --- BILDER LADEN ---
+    this.loaded = false;
+    this.idleImage = new Image();
+    this.idleImage.src = 'src/assets/characters/Adam_idle_16x16.png';
+    this.runImage = new Image();
+    this.runImage.src = 'src/assets/characters/Adam_run_16x16.png';
 
-        this.runImage = new Image();
-        this.runImage.src = './Characters_free/Adam_run_16x16.png'; // Pfad prüfen!
+    // Warten bis beide Bilder geladen sind
+    let imagesLoaded = 0;
+    const onImageLoad = () => {
+      imagesLoaded++;
+   
+      if (imagesLoaded === 2) this.loaded = true;
+    };
+    this.idleImage.onload = onImageLoad;
+    this.runImage.onload = onImageLoad;
 
-        // Warten bis beide Bilder geladen sind
-        let imagesLoaded = 0;
-        const onImageLoad = () => {
-            imagesLoaded++;
-            if (imagesLoaded === 2) this.loaded = true;
-        };
-        this.idleImage.onload = onImageLoad;
-        this.runImage.onload = onImageLoad;
+    // --- ANIMATION ---
+    this.isMoving = false;
+    this.currentFrame = 0;
+    this.frameTimer = 0;
+    this.frameSpeed = 7;
+    this.framesPerDirection = 6;
+  }
 
-        // --- ANIMATION ---
-        this.isMoving = false;
-        this.currentFrame = 0;   
-        this.frameTimer = 0;     
-        this.frameSpeed = 7; // Geschwindigkeit der Animation
-        this.framesPerDirection = 6; // Frames pro Laufrichtung im Sprite
+  update(keys) {
+    this.isMoving = false;
+    
+    // Velocity berechnen basierend auf Tasteneingabe
+    let velocityX = 0;
+    let velocityY = 0;
+
+    if (keys['w']) { velocityY = -this.speed; this.direction = 1; this.isMoving = true; }
+    if (keys['s']) { velocityY = this.speed; this.direction = 3; this.isMoving = true; }
+    if (keys['a']) { velocityX = -this.speed; this.direction = 2; this.isMoving = true; }
+    if (keys['d']) { velocityX = this.speed; this.direction = 0; this.isMoving = true; }
+
+    // Neue Position berechnen
+    const newX = this.x + velocityX;
+    const newY = this.y + velocityY;
+
+    // Kollisionsprüfung - X und Y separat prüfen für besseres Sliding
+    if (!checkWallCollision(newX, this.y, this.width, this.height)) {
+      this.x = newX;
+    }
+    if (!checkWallCollision(this.x, newY, this.width, this.height)) {
+      this.y = newY;
     }
 
-    update(keys) {
-        this.isMoving = false;
-
-        // WASD Steuerung
-        if (keys['w']) { this.y -= this.speed; this.direction = 1; this.isMoving = true; }
-        if (keys['s']) { this.y += this.speed; this.direction = 3; this.isMoving = true; }
-        if (keys['a']) { this.x -= this.speed; this.direction = 2; this.isMoving = true; }
-        if (keys['d']) { this.x += this.speed; this.direction = 0; this.isMoving = true; }
-
-        // Animation berechnen
-        if (this.isMoving) {
-            this.frameTimer++;
-            if (this.frameTimer > this.frameSpeed) {
-                this.frameTimer = 0;
-                this.currentFrame++;
-                if (this.currentFrame >= this.framesPerDirection) {
-                    this.currentFrame = 0;
-                }
-            }
-        } else {
-            this.currentFrame = 0;
-            this.frameTimer = 0;
+    // Animation berechnen
+    if (this.isMoving) {
+      this.frameTimer++;
+      if (this.frameTimer > this.frameSpeed) {
+        this.frameTimer = 0;
+        this.currentFrame++;
+        if (this.currentFrame >= this.framesPerDirection) {
+          this.currentFrame = 0;
         }
+      }
+    } else {
+      this.currentFrame = 0;
+      this.frameTimer = 0;
+    }
+  }
+
+  draw(ctx) {
+    if (!this.loaded) return;
+
+    const frameWidth = 16;
+    const frameHeight = 32;
+
+    let imgToDraw;
+    let srcX = 0;
+    let srcY = 0;
+
+    if (this.isMoving) {
+      imgToDraw = this.runImage;
+      const totalFrameIndex =
+        (this.direction * this.framesPerDirection) + this.currentFrame;
+      srcX = totalFrameIndex * frameWidth;
+    } else {
+      imgToDraw = this.idleImage;
+      srcX = this.direction * frameWidth;
     }
 
-    draw(ctx) {
-        if (!this.loaded) return;
-
-        const frameSize = 16; 
-        let imgToDraw;
-        let srcX;
-
-        if (this.isMoving) {
-            imgToDraw = this.runImage;
-            // Berechnung: (Richtung * AnzahlFrames + AktuellerFrame) * PixelGröße
-            const totalFrameIndex = (this.direction * this.framesPerDirection) + this.currentFrame;
-            srcX = totalFrameIndex * frameSize;
-        } else {
-            imgToDraw = this.idleImage;
-            // Idle: Einfache Berechnung nach Richtung
-            srcX = this.direction * frameSize;
-        }
-
-        ctx.drawImage(
-            imgToDraw,
-            srcX, 0, frameSize, frameSize, // Quelle
-            this.x, this.y, this.width, this.height // Ziel
-        );
-    }
+    ctx.drawImage(
+      imgToDraw,
+      srcX, srcY, frameWidth, frameHeight,
+      this.x, this.y, this.width, this.height
+    );
+  }
 }

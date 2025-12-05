@@ -34,21 +34,20 @@ header {
 
 /* 2. Der Container für das Spiel */
 #game-container {
-    /* ZENTRIERUNG DES CANVAS IM CONTAINER */
     display: flex;
     justify-content: center;
     align-items: center;
 
     /* OPTIK (Rahmen um das Spiel) */
     border: 5px solid #ecf0f1;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5); /* Ein schöner Schatten */
-    background-color: #000; /* Schwarz hinter dem Canvas */
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    background-color: #000;
 
     /* SCROLLBALKEN, falls die Map größer als der Bildschirm ist */
     flex: 1;
     min-width: 0;
-    max-height: 80vh; /* Maximal 80% der Bildschirmhöhe */
-    overflow: auto;   /* Scrollbalken anzeigen, wenn nötig */
+    max-height: 80vh;
+    overflow: auto;
 }
 
 /* 3. Der Canvas selbst */
@@ -109,7 +108,7 @@ canvas {
 
 /* CodeMirror 6 Styling */
 #code-editor {
-    height: 70vh;
+    height: 50vh;
     border: 2px solid #444;
     border-radius: 3px;
     overflow: auto;
@@ -122,4 +121,81 @@ canvas {
 
 #code-editor .cm-scroller {
     overflow: auto;
+}
+
+/* Array Panel Styling */
+#array-panel {
+    background: rgba(30, 30, 30, 0.95);
+    border: 3px solid #667eea;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.7);
+    font-family: 'Courier New', monospace;
+}
+
+.array-panel-header {
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+}
+
+#array-object-name {
+    color: #667eea;
+    font-weight: bold;
+    font-size: 16px;
+    text-transform: lowercase;
+}
+
+#array-content {
+    padding: 12px;
+    min-height: 0; 
+    max-height: 200px;
+    overflow-y: auto;
+    overflow: hidden; 
+}
+
+.array-display {
+    padding: 5px;
+        display:flex;
+        flex-direction: column;
+          gap: 15px;     
+}
+.array-block {
+    border-bottom: 1px solid #444; /* Trennlinie zwischen Objekten */
+    padding-bottom: 10px;
+}
+#array-content .empty-hint {
+    color: #888;
+    font-size: 12px;
+    font-style: italic;
+
+
+}
+
+#array-content .array-display {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#array-content .array-bracket {
+    color: #4a9eff;
+    font-weight: bold;
+}
+
+#array-content .array-item {
+    color: #7fff7f;
+    margin-left: 16px;
+    display: block;
+}
+
+#array-content .array-index {
+    color: #888;
+    font-size: 11px;
+    margin-right: 8px;
+}
+
+#array-content .array-name {
+    color: #ff9f4a;
+    font-weight: bold;
 }

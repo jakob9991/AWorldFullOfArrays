@@ -1,0 +1,28 @@
+{
+  "id": "level1_push_intro",
+  "title": "Level 1: Kleidung in den Schrank schieben",
+  "description": "Benutze push(), um Kleidung vom Boden in den Schrank zu legen.",
+  "hint": "Beispiel: wardrobe.push(floor[0]);",
+
+  "initialVariables": {
+    "x": 100,
+    "y": 100
+  },
+
+  "arrays": [
+    {
+      "name": "wardrobe",
+      "label": "Wardrobe",
+      "items": []
+    },
+    {
+      "name": "floor",
+      "label": "Floor",
+      "items": ["Hut", "Jacke", "Socke"]
+    }
+  ],
+
+  "allowedIdentifiers": ["wardrobe", "floor"],
+  "allowedMethods": ["push"],
+  "startCode": "wardrobe.push(floor[0]);"
+}

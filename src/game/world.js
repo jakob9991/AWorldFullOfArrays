@@ -1,0 +1,426 @@
+// src/game/world.js
+import Character from '../entities/Character.js';
+import gsap from 'gsap';
+let canvas, ctx;
+let mapData = null;
+let adam = null;
+const keys = {};
+const loadedImages = [];
+const tilesetData = [];
+let isEditorFocused = false;
+
+// Interaktive Objekte aus dem Objects-Layer
+let interactiveObjects = [];
+
+// Config
+const mapFile = '/maps/schlafzimmer.tmj';
+const tilesetFolder = '/tileset/';
+
+// Tileset-Bilder (Reihenfolge muss zu firstgid in TMJ passen!)
+const tilesetImages = [
+  { file: 'boden_waende.png', columns: 17, tileWidth: 32, tileHeight: 32 },
+  { file: 'interiors_2.png', columns: 8, tileWidth: 32, tileHeight: 32 },
+  { file: 'interiors.png', columns: 16, tileWidth: 32, tileHeight: 32 },
+];
+
+// Layer-Konfiguration
+const layerConfig = {
+  'Floor': { visible: true, collision: false },
+  'Walls': { visible: true, collision: false },
+  'Möbel': { visible: true, collision: false },
+  'Gegenstände': { visible: true, collision: false },
+  'Roof': { visible: true, collision: false },
+  'Collision': { visible: false, collision: true },
+};
+
+// Kollisions-Rechtecke aus Object-Layer
+let collisionRects = [];
+
+export async function initWorld(canvasElement) {
+  canvas = canvasElement;
+  ctx = canvas.getContext('2d');
+
+  // Map laden
+  const response = await fetch(mapFile);
+  mapData = await response.json();
+
+  canvas.width = mapData.width * mapData.tilewidth;
+  canvas.height = mapData.height * mapData.tileheight;
+
+  await loadTilesetImages();
+
+  // Kollisions-Rechtecke laden (aus Object-Layer)
+  loadCollisionRects();
+
+  // Interaktive Objekte laden
+  loadInteractiveObjects();
+
+  adam = new Character(200, 200);
+  setupKeyboard();
+  gameLoop();
+}
+
+export function setEditorFocused(value) {
+  isEditorFocused = value;
+}
+
+export function getWorldState() {
+  return { canvas, ctx, mapData, adam, keys, collisionRects, interactiveObjects };
+}
+
+// Prüft ob eine Position mit einem Kollisions-Rechteck kollidiert
+export function checkWallCollision(x, y, width, height) {
+  for (const rect of collisionRects) {
+    // AABB Collision Check
+    if (x < rect.x + rect.width &&
+      x + width > rect.x &&
+      y < rect.y + rect.height &&
+      y + height > rect.y) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Findet das Objekt vor dem Spieler basierend auf Blickrichtung
+export function getObjectInFront(playerX, playerY, playerWidth, playerHeight, direction) {
+  // Offset basierend auf Blickrichtung
+  // direction: 0=rechts, 1=oben, 2=links, 3=unten
+  const checkDistance = 16; // Wie weit vor dem Spieler prüfen
+
+  let checkX = playerX + playerWidth / 2;
+  let checkY = playerY + playerHeight / 2;
+
+  switch (direction) {
+    case 0: // rechts
+      checkX += playerWidth / 2 + checkDistance;
+      break;
+    case 1: // oben
+      checkY -= playerHeight / 2 + checkDistance;
+      break;
+    case 2: // links
+      checkX -= playerWidth / 2 + checkDistance;
+      break;
+    case 3: // unten
+      checkY += playerHeight / 2 + checkDistance;
+      break;
+  }
+  let objects = [];
+  // Prüfe ob ein interaktives Objekt an dieser Position ist
+  for (const obj of interactiveObjects) {
+    const objLeft = obj.x;
+    const objRight = obj.x + obj.width;
+    const objTop = obj.y;
+    const objBottom = obj.y + obj.height;
+
+    if (checkX >= objLeft && checkX <= objRight &&
+      checkY >= objTop && checkY <= objBottom) {
+
+      objects.push(obj)
+    }
+
+  }
+
+
+  return objects;
+}
+
+// Lädt alle interaktiven Objekte aus dem Gegenstände-Layer
+function loadInteractiveObjects() {
+  interactiveObjects = [];
+
+  const objectLayer = mapData.layers.find(l => l.name === 'Gegenstände');
+  if (!objectLayer || !objectLayer.objects) {
+    console.warn('Gegenstände-Layer nicht gefunden!');
+    return;
+  }
+
+  objectLayer.objects.forEach((obj) => {
+    // Parse items aus properties
+    let items = [];
+    if (obj.properties) {
+      const itemsProp = obj.properties.find(p => p.name === 'items');
+      if (itemsProp) {
+        try {
+          items = JSON.parse(itemsProp.value);
+        } catch (e) {
+          console.warn('Konnte items nicht parsen für:', obj.name);
+        }
+      }
+    }
+
+    interactiveObjects.push({
+      id: obj.id,
+      name: obj.name,
+      type: obj.type,
+      x: obj.x,
+      y: obj.y - obj.height, // Tiled speichert y am unteren Rand
+      width: obj.width,
+      height: obj.height,
+      items: items,
+      properties: obj.properties || []
+    });
+  });
+
+  console.log('Interaktive Objekte geladen:', interactiveObjects.length);
+}
+
+function setupKeyboard() {
+  window.addEventListener('keydown', (e) => {
+    keys[e.key] = true;
+  });
+  window.addEventListener('keyup', (e) => {
+    keys[e.key] = false;
+  });
+}
+
+async function loadTilesetImages() {
+  const promises = tilesetImages.map((tileset, index) => {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.src = tilesetFolder + tileset.file;
+      img.onload = () => {
+        loadedImages[index] = img;
+        tilesetData[index] = {
+          ...tileset,
+          image: img,
+          firstgid: mapData.tilesets[index]?.firstgid || 1,
+        };
+        resolve();
+      };
+      img.onerror = () => {
+        console.error('Konnte Bild nicht laden:', img.src);
+        reject();
+      };
+    });
+  });
+  return Promise.all(promises);
+}
+
+// Lädt Kollisions-Rechtecke aus dem Collision Object-Layer
+function loadCollisionRects() {
+  collisionRects = [];
+
+  const collisionLayer = mapData.layers.find(l => l.name === 'Collision');
+  if (!collisionLayer || !collisionLayer.objects) {
+    console.warn('Kein Collision-Layer gefunden!');
+    return;
+  }
+
+  collisionLayer.objects.forEach((obj) => {
+    // Nur Objekte mit collide=true oder alle ohne gid (reine Rechtecke)
+    const hasCollide = obj.properties?.find(p => p.name === 'collide')?.value;
+
+    if (hasCollide !== false) {
+      collisionRects.push({
+        x: obj.x,
+        y: obj.y,
+        width: obj.width,
+        height: obj.height,
+        name: obj.name || obj.type || 'Collision'
+      });
+    }
+  });
+
+  console.log('Kollisions-Rechtecke geladen:', collisionRects.length);
+}
+
+function gameLoop() {
+  if (!mapData) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  renderLayers();
+
+  if (adam) {
+    if (!isEditorFocused) {
+      adam.update(keys);
+    }
+    adam.draw(ctx);
+
+    // Array-Panel updaten
+    updateArrayPanel();
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+function updateArrayPanel() {
+  const objects = getObjectInFront(adam.x, adam.y, adam.width, adam.height, adam.direction);
+  
+  // Floor immer hinzufügen
+  const objectsToDisplay = [...objects];
+  objectsToDisplay.push({ name: 'inventory', items: [] });
+  
+  const nameEl = document.getElementById('array-object-name');
+  const contentEl = document.getElementById('array-content');
+
+  if (!nameEl || !contentEl) return;
+
+  nameEl.textContent = 'Arrays im Blick';
+
+  // --- SCHRITT 1: Alte Höhe messen & einfrieren ---
+  const oldHeight = contentEl.offsetHeight;
+  contentEl.style.height = oldHeight + 'px'; // Fixiert die Höhe, damit nichts springt
+  // -----------------------------------------------
+
+  // HTML generieren
+  let html = '<div class="array-display">';
+  for (let i = 0; i < objectsToDisplay.length; i++) {
+    const currentObj = objectsToDisplay[i];
+    const objName = currentObj.name || currentObj.type || 'unbekannt';
+
+    html += '<div class="array-block">';
+    if (currentObj.items && currentObj.items.length > 0) {
+      html += `<div><span class="array-name">${objName}</span> <span class="array-bracket">= [</span></div>`;
+      currentObj.items.forEach((item, index) => {
+        const isLast = index === currentObj.items.length - 1;
+        html += `<div class="array-item"><span class="array-index">[${index}]</span> "${item}"${isLast ? '' : ','}</div>`;
+      });
+      html += `<div><span class="array-bracket">]</span></div>`;
+    } else {
+      html += `<div><span class="array-name">${objName}</span> <span class="array-bracket">= [ ]</span></div>`;
+    }
+    html += '</div>'; 
+  }
+  html += '</div>';
+
+  // --- SCHRITT 2: Inhalt tauschen ---
+  contentEl.innerHTML = html;
+
+  // --- SCHRITT 3: Neue Höhe messen ---
+  // Wir setzen kurz auf 'auto', damit der Browser berechnet, wie groß es sein MUSS
+  contentEl.style.height = 'auto';
+  const newHeight = contentEl.offsetHeight;
+
+  // --- SCHRITT 4: Animieren (nur wenn sich Größe ändert) ---
+  if (oldHeight !== newHeight) {
+    gsap.fromTo(contentEl,
+      { height: oldHeight }, // Start: Die alte eingefrorene Höhe
+      {
+        height: newHeight,   // Ziel: Die neue gemessene Höhe
+        duration: 0.4,       // Dauer
+        ease: "power2.out",  // Fühlt sich natürlich an beim Bremsen
+        onComplete: () => {
+          // WICHTIG: Am Ende wieder auf 'auto' stellen, 
+          // damit das Fenster bei Browser-Resize reagiert
+          contentEl.style.height = 'auto';
+        }
+      }
+    );
+  } else {
+    // Wenn Höhe gleich geblieben ist, sicherstellen, dass 'auto' gesetzt ist
+    contentEl.style.height = 'auto';
+  }
+}
+function renderLayers() {
+  const tileW = mapData.tilewidth;
+  const tileH = mapData.tileheight;
+
+  const renderOrder = ['Floor', 'Walls', 'Möbel', 'Gegenstände', 'Roof'];
+
+  renderOrder.forEach((layerName) => {
+    const layer = mapData.layers.find(l => l.name === layerName);
+    if (!layer) return;
+
+    const config = layerConfig[layerName];
+    if (!config || !config.visible) return;
+
+    if (layer.type === 'tilelayer' && layer.data) {
+      drawTileLayer(layer, tileW, tileH);
+    } else if (layer.type === 'objectgroup' && layer.objects) {
+      drawObjectLayer(layer, tileW, tileH);
+    }
+  });
+}
+
+function drawTileLayer(layer, tileW, tileH) {
+  layer.data.forEach((gid, index) => {
+    if (gid === 0) return;
+
+    const FLIPPED_HORIZONTALLY = 0x80000000;
+    const FLIPPED_VERTICALLY = 0x40000000;
+    const FLIPPED_DIAGONALLY = 0x20000000;
+
+    const flipH = (gid & FLIPPED_HORIZONTALLY) !== 0;
+    const flipV = (gid & FLIPPED_VERTICALLY) !== 0;
+    const flipD = (gid & FLIPPED_DIAGONALLY) !== 0;
+
+    const cleanID = gid & 0x1fffffff;
+    if (cleanID === 0) return;
+
+    const tileset = findTileset(cleanID);
+    if (!tileset) return;
+
+    const localID = cleanID - tileset.firstgid;
+    const srcCol = localID % tileset.columns;
+    const srcRow = Math.floor(localID / tileset.columns);
+
+    const destCol = index % layer.width;
+    const destRow = Math.floor(index / layer.width);
+    const destX = destCol * tileW;
+    const destY = destRow * tileH;
+
+    ctx.save();
+    ctx.translate(destX + tileW / 2, destY + tileH / 2);
+
+    if (flipH) ctx.scale(-1, 1);
+    if (flipV) ctx.scale(1, -1);
+    if (flipD) {
+      ctx.rotate(Math.PI / 2);
+      ctx.scale(1, -1);
+    }
+
+    ctx.drawImage(
+      tileset.image,
+      srcCol * tileW,
+      srcRow * tileH,
+      tileW,
+      tileH,
+      -tileW / 2,
+      -tileH / 2,
+      tileW,
+      tileH
+    );
+
+    ctx.restore();
+  });
+}
+
+function drawObjectLayer(layer, tileW, tileH) {
+  layer.objects.forEach((obj) => {
+    if (!obj.gid) return;
+
+    const cleanID = obj.gid & 0x1fffffff;
+    const tileset = findTileset(cleanID);
+    if (!tileset) return;
+
+    const localID = cleanID - tileset.firstgid;
+    const srcCol = localID % tileset.columns;
+    const srcRow = Math.floor(localID / tileset.columns);
+
+    const destX = obj.x;
+    const destY = obj.y - obj.height;
+
+    ctx.drawImage(
+      tileset.image,
+      srcCol * tileW,
+      srcRow * tileH,
+      tileW,
+      tileH,
+      destX,
+      destY,
+      obj.width,
+      obj.height
+    );
+  });
+}
+
+function findTileset(gid) {
+  for (let i = mapData.tilesets.length - 1; i >= 0; i--) {
+    if (gid >= mapData.tilesets[i].firstgid && tilesetData[i]) {
+      return tilesetData[i];
+    }
+  }
+  return null;
+}
