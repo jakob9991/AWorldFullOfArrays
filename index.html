@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A World Full of Arrays</title>
+
+
+    <link rel="stylesheet" href="./src/styles/gameScreen.css">
+</head>
+<body>
+
+    <header>
+        <h1>A World Full of Arrays</h1>
+    </header>
+
+    <main>
+        <div id="content-wrapper">
+            <!-- Linke Seite: Das Spiel -->
+            <div id="game-container">
+                <canvas id="game-world" width="800" height="600"></canvas>
+            </div>
+
+            <!-- Rechte Seite: Code Editor -->
+            <div id="editor-container">
+                <div class="editor-header">
+                    <h3>Code Editor</h3>
+                    <button id="execute-button" class="execute-btn">Ausführen</button>
+                </div>
+                <div id="code-editor"></div>
+            </div>
+        </div>
+    </main>
+
+ 
+    <script type="module" src="./src/scripts/script.js"></script>
+</body>
+</html>
