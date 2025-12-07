@@ -12,6 +12,9 @@ let isEditorFocused = false;
 // Interaktive Objekte aus dem Objects-Layer
 let interactiveObjects = [];
 
+// Inventar Array
+let inventory = [];
+
 // Config
 const mapFile = '/maps/schlafzimmer.tmj';
 const tilesetFolder = '/tileset/';
@@ -138,6 +141,8 @@ function loadInteractiveObjects() {
   objectLayer.objects.forEach((obj) => {
     // Parse items aus properties
     let items = [];
+    let removable = false;
+
     if (obj.properties) {
       const itemsProp = obj.properties.find(p => p.name === 'items');
       if (itemsProp) {
@@ -146,6 +151,11 @@ function loadInteractiveObjects() {
         } catch (e) {
           console.warn('Konnte items nicht parsen für:', obj.name);
         }
+      }
+
+      const removableProp = obj.properties.find(p => p.name === 'removable');
+      if (removableProp) {
+        removable = removableProp.value === true || removableProp.value === 'true';
       }
     }
 
@@ -158,6 +168,7 @@ function loadInteractiveObjects() {
       width: obj.width,
       height: obj.height,
       items: items,
+      removable: removable,
       properties: obj.properties || []
     });
   });
@@ -168,10 +179,43 @@ function loadInteractiveObjects() {
 function setupKeyboard() {
   window.addEventListener('keydown', (e) => {
     keys[e.key] = true;
+
+    // E oder Enter für Interaktion mit Objekten
+    if ((e.key === 'e' || e.key === 'E' || e.key === 'Enter') && !isEditorFocused) {
+      handleInteraction();
+    }
   });
   window.addEventListener('keyup', (e) => {
     keys[e.key] = false;
   });
+}
+
+function handleInteraction() {
+
+  if (!adam) return;
+
+  const objects = getObjectInFront(adam.x, adam.y, adam.width, adam.height, adam.direction);
+ 
+
+  // Nimm das erste Objekt, das removable ist
+  const obj = objects.find(o => o.removable);
+
+  if (obj) {
+    // Objekt zum Inventar hinzufügen (als String)
+    inventory.push(obj.name || obj.type);
+
+    // Objekt von der Karte entfernen
+    const index = interactiveObjects.findIndex(o => o.id === obj.id);
+    if (index !== -1) {
+      interactiveObjects.splice(index, 1);
+    }
+
+    console.log('Objekt aufgesammelt:', obj.name || obj.type);
+    console.log('Inventar:', inventory);
+
+    // Array Panel aktualisieren
+    updateArrayPanel();
+  }
 }
 
 async function loadTilesetImages() {
@@ -247,10 +291,10 @@ function gameLoop() {
 
 function updateArrayPanel() {
   const objects = getObjectInFront(adam.x, adam.y, adam.width, adam.height, adam.direction);
-  
-  // Floor immer hinzufügen
+
+  // Floor und Inventory immer hinzufügen
   const objectsToDisplay = [...objects];
-  objectsToDisplay.push({ name: 'inventory', items: [] });
+  objectsToDisplay.push({ name: 'inventory', items: inventory });
   
   const nameEl = document.getElementById('array-object-name');
   const contentEl = document.getElementById('array-content');
@@ -390,6 +434,13 @@ function drawTileLayer(layer, tileW, tileH) {
 function drawObjectLayer(layer, tileW, tileH) {
   layer.objects.forEach((obj) => {
     if (!obj.gid) return;
+
+    // Prüfen ob dieses Objekt noch existiert (nicht aufgesammelt wurde)
+    // Nur für Gegenstände-Layer prüfen
+    if (layer.name === 'Gegenstände') {
+      const stillExists = interactiveObjects.some(io => io.id === obj.id);
+      if (!stillExists) return; // Objekt wurde aufgesammelt, nicht rendern
+    }
 
     const cleanID = obj.gid & 0x1fffffff;
     const tileset = findTileset(cleanID);
