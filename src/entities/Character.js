@@ -1,11 +1,13 @@
-import { checkWallCollision } from "../game/world";
+import { checkWallCollision, SCALE } from "../game/world";
 
 export default class Character {
   constructor(x, y) {
     this.x = x;
     this.y = y;
     this.width = 25;
-    this.height = 25;
+    this.height = 50; // Visuelle Höhe (für Rendering)
+    this.hitboxHeight = 15; // Nur die Füße für Kollision
+    this.hitboxOffsetY = 35; // Verschiebung der Hitbox nach unten
     this.speed = 2;
     this.direction = 3;
 
@@ -51,10 +53,11 @@ export default class Character {
     const newY = this.y + velocityY;
 
     // Kollisionsprüfung - X und Y separat prüfen für besseres Sliding
-    if (!checkWallCollision(newX, this.y, this.width, this.height)) {
+    // Nutze nur die Füße für Kollision (hitboxOffsetY + hitboxHeight)
+    if (!checkWallCollision(newX, this.y + this.hitboxOffsetY, this.width, this.hitboxHeight)) {
       this.x = newX;
     }
-    if (!checkWallCollision(this.x, newY, this.width, this.height)) {
+    if (!checkWallCollision(this.x, newY + this.hitboxOffsetY, this.width, this.hitboxHeight)) {
       this.y = newY;
     }
 
@@ -98,6 +101,16 @@ export default class Character {
       imgToDraw,
       srcX, srcY, frameWidth, frameHeight,
       this.x, this.y, this.width, this.height
+    );
+
+    // Debug: Hitbox visualisieren (nur die Füße)
+    ctx.strokeStyle = 'lime';
+    ctx.lineWidth = 2 / SCALE; // Anpassen an die Kamera-Skalierung
+    ctx.strokeRect(
+      this.x,
+      this.y + this.hitboxOffsetY,
+      this.width,
+      this.hitboxHeight
     );
   }
 }

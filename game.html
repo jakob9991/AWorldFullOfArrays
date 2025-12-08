@@ -9,7 +9,7 @@
 <body>
     <header>
         <h1>A World Full of Arrays</h1>
-        <a href="index.html" style="position: absolute; right: 2rem; top: 1rem; color: #a855f7; text-decoration: none;">← Zurück zur Startseite</a>
+        <a href="index.html" style="position: absolute; right: 2rem; top: 1rem; color: #a855f7; text-decoration: none;">Zurueck zur Startseite</a>
     </header>
     <main>
         <div id="content-wrapper">
@@ -25,14 +25,20 @@
                         <span id="array-object-name">Kein Objekt</span>
                     </div>
                     <div id="array-content">
-                        <p class="empty-hint">Schau auf ein Möbelstück um dessen Inhalt zu sehen...</p>
+                        <p class="empty-hint">Schau auf ein Moebelstueck um dessen Inhalt zu sehen...</p>
                     </div>
                 </div>
-                <div class="editor-header">
-                    <h3>Code Editor</h3>
-                    <button id="execute-button" class="execute-btn">Ausführen</button>
+                <div id="code-editor-area" class="hidden">
+                    <div class="editor-header">
+                        <h3>Code Editor</h3>
+                        <button id="execute-button" class="execute-btn">Ausfuehren</button>
+                    </div>
+                    <div id="code-editor"></div>
+                    <div id="code-output">
+                        <div class="output-header">Output</div>
+                        <pre id="code-output-log" class="output-log">Noch nichts ausgefuehrt.</pre>
+                    </div>
                 </div>
-                <div id="code-editor"></div>
             </div>
         </div>
     </main>

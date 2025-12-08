@@ -1,0 +1,349 @@
+{
+  "dialogues": {
+    "aria_intro_awakening": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Hallo... kannst du mich hören?",
+          "emotion": "curious"
+        },
+        {
+          "text": "Ah, gut! Du bist wach. Ich bin ARIA - dein persönlicher Assistent.",
+          "emotion": "happy"
+        },
+        {
+          "text": "Willkommen in deinem Kinderzimmer... oder besser gesagt, in deiner Erinnerung daran.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Etwas Seltsames ist passiert. Deine Erinnerungen sind durcheinander geraten.",
+          "emotion": "concerned"
+        },
+        {
+          "text": "Aber keine Sorge! Ich helfe dir, sie wiederherzustellen.",
+          "emotion": "encouraging"
+        }
+      ]
+    },
+    "aria_explain_arrays": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Um deine Erinnerungen zu ordnen, müssen wir über ARRAYS sprechen.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Arrays sind wie Schubladen, die mehrere Dinge aufbewahren können.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Siehst du den Kleiderschrank dort? Das ist ein perfektes Beispiel!",
+          "emotion": "excited"
+        },
+        {
+          "text": "Gehe hin und interagiere damit. Ich zeige dir, wie Arrays funktionieren.",
+          "emotion": "encouraging"
+        }
+      ]
+    },
+    "aria_hint_go_to_wardrobe": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Siehst du den Kleiderschrank? Gehe hin und drücke 'E' um damit zu interagieren!",
+          "emotion": "encouraging"
+        }
+      ]
+    },
+    "aria_intro_wardrobe": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Perfekt! Lass uns den Kleiderschrank anschauen.",
+          "emotion": "happy"
+        },
+        {
+          "text": "In der Programmierung können wir mehrere Kleidungsstücke in einem Array speichern.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Schaue dir den Code an, den ich für dich vorbereitet habe.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_explain_indexing": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Sehr gut! Du siehst die Liste der Kleidungsstücke.",
+          "emotion": "happy"
+        },
+        {
+          "text": "Aber wie greifen wir auf ein bestimmtes Element zu?",
+          "emotion": "curious"
+        },
+        {
+          "text": "Jedes Element hat einen INDEX - eine Position in der Liste.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Wichtig: Der erste Index ist 0, nicht 1!",
+          "emotion": "excited"
+        },
+        {
+          "text": "Versuche jetzt, das zweite Element zu holen. Welcher Index ist das?",
+          "emotion": "encouraging"
+        }
+      ]
+    },
+    "aria_wardrobe_success": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Ausgezeichnet! Du hast es verstanden!",
+          "emotion": "very_happy"
+        },
+        {
+          "text": "schrank[0] ist 'Hemd', schrank[1] ist 'Hose', und so weiter.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Das ist die Grundlage für alles, was noch kommt.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_quest_002_complete": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Fantastisch! Du verstehst jetzt, wie Array-Indizes funktionieren.",
+          "emotion": "very_happy"
+        },
+        {
+          "text": "Als nächstes schauen wir uns das Bücherregal an.",
+          "emotion": "encouraging"
+        }
+      ]
+    },
+    "aria_intro_bookshelf": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Ah, dein Bücherregal! So viele Geschichten...",
+          "emotion": "nostalgic"
+        },
+        {
+          "text": "Manchmal wollen wir wissen, wie viele Elemente in einem Array sind.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Dafür gibt es eine praktische Eigenschaft: .length",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_explain_length": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Genau! buecher.length gibt uns die Anzahl der Bücher.",
+          "emotion": "happy"
+        },
+        {
+          "text": "Das ist super nützlich, besonders wenn wir das LETZTE Element wollen.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Denk daran: Wenn length = 5 ist, dann ist der letzte Index 4.",
+          "emotion": "excited"
+        },
+        {
+          "text": "Also: array[array.length - 1]",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_bookshelf_success": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Perfekt! Du hast das letzte Buch gefunden!",
+          "emotion": "very_happy"
+        },
+        {
+          "text": "Diese Technik wirst du sehr oft brauchen.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_quest_003_complete": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Wunderbar! Du beherrschst jetzt .length",
+          "emotion": "happy"
+        },
+        {
+          "text": "Lass uns zur Spielzeugkiste gehen. Dort wird es etwas praktischer!",
+          "emotion": "excited"
+        }
+      ]
+    },
+    "aria_intro_toy_box": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Deine alte Spielzeugkiste! Erinnerst du dich?",
+          "emotion": "nostalgic"
+        },
+        {
+          "text": "Ich sehe ein Auto, einen Bären und einen Ball irgendwo im Raum verstreut.",
+          "emotion": "curious"
+        },
+        {
+          "text": "Sammle sie alle ein. Dann zeige ich dir, wie man Arrays vergleicht.",
+          "emotion": "encouraging"
+        }
+      ]
+    },
+    "aria_hint_find_car": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Suche nach dem Auto! Es muss irgendwo hier sein.",
+          "emotion": "encouraging"
+        }
+      ]
+    },
+    "aria_hint_find_bear": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Jetzt fehlt noch der Teddy! Wo könnte er sein?",
+          "emotion": "curious"
+        }
+      ]
+    },
+    "aria_hint_find_ball": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Nur noch der Ball fehlt! Du schaffst das!",
+          "emotion": "encouraging"
+        }
+      ]
+    },
+    "aria_explain_comparison": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Gut gemacht! Du hast schon zwei gefunden.",
+          "emotion": "happy"
+        },
+        {
+          "text": "Jetzt eine wichtige Frage: Wie prüfen wir, ob wir alles haben?",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Wir können die Längen von Arrays vergleichen!",
+          "emotion": "excited"
+        },
+        {
+          "text": "Schau dir den Code an und fülle die Lücke aus.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_toy_box_success": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Alle Spielzeuge gefunden! Großartig!",
+          "emotion": "very_happy"
+        },
+        {
+          "text": "Du kannst jetzt Arrays vergleichen und verstehst .length perfekt.",
+          "emotion": "proud"
+        },
+        {
+          "text": "Ich spüre... eine Erinnerung kehrt zurück!",
+          "emotion": "excited"
+        }
+      ]
+    },
+    "aria_quest_004_complete": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Ein Erinnerungsfragment wurde wiederhergestellt!",
+          "emotion": "very_happy"
+        },
+        {
+          "text": "Du machst echte Fortschritte. Weiter so!",
+          "emotion": "encouraging"
+        }
+      ]
+    },
+    "aria_intro_memory": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Sieh mal... Fotos auf deinem Nachttisch!",
+          "emotion": "curious"
+        },
+        {
+          "text": "Aber sie sind durcheinander geraten. Die Reihenfolge stimmt nicht.",
+          "emotion": "concerned"
+        },
+        {
+          "text": "Arrays behalten die REIHENFOLGE ihrer Elemente.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Lass uns die Fotos chronologisch sortieren!",
+          "emotion": "encouraging"
+        }
+      ]
+    },
+    "aria_memory_success": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Perfekt! Die richtige Reihenfolge!",
+          "emotion": "very_happy"
+        },
+        {
+          "text": "Deine Erinnerungen werden klarer...",
+          "emotion": "nostalgic"
+        },
+        {
+          "text": "Baby, Geburtstag, Schule, Familie... das bist du.",
+          "emotion": "emotional"
+        }
+      ]
+    },
+    "aria_quest_005_complete": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Ein weiteres Erinnerungsfragment wiederhergestellt!",
+          "emotion": "very_happy"
+        },
+        {
+          "text": "Du hast das Kinderzimmer gemeistert!",
+          "emotion": "proud"
+        },
+        {
+          "text": "Du verstehst jetzt Arrays, Indizes, .length und Reihenfolgen.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Bist du bereit, weiterzugehen? Es gibt noch mehr Räume zu erkunden...",
+          "emotion": "encouraging"
+        }
+      ]
+    }
+  }
+}

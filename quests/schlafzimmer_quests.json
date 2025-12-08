@@ -1,0 +1,209 @@
+{
+  "mapId": "schlafzimmer",
+  "quests": [
+    {
+      "id": "quest_001_intro",
+      "name": "Aufwachen",
+      "description": "ARIA stellt sich vor und erklärt die Situation",
+      "triggerObjectId": null,
+      "autoStart": true,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_intro_awakening",
+          "autoComplete": true
+        },
+        {
+          "type": "observe",
+          "dialogueId": "aria_explain_arrays",
+          "autoComplete": true
+        },
+        {
+          "type": "wait_for_interaction",
+          "objectId": "wardrobe_001",
+          "hintDialogueId": "aria_hint_go_to_wardrobe"
+        }
+      ],
+      "nextQuestId": "quest_002_wardrobe",
+      "reward": null
+    },
+    {
+      "id": "quest_002_wardrobe",
+      "name": "Der Kleiderschrank",
+      "description": "Lerne was Arrays sind durch Beobachtung des Kleiderschranks",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_intro_wardrobe",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "codeTemplate": "// Der Kleiderschrank als Array\nlet schrank = [\"Hemd\", \"Hose\", \"Jacke\", \"Schuhe\"];\n\n// Schaue dir an, was im Schrank ist\nconsole.log(schrank);",
+          "expectedOutput": "[\"Hemd\", \"Hose\", \"Jacke\", \"Schuhe\"]",
+          "readOnly": true,
+          "hints": [
+            "Klicke auf 'Code ausführen' um zu sehen, was im Schrank ist",
+            "Arrays speichern mehrere Werte in einer Liste"
+          ]
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_explain_indexing",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "codeTemplate": "let schrank = [\"Hemd\", \"Hose\", \"Jacke\", \"Schuhe\"];\n\n// Hole das zweite Element (Index 1)\nconsole.log(schrank[___]);",
+          "expectedOutput": "Hose",
+          "hints": [
+            "Arrays starten bei Index 0",
+            "Das erste Element ist schrank[0]",
+            "Das zweite Element ist schrank[1]"
+          ]
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_wardrobe_success",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_003_bookshelf",
+      "reward": {
+        "unlockedFeature": "code_editor_fill_in_blanks"
+      },
+      "completionDialogueId": "aria_quest_002_complete"
+    },
+    {
+      "id": "quest_003_bookshelf",
+      "name": "Das Bücherregal",
+      "description": "Lerne wie man die Länge eines Arrays abfragt",
+      "triggerObjectId": "bookshelf_001",
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_intro_bookshelf",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "codeTemplate": "let buecher = [\"Harry Potter\", \"Der Hobbit\", \"1984\", \"Narnia\", \"Eragon\"];\n\n// Wie viele Bücher sind im Regal?\nconsole.log(buecher.___);",
+          "expectedOutput": "5",
+          "hints": [
+            "Arrays haben eine .length Eigenschaft",
+            "Schreibe: buecher.length"
+          ]
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_explain_length",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "codeTemplate": "let buecher = [\"Harry Potter\", \"Der Hobbit\", \"1984\", \"Narnia\", \"Eragon\"];\n\n// Hole das letzte Buch\nconsole.log(buecher[buecher.___ - ___]);",
+          "expectedOutput": "Eragon",
+          "hints": [
+            "Das letzte Element hat den Index: length - 1",
+            "Fülle beide Lücken: length und 1"
+          ]
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_bookshelf_success",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_004_toy_box",
+      "reward": null,
+      "completionDialogueId": "aria_quest_003_complete"
+    },
+    {
+      "id": "quest_004_toy_box",
+      "name": "Die Spielzeugkiste",
+      "description": "Sammle bestimmte Spielzeuge ein und lerne Array-Vergleiche",
+      "triggerObjectId": "toy_box_001",
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_intro_toy_box",
+          "autoComplete": true
+        },
+        {
+          "type": "collect_item",
+          "objectId": "toy_car",
+          "hintDialogueId": "aria_hint_find_car"
+        },
+        {
+          "type": "collect_item",
+          "objectId": "toy_bear",
+          "hintDialogueId": "aria_hint_find_bear"
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_explain_comparison",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "codeTemplate": "let gefunden = [\"Auto\", \"Bär\"];\nlet gesucht = [\"Auto\", \"Bär\", \"Ball\"];\n\n// Prüfe ob wir alles haben\nif (gefunden.length ___ gesucht.length) {\n  console.log(\"Noch nicht alles gefunden!\");\n} else {\n  console.log(\"Alles gefunden!\");\n}",
+          "expectedOutput": "Noch nicht alles gefunden!",
+          "hints": [
+            "Vergleiche die Längen mit < oder >",
+            "gefunden.length ist kleiner als gesucht.length",
+            "Nutze den < Operator"
+          ]
+        },
+        {
+          "type": "collect_item",
+          "objectId": "toy_ball",
+          "hintDialogueId": "aria_hint_find_ball"
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_toy_box_success",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_005_memory_sequence",
+      "reward": {
+        "item": "memory_fragment_1"
+      },
+      "completionDialogueId": "aria_quest_004_complete"
+    },
+    {
+      "id": "quest_005_memory_sequence",
+      "name": "Erinnerungssequenz",
+      "description": "Ordne deine Erinnerungen in der richtigen Reihenfolge",
+      "triggerObjectId": "photo_frame_001",
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_intro_memory",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "codeTemplate": "// Fotos auf dem Nachttisch (durcheinander)\nlet fotos = [\"Geburtstag\", \"Schule\", \"Baby\", \"Familie\"];\n\n// Sortiere sie chronologisch (Baby zuerst)\nlet richtigeReihenfolge = [\n  fotos[___],  // Baby\n  fotos[___],  // Geburtstag\n  fotos[___],  // Schule\n  fotos[___]   // Familie\n];\n\nconsole.log(richtigeReihenfolge);",
+          "expectedOutput": "[\"Baby\", \"Geburtstag\", \"Schule\", \"Familie\"]",
+          "hints": [
+            "Finde die Indizes: Baby=2, Geburtstag=0, Schule=1, Familie=3",
+            "Nutze fotos[2] für Baby, fotos[0] für Geburtstag, etc."
+          ]
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_memory_success",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": null,
+      "reward": {
+        "item": "memory_fragment_2",
+        "unlockedFeature": "code_editor_full"
+      },
+      "completionDialogueId": "aria_quest_005_complete"
+    }
+  ]
+}

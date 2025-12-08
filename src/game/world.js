@@ -1,9 +1,15 @@
 // src/game/world.js
 import Character from '../entities/Character.js';
+import CameraManager from './CameraManager.js';
+import QuestManager from './QuestManager.js';
+import DialogueManager from './DialogueManager.js';
 import gsap from 'gsap';
 let canvas, ctx;
 let mapData = null;
 let adam = null;
+let camera = null;
+let questManager = null;
+let dialogueManager = null;
 const keys = {};
 const loadedImages = [];
 const tilesetData = [];
@@ -18,6 +24,9 @@ let inventory = [];
 // Config
 const mapFile = '/maps/schlafzimmer.tmj';
 const tilesetFolder = '/tileset/';
+
+// Scale Multiplier - erhöht die Darstellungsgröße von allem
+export const SCALE = 2; // Erhöhe dies für größere Darstellung (z.B. 1.5, 2, 2.5, 3)
 
 // Tileset-Bilder (Reihenfolge muss zu firstgid in TMJ passen!)
 const tilesetImages = [
@@ -47,8 +56,28 @@ export async function initWorld(canvasElement) {
   const response = await fetch(mapFile);
   mapData = await response.json();
 
-  canvas.width = mapData.width * mapData.tilewidth;
-  canvas.height = mapData.height * mapData.tileheight;
+  let maxWidth = mapData.width * mapData.tilewidth;
+  let maxHeight = mapData.height * mapData.tileheight;
+
+  // Prüfe alle Object-Layer, ob Objekte über die Map hinausgehen
+  mapData.layers.forEach(layer => {
+    if (layer.type === 'objectgroup' && layer.objects) {
+      layer.objects.forEach(obj => {
+        const objRight = obj.x + (obj.width || 0);
+        const objBottom = obj.y;
+
+        if (objRight > maxWidth) maxWidth = objRight;
+        if (objBottom > maxHeight) maxHeight = objBottom;
+      });
+    }
+  });
+ 
+
+  const viewportWidth = Math.min(640, maxWidth * SCALE * 0.7);
+  const viewportHeight = Math.min(480, maxHeight * SCALE * 0.7);
+  canvas.width = viewportWidth;
+  canvas.height = viewportHeight;
+
 
   await loadTilesetImages();
 
@@ -59,6 +88,29 @@ export async function initWorld(canvasElement) {
   loadInteractiveObjects();
 
   adam = new Character(200, 200);
+
+  // Kamera initialisieren
+  camera = new CameraManager(canvas, maxWidth, maxHeight);
+
+  // DialogueManager initialisieren
+  dialogueManager = new DialogueManager();
+  window.dialogueManager = dialogueManager; // Global für QuestManager
+
+  // QuestManager initialisieren
+  questManager = new QuestManager();
+  window.questManager = questManager; // Global für Code-Editor und Dialogue-Manager
+
+  // Lade Quests für die aktuelle Map
+  const mapId = mapFile.split('/').pop().replace('.tmj', ''); // z.B. "schlafzimmer"
+
+  await questManager.loadQuests(mapId);
+
+  // Starte Auto-Start Quests
+  const autoStartQuests = questManager.quests.filter(q => q.autoStart);
+  if (autoStartQuests.length > 0) {
+    questManager.startQuest(autoStartQuests[0].id);
+  }
+
   setupKeyboard();
   gameLoop();
 }
@@ -79,6 +131,9 @@ export function checkWallCollision(x, y, width, height) {
       x + width > rect.x &&
       y < rect.y + rect.height &&
       y + height > rect.y) {
+
+     
+
       return true;
     }
   }
@@ -173,7 +228,7 @@ function loadInteractiveObjects() {
     });
   });
 
-  console.log('Interaktive Objekte geladen:', interactiveObjects.length);
+
 }
 
 function setupKeyboard() {
@@ -195,7 +250,22 @@ function handleInteraction() {
   if (!adam) return;
 
   const objects = getObjectInFront(adam.x, adam.y, adam.width, adam.height, adam.direction);
- 
+
+  if (objects.length > 0 && questManager) {
+    objects.forEach(obj => {
+      questManager.onInteractWithObject(obj.name);
+    });
+  }
+
+  // Prüfe ob Objekt eine Quest startet (z.B. Kleiderschrank, Bücherregal)
+  const questTrigger = objects.find(o => !o.removable);
+  if (questTrigger && questManager) {
+    const questStarted = questManager.startQuestByObject(questTrigger.id);
+    if (questStarted) {
+      console.log('Quest gestartet durch Objekt:', questTrigger.id);
+      return; // Quest wurde gestartet, keine weitere Interaktion
+    }
+  }
 
   // Nimm das erste Objekt, das removable ist
   const obj = objects.find(o => o.removable);
@@ -210,11 +280,35 @@ function handleInteraction() {
       interactiveObjects.splice(index, 1);
     }
 
+    // Kollisionen für dieses Objekt entfernen
+    removeCollisionForObject(obj.id);
+
     console.log('Objekt aufgesammelt:', obj.name || obj.type);
     console.log('Inventar:', inventory);
 
+    // Benachrichtige QuestManager über Objekt-Sammlung
+    if (questManager) {
+      questManager.onCollectObject(obj.id);
+    }
+
     // Array Panel aktualisieren
     updateArrayPanel();
+  }
+}
+
+// Entfernt Kollisionen für ein bestimmtes Objekt (by ID)
+function removeCollisionForObject(objectId) {
+  // Finde und entferne alle Kollisionsrechtecke die zu diesem Objekt gehören
+  const initialLength = collisionRects.length;
+
+  collisionRects = collisionRects.filter(rect => {
+ 
+    return rect.objectId !== objectId && rect.linkedObjectId !== objectId;
+  });
+
+  const removed = initialLength - collisionRects.length;
+  if (removed > 0) {
+    console.log(`${removed} Kollision(en) für Objekt ${objectId} entfernt`);
   }
 }
 
@@ -255,24 +349,37 @@ function loadCollisionRects() {
     // Nur Objekte mit collide=true oder alle ohne gid (reine Rechtecke)
     const hasCollide = obj.properties?.find(p => p.name === 'collide')?.value;
 
+    // Prüfe ob dieses Collision-Objekt zu einem interaktiven Objekt gehört
+    const linkedObjectId = obj.properties?.find(p => p.name === 'linkedObjectId')?.value;
+   
     if (hasCollide !== false) {
       collisionRects.push({
         x: obj.x,
         y: obj.y,
         width: obj.width,
         height: obj.height,
-        name: obj.name || obj.type || 'Collision'
+        name: obj.name || obj.type || 'Collision',
+        objectId: obj.id, // Eigene ID
+        linkedObjectId: linkedObjectId // ID des verknüpften Gegenstands (optional)
       });
     }
   });
 
-  console.log('Kollisions-Rechtecke geladen:', collisionRects.length);
+  
 }
 
 function gameLoop() {
-  if (!mapData) return;
+  if (!mapData || !camera) return;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Kamera folgt dem Spieler
+  if (adam) {
+    camera.follow(adam.x, adam.y, adam.width, adam.height);
+  }
+
+  // Kamera-Transformation anwenden
+  camera.apply(ctx);
 
   renderLayers();
 
@@ -286,12 +393,36 @@ function gameLoop() {
     updateArrayPanel();
   }
 
+  // Kollisionsobjekte rot umranden (Debug)
+  drawCollisionBoxes();
+
+  // Kamera-Transformation zurücksetzen
+  camera.reset(ctx);
+
   requestAnimationFrame(gameLoop);
+}
+
+function drawCollisionBoxes() {
+  ctx.strokeStyle = 'red';
+  ctx.lineWidth = 2 / SCALE; // Anpassen an die Kamera-Skalierung
+
+  collisionRects.forEach(rect => {
+    ctx.strokeRect(
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height
+    );
+  });
 }
 
 function updateArrayPanel() {
   const objects = getObjectInFront(adam.x, adam.y, adam.width, adam.height, adam.direction);
-
+  if (objects.length > 0 && questManager) {
+    objects.forEach(obj => {
+      questManager.onInteractWithObject(obj.name);
+    });
+  }
   // Floor und Inventory immer hinzufügen
   const objectsToDisplay = [...objects];
   objectsToDisplay.push({ name: 'inventory', items: inventory });
@@ -405,6 +536,9 @@ function drawTileLayer(layer, tileW, tileH) {
     const destX = destCol * tileW;
     const destY = destRow * tileH;
 
+    // Culling: Nur rendern wenn im Sichtbereich
+    if (!camera.isInView(destX, destY, tileW, tileH)) return;
+
     ctx.save();
     ctx.translate(destX + tileW / 2, destY + tileH / 2);
 
@@ -452,6 +586,9 @@ function drawObjectLayer(layer, tileW, tileH) {
 
     const destX = obj.x;
     const destY = obj.y - obj.height;
+
+    // Culling: Nur rendern wenn im Sichtbereich
+    if (!camera.isInView(destX, destY, obj.width, obj.height)) return;
 
     ctx.drawImage(
       tileset.image,
