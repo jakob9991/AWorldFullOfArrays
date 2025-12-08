@@ -3,41 +3,157 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>A World Full of Arrays</title>
-    <link rel="stylesheet" href="./src/styles/gameScreen.css">
+    <title>A World Full of Arrays - Lerne JavaScript Arrays spielerisch</title>
+    <link rel="stylesheet" href="./src/styles/landing.css">
 </head>
 <body>
-    <header>
-        <h1>A World Full of Arrays</h1>
-    </header>
-    <main>
-        <div id="content-wrapper">
-            <!-- Linke Seite: Das Spiel -->
-            <div id="game-container">
-                <canvas id="game-world" width="800" height="600"></canvas>
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <div class="logo">
+                <h1>A World Full of Arrays</h1>
             </div>
+            <ul class="nav-links">
+                <li><a href="#video">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#levels">Levelübersicht</a></li>
+                <li><a href="game.html" class="btn-play">Jetzt Spielen</a></li>
+            </ul>
+        </div>
+    </nav>
 
-            <!-- Rechte Seite: Code Editor mit Array Panel -->
-            <div id="editor-container">
-                <!-- Array Anzeige Panel -->
-                <div id="array-panel">
-                    <div class="array-panel-header">
-                        <span id="array-object-name">Kein Objekt</span>
-                    </div>
-                    <div id="array-content">
-                        <p class="empty-hint">Schau auf ein Möbelstück um dessen Inhalt zu sehen...</p>
-                    </div>
-                </div>
-
-                <div class="editor-header">
-                    <h3>Code Editor</h3>
-                    <button id="execute-button" class="execute-btn">Ausführen</button>
-                </div>
-                <div id="code-editor"></div>
+    <!-- Video Demo Section -->
+    <section class="video-section" id="video">
+        <div class="video-container">
+            <div class="video-placeholder">
+                <div class="play-icon"></div>
+                <p style="font-size: 1.5rem; color: #cbd5e1;"></p>
             </div>
         </div>
-    </main>
- 
-   <script type="module" src="./src/main.js"></script>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section" id="features">
+        <div class="feature">
+            <div class="feature-content">
+                <h3>Arrays verstehen</h3>
+                <p>Lerne durch praktische Beispiele, wie Arrays in JavaScript funktionieren. Verstehe Konzepte wie Indexierung, Methoden und Iteration auf eine völlig neue Art.</p>
+            </div>
+            <div class="feature-image">
+                <p style="font-size: 3rem;">📊</p>
+            </div>
+        </div>
+
+        <div class="feature">
+            <div class="feature-image">
+                <p style="font-size: 3rem;">🎯</p>
+            </div>
+            <div class="feature-content">
+                <h3>Interaktives Lernen</h3>
+                <p>Löse Rätsel und Herausforderungen in einer lebendigen 2D-Welt. Jedes Level bringt dir neue Array-Methoden und Programmierkonzepte bei.</p>
+            </div>
+        </div>
+
+        <div class="feature">
+            <div class="feature-content">
+                <h3>Fortschritt durch Story</h3>
+                <p>Folge einer spannenden Geschichte und schalte neue Levels frei. Dein Fortschritt wird gespeichert und du kannst jederzeit weitermachen.</p>
+            </div>
+            <div class="feature-image">
+                <p style="font-size: 3rem;">🚀</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Characters Section -->
+    <section class="characters-section">
+        <h2>Charaktere</h2>
+        <div class="characters-grid">
+            <div class="character-card">
+                <div class="character-placeholder">Charakter Bild</div>
+                <h3>Charakter 1</h3>
+            </div>
+            <div class="character-card">
+                <div class="character-placeholder">Charakter Bild</div>
+                <h3>Charakter 2</h3>
+            </div>
+        </div>
+    </section>
+
+    <!-- Levels Section -->
+    <section class="levels-section" id="levels">
+        <h2>Levelübersicht</h2>
+        <div class="level-slider">
+            <div class="slider-arrow">◀</div>
+            <div class="level-content">
+                <div class="level-preview">🏠</div>
+                <div class="level-info">
+                    <h3>Level 1: Die Grundlagen</h3>
+                    <a href="game.html" class="level-play-btn">Level spielen</a>
+                </div>
+            </div>
+            <div class="slider-arrow">▶</div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-section">
+        <h2>Häufig gestellte Fragen</h2>
+        <div class="faq-container">
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>Was ist A World Full of Arrays?</span>
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. 
+                        At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>Brauche ich Vorkenntnisse in JavaScript?</span>
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. 
+                        At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>Wie viele Levels gibt es?</span>
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. 
+                        At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>A World Full of Arrays</h3>
+                <p>Ein interaktives Lernspiel für JavaScript Arrays</p>
+            </div>
+            <div class="footer-section">
+                <h3>Kontakt</h3>
+                <a href="#">Support</a>
+                <a href="#">Feedback</a>
+                <a href="#">Über uns</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 A World Full of Arrays. Alle Rechte vorbehalten.</p>
+        </div>
+    </footer>
+
+    <script type="module" src="./src/scripts/landing.js"></script>
 </body>
 </html>
