@@ -44,6 +44,17 @@ class CodeEditorManager {
       extensions.push(EditorView.editable.of(false));
     }
 
+    // Dynamische Höhe basierend auf Zeilen
+    const lineCount = doc.split('\n').length;
+    const visibleLines = lineCount + 5; // +5 zusätzliche Zeilen
+    const lineHeight = 21; // CodeMirror Standard (ca. 21px pro Zeile)
+    const dynamicHeight = visibleLines * lineHeight;
+
+    extensions.push(EditorView.theme({
+      "&": { height: `${dynamicHeight}px` },
+      ".cm-scroller": { overflow: "auto" }
+    }));
+
     return EditorState.create({
       doc,
       extensions

@@ -416,7 +416,7 @@
                         {
                          "name":"id",
                          "type":"string",
-                         "value":"bedroom_bed01"
+                         "value":"bedroom_bed_01"
                         }, 
                         {
                          "name":"items",
@@ -453,7 +453,7 @@
                         {
                          "name":"id",
                          "type":"string",
-                         "value":"bedroom_wardrobe01"
+                         "value":"bedroom_wardrobe_01"
                         }, 
                         {
                          "name":"items",
@@ -527,7 +527,7 @@
                         {
                          "name":"id",
                          "type":"string",
-                         "value":"bedroom_table01"
+                         "value":"bedroom_table_01"
                         }, 
                         {
                          "name":"items",
@@ -564,7 +564,7 @@
                         {
                          "name":"id",
                          "type":"string",
-                         "value":"bedroom_chair01"
+                         "value":"bedroom_chair_01"
                         }, 
                         {
                          "name":"removable",
@@ -596,7 +596,7 @@
                         {
                          "name":"id",
                          "type":"string",
-                         "value":"bedroom_table02"
+                         "value":"bedroom_table_02"
                         }, 
                         {
                          "name":"items",
@@ -633,7 +633,7 @@
                         {
                          "name":"id",
                          "type":"string",
-                         "value":"bedroom_table03"
+                         "value":"bedroom_table_03"
                         }, 
                         {
                          "name":"items",
@@ -670,7 +670,7 @@
                         {
                          "name":"id",
                          "type":"string",
-                         "value":"bedroom_box01"
+                         "value":"bedroom_box_01"
                         }, 
                         {
                          "name":"items",
