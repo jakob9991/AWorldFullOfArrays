@@ -160,6 +160,111 @@ function removeCollisionForObject(objectName) {
   }
 }
 
+export function placeFirstInventoryItem() {
+  if (!state.adam || state.inventory.length === 0) return;
+
+  // Ziel-Objekt vor dem Spieler (Array-Träger)
+  const objects = getObjectInFront(state.adam.x, state.adam.y, state.adam.width, state.adam.height, state.adam.direction);
+  const targetObj = objects.find(o => o.properties?.some(p => p.name === 'items')) || objects[0];
+  if (!targetObj) return;
+
+  const item = state.inventory.shift();
+
+  // Array des Ziel-Objekts erweitern
+  if (!targetObj.items) targetObj.items = [];
+  const itemId = item.objectId || item.name;
+  targetObj.items.push(itemId);
+
+  // Item auf der Karte platzieren (sichtbar)
+  const drop = computeDropPosition(item.width || state.mapData.tilewidth, item.height || state.mapData.tileheight);
+  const layer = state.mapData.layers.find(l => l.name === 'Gegenst\u00e4nde');
+
+  if (layer) {
+    const newId = Date.now();
+    const properties = item.properties?.length ? item.properties : [
+      { name: 'removable', type: 'bool', value: true },
+      { name: 'id', type: 'string', value: item.objectId || '' },
+      { name: 'type', type: 'string', value: item.type || 'item' },
+      { name: 'parentObject', type: 'string', value: targetObj.objectId || targetObj.name || '' }
+    ];
+
+    const mapObj = {
+      id: newId,
+      gid: item.gid,
+      width: item.width || state.mapData.tilewidth,
+      height: item.height || state.mapData.tileheight,
+      x: drop.x,
+      y: drop.y + (item.height || state.mapData.tileheight), // Tiled-Objekte nutzen y=bottom
+      name: item.name,
+      type: item.type,
+      visible: true,
+      rotation: 0,
+      properties
+    };
+
+    layer.objects.push(mapObj);
+
+    state.interactiveObjects.push({
+      id: newId,
+      objectId: item.objectId,
+      name: item.name,
+      type: item.type,
+      x: drop.x,
+      y: drop.y,
+      width: item.width || state.mapData.tilewidth,
+      height: item.height || state.mapData.tileheight,
+      gid: item.gid,
+      items: [],
+      removable: true,
+      interactable: true,
+      parentObject: targetObj.objectId || targetObj.name || null,
+      properties
+    });
+  }
+
+  updateArrayPanelIfNeeded(true);
+}
+
+function computeDropPosition(objWidth, objHeight) {
+  const tileW = state.mapData.tilewidth || 32;
+  const tileH = state.mapData.tileheight || 32;
+
+  // Zielpunkt vor dem Spieler (Basis: Fußbereich)
+  let targetX = state.adam.x;
+  let targetY = state.adam.y + state.adam.height - objHeight;
+
+  switch (state.adam.direction) {
+    case 0: // rechts
+      targetX = state.adam.x + state.adam.width + tileW * 0.5;
+      targetY = state.adam.y + state.adam.height - tileH * 0.5;
+      break;
+    case 1: // oben
+      targetX = state.adam.x + state.adam.width * 0.5;
+      targetY = state.adam.y - tileH * 0.5;
+      break;
+    case 2: // links
+      targetX = state.adam.x - tileW * 0.5;
+      targetY = state.adam.y + state.adam.height - tileH * 0.5;
+      break;
+    case 3: // unten
+      targetX = state.adam.x + state.adam.width * 0.5;
+      targetY = state.adam.y + state.adam.height + tileH * 0.5;
+      break;
+  }
+
+  // Auf das Tile-Raster snappen
+  let snappedX = Math.floor(targetX / tileW) * tileW;
+  let snappedY = Math.floor(targetY / tileH) * tileH;
+
+  // In Map-Grenzen halten
+  const maxX = state.mapData.width * tileW - objWidth;
+  const maxY = state.mapData.height * tileH - objHeight;
+  snappedX = Math.max(0, Math.min(snappedX, maxX));
+  snappedY = Math.max(0, Math.min(snappedY, maxY));
+
+  return { x: snappedX, y: snappedY };
+}
+
 export function updateArrayPanelIfNeeded(force = false) {
   if (!state.adam) return;
 
@@ -226,7 +331,7 @@ export function updateArrayPanel() {
         if (typeof item === 'string') {
           // Item ist eine ID (von M\u00f6bel) - Lookup: ID \u2192 Objekt \u2192 Name
           const itemObj = state.interactiveObjects.find(o => o.objectId === item);
-          displayName = itemObj.name;
+          displayName = itemObj?.name || item;
         } else {
           // Item ist ein Objekt (aus Inventory)
           displayName = item.name;

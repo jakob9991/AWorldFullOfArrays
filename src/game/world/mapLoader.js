@@ -158,7 +158,7 @@ function parseObjectProperties(obj) {
     y: finalY,
     width: obj.width || 0,
     height: obj.height || 0,
-    gid: obj.gid, // Wichtig f\u00fcr das Rendering beim Ablegen
+    gid: obj.gid, 
     items: items,
     removable: removable,
     interactable: interactable,

@@ -61,8 +61,8 @@ canvas {
 /* 4. Code Editor Container */
 #editor-container {
     flex: 1;
-    min-width: 400px;
-    max-width: 600px;
+    min-width: 320px;
+    max-width: 480px;
     background-color: #1e1e1e;
     border: 5px solid #ecf0f1;
     border-radius: 5px;
@@ -155,7 +155,7 @@ canvas {
 
 /* CodeMirror 6 Styling */
 #code-editor {
-    height: 50vh;
+    height: 40vh;
     border: 2px solid #444;
     border-radius: 3px;
     overflow: auto;

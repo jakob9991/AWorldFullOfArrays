@@ -10,6 +10,7 @@ import {
   getObjectInFront as getObjectInFrontInternal,
   handleInteraction,
   updateArrayPanelIfNeeded,
+  placeFirstInventoryItem,
   drawObjectTooltips
 } from './world/interaction.js';
 
@@ -144,11 +145,23 @@ export function getObjectInFront(x, y, width, height, direction) {
 }
 
 function setupKeyboard() {
+  let lastEnterTime = 0;
+  const doubleEnterWindow = 350; // ms
+
   window.addEventListener('keydown', (e) => {
     state.keys[e.key] = true;
 
-    // E oder Enter f\u00fcr Interaktion mit Objekten
+    // E oder Enter für Interaktion mit Objekten
     if ((e.key === 'e' || e.key === 'E' || e.key === 'Enter') && !state.isEditorFocused) {
+      const now = Date.now();
+      const isDoubleEnter = e.key === 'Enter' && (now - lastEnterTime < doubleEnterWindow);
+      lastEnterTime = now;
+
+      if (isDoubleEnter) {
+        placeFirstInventoryItem();
+        return;
+      }
+
       handleInteraction();
     }
   });
@@ -193,3 +206,5 @@ function gameLoop() {
 
   requestAnimationFrame(gameLoop);
 }
+
+
