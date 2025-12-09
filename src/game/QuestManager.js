@@ -172,8 +172,10 @@ export default class QuestManager {
   // Wird aufgerufen wenn Spieler mit einem Objekt interagiert
   onInteractWithObject(objectId) {
     if (!this.currentQuest) return;
-
     const currentPhase = this.currentQuest.phases[this.currentPhaseIndex];
+    if(!currentPhase) return;
+    console.log("lookng for", currentPhase.objectId, "Found: ", objectId)
+    
     if (currentPhase && currentPhase.type === 'wait_for_interaction') {
       if (currentPhase.objectId === objectId) {
         console.log(`[QuestManager] Interacted with required object: ${objectId}`);

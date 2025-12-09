@@ -15,7 +15,6 @@ export default class DialogueManager {
     this.skipButton = null;
 
     this.initUI();
-    this.loadDialogues();
   }
 
   // Lade alle Dialoge aus JSON

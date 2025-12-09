@@ -103,7 +103,11 @@ export async function initWorld(canvasElement) {
   // Lade Quests für die aktuelle Map
   const mapId = mapFile.split('/').pop().replace('.tmj', ''); // z.B. "schlafzimmer"
 
-  await questManager.loadQuests(mapId);
+  // Warte bis sowohl Quests als auch Dialogues geladen sind
+  await Promise.all([
+    questManager.loadQuests(mapId),
+    dialogueManager.loadDialogues()
+  ]);
 
   // Starte Auto-Start Quests
   const autoStartQuests = questManager.quests.filter(q => q.autoStart);
@@ -142,93 +146,181 @@ export function checkWallCollision(x, y, width, height) {
 
 // Findet das Objekt vor dem Spieler basierend auf Blickrichtung
 export function getObjectInFront(playerX, playerY, playerWidth, playerHeight, direction) {
-  // Offset basierend auf Blickrichtung
   // direction: 0=rechts, 1=oben, 2=links, 3=unten
-  const checkDistance = 16; // Wie weit vor dem Spieler prüfen
+  const checkDistance = 50; // Wie weit vor dem Spieler prüfen
 
-  let checkX = playerX + playerWidth / 2;
-  let checkY = playerY + playerHeight / 2;
+  // Nur die Füße des Spielers verwenden (wie bei der Kollision)
+  const hitboxHeight = 15; // Höhe der Füße
+  const hitboxOffsetY = 35; // Offset zu den Füßen
+  const feetY = playerY + hitboxOffsetY; // Y-Position der Füße
+  const feetWidth = playerWidth; // Breite bleibt gleich
+
+  // Erstelle ein Rechteck vor den Füßen des Spielers basierend auf Blickrichtung
+  let checkRect = {
+    x: playerX,
+    y: feetY,
+    width: feetWidth,
+    height: hitboxHeight
+  };
 
   switch (direction) {
     case 0: // rechts
-      checkX += playerWidth / 2 + checkDistance;
+      checkRect.x = playerX + playerWidth;
+      checkRect.y = feetY;
+      checkRect.width = checkDistance;
+      checkRect.height = hitboxHeight;
       break;
     case 1: // oben
-      checkY -= playerHeight / 2 + checkDistance;
+      checkRect.x = playerX;
+      checkRect.y = feetY - checkDistance;
+      checkRect.width = feetWidth;
+      checkRect.height = checkDistance;
       break;
     case 2: // links
-      checkX -= playerWidth / 2 + checkDistance;
+      checkRect.x = playerX - checkDistance;
+      checkRect.y = feetY;
+      checkRect.width = checkDistance;
+      checkRect.height = hitboxHeight;
       break;
     case 3: // unten
-      checkY += playerHeight / 2 + checkDistance;
+      checkRect.x = playerX;
+      checkRect.y = feetY + hitboxHeight;
+      checkRect.width = feetWidth;
+      checkRect.height = checkDistance;
       break;
   }
+
   let objects = [];
-  // Prüfe ob ein interaktives Objekt an dieser Position ist
+
+  // Prüfe AABB (Axis-Aligned Bounding Box) Kollision mit allen interaktiven Objekten
   for (const obj of interactiveObjects) {
-    const objLeft = obj.x;
-    const objRight = obj.x + obj.width;
-    const objTop = obj.y;
-    const objBottom = obj.y + obj.height;
+    // AABB Kollisionserkennung
+    const collides = checkRect.x < obj.x + obj.width &&
+                     checkRect.x + checkRect.width > obj.x &&
+                     checkRect.y < obj.y + obj.height &&
+                     checkRect.y + checkRect.height > obj.y;
 
-    if (checkX >= objLeft && checkX <= objRight &&
-      checkY >= objTop && checkY <= objBottom) {
-
-      objects.push(obj)
+    if (collides) {
+      objects.push(obj);
     }
-
   }
 
+  // Speichere checkRect global für Debug-Rendering
+  window.debugCheckRect = checkRect;
 
   return objects;
 }
 
-// Lädt alle interaktiven Objekte aus dem Gegenstände-Layer
+// Lädt alle interaktiven Objekte aus dem Gegenstände-Layer UND Collision-Layer
 function loadInteractiveObjects() {
   interactiveObjects = [];
+  const loadedNames = new Set(); // Verhindert Duplikate
 
+  // 1. Lade aus Gegenstände-Layer (falls noch vorhanden)
   const objectLayer = mapData.layers.find(l => l.name === 'Gegenstände');
-  if (!objectLayer || !objectLayer.objects) {
-    console.warn('Gegenstände-Layer nicht gefunden!');
-    return;
+  if (objectLayer && objectLayer.objects) {
+    objectLayer.objects.forEach((obj) => {
+      const parsedObj = parseObjectProperties(obj);
+
+      // Prüfe ob bereits geladen (nach Name)
+      if (!loadedNames.has(parsedObj.name)) {
+        interactiveObjects.push(parsedObj);
+        loadedNames.add(parsedObj.name);
+      }
+    });
   }
 
-  objectLayer.objects.forEach((obj) => {
-    // Parse items aus properties
-    let items = [];
-    let removable = false;
+  // 2. Lade aus Collision-Layer (neue Struktur)
+  const collisionLayer = mapData.layers.find(l => l.name === 'Collision');
+  if (collisionLayer && collisionLayer.objects) {
+    collisionLayer.objects.forEach((obj) => {
+      // Nur Objekte mit interactable=true laden
+      
+   
+        const parsedObj = parseObjectProperties(obj);
 
-    if (obj.properties) {
-      const itemsProp = obj.properties.find(p => p.name === 'items');
-      if (itemsProp) {
-        try {
-          items = JSON.parse(itemsProp.value);
-        } catch (e) {
-          console.warn('Konnte items nicht parsen für:', obj.name);
+        // Prüfe ob bereits geladen (nach Name)
+        if (!loadedNames.has(parsedObj.name)) {
+          interactiveObjects.push(parsedObj);
+          loadedNames.add(parsedObj.name);
         }
-      }
+      
+    });
+  }
+  console.log(interactiveObjects)
+}
 
-      const removableProp = obj.properties.find(p => p.name === 'removable');
-      if (removableProp) {
-        removable = removableProp.value === true || removableProp.value === 'true';
+// Hilfsfunktion zum Parsen von Objekt-Properties
+function parseObjectProperties(obj) {
+  let items = [];
+  let removable = false;
+  let interactable = false;
+  let type = 'unknown';
+  let objectId = '';
+  let parentObject = null;
+
+  if (obj.properties) {
+    // Items parsen
+    const itemsProp = obj.properties.find(p => p.name === 'items');
+    if (itemsProp) {
+      try {
+        items = JSON.parse(itemsProp.value);
+      } catch (e) {
+        console.warn('Konnte items nicht parsen für:', obj.name);
       }
     }
 
-    interactiveObjects.push({
-      id: obj.id,
-      name: obj.name,
-      type: obj.type,
-      x: obj.x,
-      y: obj.y - obj.height, // Tiled speichert y am unteren Rand
-      width: obj.width,
-      height: obj.height,
-      items: items,
-      removable: removable,
-      properties: obj.properties || []
-    });
-  });
+    // Removable
+    const removableProp = obj.properties.find(p => p.name === 'removable');
+    if (removableProp) {
+      removable = removableProp.value === true || removableProp.value === 'true';
+    }
 
+    // Interactable
+    const interactableProp = obj.properties.find(p => p.name === 'interactable');
+    if (interactableProp) {
+      interactable = interactableProp.value === true || interactableProp.value === 'true';
+    }
 
+    // Type
+    const typeProp = obj.properties.find(p => p.name === 'type');
+    if (typeProp) {
+      type = typeProp.value;
+    }
+
+    // ID
+    const idProp = obj.properties.find(p => p.name === 'id');
+    if (idProp) {
+      objectId = idProp.value;
+    }
+
+    // Parent Object (für Items, die auf Möbeln liegen)
+    const parentProp = obj.properties.find(p => p.name === 'parentObject');
+    if (parentProp) {
+      parentObject = parentProp.value;
+    }
+  }
+
+  // Y-Koordinate: Nur bei Tile-Objekten (mit gid) verschieben
+  // Rechteck-Objekte (ohne gid) haben bereits die richtige Y-Koordinate
+  const finalY = obj.gid ? obj.y - (obj.height || 0) : obj.y;
+
+  return {
+    id: obj.id,
+    objectId: objectId,
+    name: obj.name,
+    type: type,
+    x: obj.x,
+    y: finalY,
+    width: obj.width || 0,
+    height: obj.height || 0,
+    gid: obj.gid, // Wichtig für das Rendering beim Ablegen
+    items: items,
+    removable: removable,
+    interactable: interactable,
+    parentObject: parentObject,
+    properties: obj.properties || []
+  };
 }
 
 function setupKeyboard() {
@@ -253,7 +345,8 @@ function handleInteraction() {
 
   if (objects.length > 0 && questManager) {
     objects.forEach(obj => {
-      questManager.onInteractWithObject(obj.name);
+      let id = obj.properties.find(p => p.name === 'objectId');
+      questManager.onInteractWithObject(id);
     });
   }
 
@@ -271,8 +364,34 @@ function handleInteraction() {
   const obj = objects.find(o => o.removable);
 
   if (obj) {
-    // Objekt zum Inventar hinzufügen (als String)
-    inventory.push(obj.name || obj.type);
+    // Objekt zum Inventar hinzufügen (als vollständiges Objekt für späteres Ablegen)
+    inventory.push({
+      name: obj.name,
+      objectId: obj.objectId,
+      type: obj.type,
+      gid: obj.gid,
+      width: obj.width,
+      height: obj.height,
+      properties: obj.properties,
+      removable: obj.removable,
+      interactable: obj.interactable,
+      parentObject: null // Wird beim Ablegen neu gesetzt
+    });
+
+    // Finde das Möbelstück, auf dem das Item liegt (falls vorhanden)
+    // Durchsuche alle interaktiven Objekte nach einem, das dieses Item in seinem Array hat
+    const parentObj = interactiveObjects.find(furniture =>
+      furniture.items && furniture.items.includes(obj.objectId)
+    );
+
+    if (parentObj) {
+      // Entferne das Item aus dem items-Array des Möbelstücks
+      const itemIndex = parentObj.items.indexOf(obj.objectId);
+      if (itemIndex !== -1) {
+        parentObj.items.splice(itemIndex, 1);
+        console.log(`Item "${obj.name}" von "${parentObj.name}" entfernt`);
+      }
+    }
 
     // Objekt von der Karte entfernen
     const index = interactiveObjects.findIndex(o => o.id === obj.id);
@@ -280,8 +399,8 @@ function handleInteraction() {
       interactiveObjects.splice(index, 1);
     }
 
-    // Kollisionen für dieses Objekt entfernen
-    removeCollisionForObject(obj.id);
+    // Kollisionen für dieses Objekt entfernen (nach Name)
+    removeCollisionForObject(obj.name);
 
     console.log('Objekt aufgesammelt:', obj.name || obj.type);
     console.log('Inventar:', inventory);
@@ -296,19 +415,19 @@ function handleInteraction() {
   }
 }
 
-// Entfernt Kollisionen für ein bestimmtes Objekt (by ID)
-function removeCollisionForObject(objectId) {
+// Entfernt Kollisionen für ein bestimmtes Objekt (by Name)
+function removeCollisionForObject(objectName) {
   // Finde und entferne alle Kollisionsrechtecke die zu diesem Objekt gehören
   const initialLength = collisionRects.length;
 
   collisionRects = collisionRects.filter(rect => {
- 
-    return rect.objectId !== objectId && rect.linkedObjectId !== objectId;
+    // Prüfe ob der Name des Rechtecks mit dem Objekt-Namen übereinstimmt
+    return rect.name !== objectName;
   });
 
   const removed = initialLength - collisionRects.length;
   if (removed > 0) {
-    console.log(`${removed} Kollision(en) für Objekt ${objectId} entfernt`);
+    console.log(`${removed} Kollision(en) für Objekt "${objectName}" entfernt`);
   }
 }
 
@@ -350,7 +469,7 @@ function loadCollisionRects() {
     const hasCollide = obj.properties?.find(p => p.name === 'collide')?.value;
 
     // Prüfe ob dieses Collision-Objekt zu einem interaktiven Objekt gehört
-    const linkedObjectId = obj.properties?.find(p => p.name === 'linkedObjectId')?.value;
+    const linkedObjectId = obj.properties?.find(p => p.name === 'items')?.value;
    
     if (hasCollide !== false) {
       collisionRects.push({
@@ -360,7 +479,7 @@ function loadCollisionRects() {
         height: obj.height,
         name: obj.name || obj.type || 'Collision',
         objectId: obj.id, // Eigene ID
-        linkedObjectId: linkedObjectId // ID des verknüpften Gegenstands (optional)
+        linkedObjectId: linkedObjectId 
       });
     }
   });
@@ -391,6 +510,9 @@ function gameLoop() {
 
     // Array-Panel updaten
     updateArrayPanel();
+
+    // Tooltips für nahe Objekte zeichnen
+    drawObjectTooltips();
   }
 
   // Kollisionsobjekte rot umranden (Debug)
@@ -402,9 +524,89 @@ function gameLoop() {
   requestAnimationFrame(gameLoop);
 }
 
+// Findet alle Objekte in der Nähe des Spielers (für Tooltips)
+function getNearbyObjects(playerX, playerY, playerWidth, playerHeight, radius = 40) {
+  const nearbyObjects = [];
+  const playerCenterX = playerX + playerWidth / 2;
+  const playerCenterY = playerY + playerHeight / 2;
+
+  for (const obj of interactiveObjects) {
+    // Nur removable Objekte (einsammelbare Items) anzeigen
+    if (!obj.removable) continue;
+
+    const objCenterX = obj.x + obj.width / 2;
+    const objCenterY = obj.y + obj.height / 2;
+
+    // Berechne Distanz zwischen Spieler und Objekt
+    const dx = playerCenterX - objCenterX;
+    const dy = playerCenterY - objCenterY;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (distance <= radius) {
+      nearbyObjects.push(obj);
+    }
+  }
+
+  return nearbyObjects;
+}
+
+// Zeichnet Tooltips über nahen Objekten
+function drawObjectTooltips() {
+  const nearbyObjects = getNearbyObjects(adam.x, adam.y, adam.width, adam.height, 50);
+
+  nearbyObjects.forEach(obj => {
+    const tooltipX = obj.x + obj.width / 2;
+    const tooltipY = obj.y - 8; // Etwas über dem Objekt
+
+    // Text-Properties
+    const text = obj.name || 'Item';
+    ctx.font = '12px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+
+    // Text-Größe messen
+    const metrics = ctx.measureText(text);
+    const textWidth = metrics.width;
+    const textHeight = 12;
+    const padding = 4;
+
+    // Hintergrund (abgerundetes Rechteck)
+    const bgX = tooltipX - textWidth / 2 - padding;
+    const bgY = tooltipY - textHeight - padding;
+    const bgWidth = textWidth + padding * 2;
+    const bgHeight = textHeight + padding * 2;
+    const radius = 4;
+
+    // Hintergrund zeichnen
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+    ctx.beginPath();
+    ctx.moveTo(bgX + radius, bgY);
+    ctx.lineTo(bgX + bgWidth - radius, bgY);
+    ctx.quadraticCurveTo(bgX + bgWidth, bgY, bgX + bgWidth, bgY + radius);
+    ctx.lineTo(bgX + bgWidth, bgY + bgHeight - radius);
+    ctx.quadraticCurveTo(bgX + bgWidth, bgY + bgHeight, bgX + bgWidth - radius, bgY + bgHeight);
+    ctx.lineTo(bgX + radius, bgY + bgHeight);
+    ctx.quadraticCurveTo(bgX, bgY + bgHeight, bgX, bgY + bgHeight - radius);
+    ctx.lineTo(bgX, bgY + radius);
+    ctx.quadraticCurveTo(bgX, bgY, bgX + radius, bgY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Rand zeichnen
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Text zeichnen
+    ctx.fillStyle = 'white';
+    ctx.fillText(text, tooltipX, tooltipY);
+  });
+}
+
 function drawCollisionBoxes() {
+  // Kollisions-Rechtecke (rot)
   ctx.strokeStyle = 'red';
-  ctx.lineWidth = 2 / SCALE; // Anpassen an die Kamera-Skalierung
+  ctx.lineWidth = 2 / SCALE;
 
   collisionRects.forEach(rect => {
     ctx.strokeRect(
@@ -418,15 +620,25 @@ function drawCollisionBoxes() {
 
 function updateArrayPanel() {
   const objects = getObjectInFront(adam.x, adam.y, adam.width, adam.height, adam.direction);
+  
   if (objects.length > 0 && questManager) {
     objects.forEach(obj => {
-      questManager.onInteractWithObject(obj.name);
+       const id = obj.properties?.find(p => p.name === 'id')?.value;
+      questManager.onInteractWithObject(id);
     });
   }
-  // Floor und Inventory immer hinzufügen
-  const objectsToDisplay = [...objects];
+
+
+  // Nur Objekte anzeigen, die ein id-Property besitzen (egal ob removable oder nicht)
+  const objectsWithArrays = objects.filter(obj =>
+    obj.properties?.some(p => p.name === 'id') &&
+    obj.properties?.some(p => p.name === 'items')
+  );
+
+  // Inventory immer hinzufügen
+  const objectsToDisplay = [...objectsWithArrays];
   objectsToDisplay.push({ name: 'inventory', items: inventory });
-  
+
   const nameEl = document.getElementById('array-object-name');
   const contentEl = document.getElementById('array-content');
 
@@ -450,13 +662,24 @@ function updateArrayPanel() {
       html += `<div><span class="array-name">${objName}</span> <span class="array-bracket">= [</span></div>`;
       currentObj.items.forEach((item, index) => {
         const isLast = index === currentObj.items.length - 1;
-        html += `<div class="array-item"><span class="array-index">[${index}]</span> "${item}"${isLast ? '' : ','}</div>`;
+
+        let displayName;
+        if (typeof item === 'string') {
+          // Item ist eine ID (von Möbel) - Lookup: ID → Objekt → Name
+          const itemObj = interactiveObjects.find(o => o.objectId === item);
+          displayName = itemObj.name;
+        } else {
+          // Item ist ein Objekt (aus Inventory)
+          displayName = item.name;
+        }
+
+        html += `<div class="array-item"><span class="array-index">[${index}]</span> "${displayName}"${isLast ? '' : ','}</div>`;
       });
       html += `<div><span class="array-bracket">]</span></div>`;
     } else {
       html += `<div><span class="array-name">${objName}</span> <span class="array-bracket">= [ ]</span></div>`;
     }
-    html += '</div>'; 
+    html += '</div>';
   }
   html += '</div>';
 
