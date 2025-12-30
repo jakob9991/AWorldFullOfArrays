@@ -1,5 +1,8 @@
-import { checkWallCollision, SCALE } from "../game/world";
-
+import { checkWallCollision } from "../game/utils/collision.js";
+import { SCALE } from "../game/constants/scale.js";
+import { state } from "../game/state/state.js";
+import { getPlayerDropZone } from "../game/world/dropZones.js";
+import { updateArrayPanelIfNeeded } from "../game/world/interaction/index.js";
 export default class Character {
   constructor(x, y) {
     this.x = x;
@@ -75,6 +78,50 @@ export default class Character {
       this.currentFrame = 0;
       this.frameTimer = 0;
     }
+
+    // Prüfe ob Spieler auf Drop-Zone steht (automatisches Ablegen)
+    this.checkDropZonePlacement();
+  }
+
+  checkDropZonePlacement() {
+    if (!state.questManager || !state.currentDropZones || state.currentDropZones.length === 0) return;
+
+    const currentPhase = state.questManager.getCurrentPhase();
+    if (!currentPhase || currentPhase.type !== 'place_item') return;
+
+    const dropZone = getPlayerDropZone(state.currentDropZones);
+    if (!dropZone) return;
+
+    // Spieler steht auf einer Drop-Zone - prüfe ob er das richtige Item hat
+    const requiredItemIndex = state.inventory.findIndex(item => item.objectId === currentPhase.objectId);
+    if (requiredItemIndex === -1) return;
+
+    // Item gefunden! Entferne es aus dem Inventar
+    const item = state.inventory[requiredItemIndex];
+    state.inventory.splice(requiredItemIndex, 1);
+
+    console.log(`[Character] Item "${item.objectId}" automatisch auf Drop-Zone abgelegt`);
+
+    // Platziere das Item visuell auf der Drop-Zone
+    const placedItem = {
+      ...item,
+      x: dropZone.x,
+      y: dropZone.y + dropZone.height, // y ist am Boden des Objekts
+      width: item.width,
+      height: item.height,
+      gid: item.gid
+    };
+
+    // Füge das Item zu placedItems hinzu (wird separat gerendert)
+    state.placedItems.push(placedItem);
+
+    console.log(`[Character] Item visuell platziert bei (${dropZone.x}, ${dropZone.y})`);
+
+    // Benachrichtige QuestManager
+    state.questManager.onPlaceItem(item.objectId);
+
+    // Array Panel aktualisieren
+    updateArrayPanelIfNeeded(true);
   }
 
   draw(ctx) {

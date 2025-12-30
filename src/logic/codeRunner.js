@@ -1,5 +1,3 @@
-import GameArray from '../entities/GameArray.js';
-
 export function setupCodeRunner(editorManager, executeButtonId = 'execute-button') {
   const executeBtn = document.getElementById(executeButtonId);
   const outputBox = document.getElementById('code-output-log');
@@ -13,13 +11,6 @@ export function setupCodeRunner(editorManager, executeButtonId = 'execute-button
       setOutput(outputBox, ['Verbotene Ausdruecke gefunden.'], 'error');
       return;
     }
-
-    const wardrobe = new GameArray('wardrobe', handleArrayChange);
-    const floor = new GameArray('floor', handleArrayChange, [
-      'Hut',
-      'Jacke',
-      'Socke'
-    ]);
 
     const outputLog = [];
     const consoleProxy = {
@@ -35,11 +26,9 @@ export function setupCodeRunner(editorManager, executeButtonId = 'execute-button
     try {
       const fn = new Function(
         'console',
-        'wardrobe',
-        'floor',
         `"use strict";\n${code}`
       );
-      fn(consoleProxy, wardrobe, floor);
+      fn(consoleProxy);
     } catch (err) {
       console.error('Fehler im User-Code:', err);
       setOutput(outputBox, [`Fehler: ${err.message}`], 'error');
@@ -61,10 +50,6 @@ export function setupCodeRunner(editorManager, executeButtonId = 'execute-button
       }
     }
   });
-}
-
-function handleArrayChange(event) {
-  console.log('Array-Event:', event);
 }
 
 function formatOutput(value) {

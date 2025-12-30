@@ -179,7 +179,7 @@
                         {
                          "name":"type",
                          "type":"string",
-                         "value":"bedroom1_wardrobe_02"
+                         "value":"bedroom01_wardrobe_02"
                         }],
                  "rotation":0,
                  "type":"",
@@ -291,7 +291,7 @@
                         {
                          "name":"type",
                          "type":"string",
-                         "value":"bedroom1_table_01"
+                         "value":"bedroom01_table_01"
                         }],
                  "rotation":0,
                  "type":"",
@@ -319,7 +319,7 @@
                         {
                          "name":"type",
                          "type":"string",
-                         "value":"bedroom1_wardrobe_01"
+                         "value":"bedroom01_wardrobe_01"
                         }],
                  "rotation":0,
                  "type":"",
@@ -347,7 +347,7 @@
                         {
                          "name":"type",
                          "type":"string",
-                         "value":"bedroom1_table_01"
+                         "value":"bedroom01_table_01"
                         }],
                  "rotation":0,
                  "type":"",
@@ -571,7 +571,7 @@
                         {
                          "name":"type",
                          "type":"string",
-                         "value":"bedroom1_wardrobe_02"
+                         "value":"bedroom01_wardrobe_02"
                         }],
                  "rotation":0,
                  "type":"",
@@ -1040,7 +1040,7 @@
                         {
                          "name":"id",
                          "type":"string",
-                         "value":"bedroom1_wardrobe_01"
+                         "value":"bedroom01_wardrobe_01"
                         }, 
                         {
                          "name":"items",
@@ -1077,7 +1077,7 @@
                         {
                          "name":"id",
                          "type":"string",
-                         "value":"bedroom1_wardrobe_02"
+                         "value":"bedroom01_wardrobe_02"
                         }, 
                         {
                          "name":"items",
@@ -1114,7 +1114,7 @@
                         {
                          "name":"id",
                          "type":"string",
-                         "value":"bedroom1_table_01"
+                         "value":"bedroom01_table_01"
                         }, 
                         {
                          "name":"items",
@@ -1151,7 +1151,7 @@
                         {
                          "name":"id",
                          "type":"string",
-                         "value":"bedroom1_chair_01"
+                         "value":"bedroom01_chair_01"
                         }, 
                         {
                          "name":"items",
@@ -1188,7 +1188,7 @@
                         {
                          "name":"id",
                          "type":"string",
-                         "value":"bedroom1_table_02"
+                         "value":"bedroom01_table_02"
                         }, 
                         {
                          "name":"items",
@@ -1225,7 +1225,7 @@
                         {
                          "name":"id",
                          "type":"string",
-                         "value":"bedroom1_table_03"
+                         "value":"bedroom01_table_03"
                         }, 
                         {
                          "name":"items",
@@ -1262,22 +1262,19 @@
                         {
                          "name":"id",
                          "type":"string",
-                         "value":"bedroom1_box_01"
+                         "value":"bedroom01_box_01"
                         }, 
-                        {
-                         "name":"items",
-                         "type":"string",
-                         "value":"[]"
-                        }, 
+                       
                         {
                          "name":"removable",
                          "type":"bool",
                          "value":true
                         }, 
+                        
                         {
                          "name":"type",
                          "type":"string",
-                         "value":"bedroom1_wardrobe_02"
+                         "value":"bedroom01_wardrobe_02"
                         }],
                  "rotation":0,
                  "type":"",

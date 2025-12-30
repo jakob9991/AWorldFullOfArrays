@@ -20,7 +20,7 @@
         },
         {
           "type": "wait_for_interaction",
-          "objectId": "bedroom_wardrobe_02",
+          "objectId": "bedroom01_wardrobe_02",
           "hintDialogueId": "aria_hint_go_to_wardrobe"
         }
       ],

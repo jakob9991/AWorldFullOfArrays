@@ -7,6 +7,9 @@ export const state = {
   camera: null,
   questManager: null,
   dialogueManager: null,
+  roomManager: null,
+  doorSystem: null,
+  codeEditor: null,
   keys: {},
   loadedImages: [],
   tilesetData: [],
@@ -14,9 +17,11 @@ export const state = {
   interactiveObjects: [],
   inventory: [],
   collisionRects: [],
+  placedItems: [], // Items die auf Drop-Zonen platziert wurden
   lastArrayPanelX: null,
   lastArrayPanelY: null,
   lastArrayPanelDirection: null,
+
 };
 
 export function resetArrayPanelCache() {

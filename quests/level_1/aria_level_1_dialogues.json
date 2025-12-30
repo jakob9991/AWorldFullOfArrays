@@ -1,0 +1,193 @@
+{
+  "dialogues": {
+    "aria_intro_awakening": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "System bootet... Verbindung hergestellt.", "emotion": "neutral" },
+        { "text": "Guten Morgen! Ich bin ARIA, dein Interface zu dieser Welt.", "emotion": "happy" },
+        { "text": "Dies ist dein Schlafzimmer, aber es besteht komplett aus Datenstrukturen.", "emotion": "curious" }
+      ]
+    },
+    "aria_explain_world": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Siehst du die Möbel? In dieser Realität sind das 'Container' für Daten.", "emotion": "teaching" },
+        { "text": "Wir nennen sie ARRAYS. Sie können Listen von Gegenständen speichern.", "emotion": "neutral" },
+        { "text": "Lass uns das untersuchen. Geh mal zu dem Tisch links neben dem Bett.", "emotion": "encouraging" }
+      ]
+    },
+    "aria_hint_table_left": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Geh zum linken Tisch (bedroom01_table_02) und interagiere damit (Leertaste/E).", "emotion": "neutral" }
+      ]
+    },
+    "aria_intro_table_left": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Scan abgeschlossen. Ich sehe einen Kuchen und einen Stift.", "emotion": "neutral" },
+        { "text": "In Code sieht das so aus: ['Kuchen', 'Stift'].", "emotion": "teaching" },
+        { "text": "Um den Kuchen zu bekommen, müssen wir auf den Index 0 zugreifen.", "emotion": "excited" }
+      ]
+    },
+    "aria_success_index": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Lecker! Merke dir: Informatiker fangen immer bei 0 an zu zählen.", "emotion": "happy" }
+      ]
+    },
+    "aria_quest_02_complete": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Das war Index-Zugriff. Jetzt schauen wir uns den rechten Tisch an.", "emotion": "encouraging" }
+      ]
+    },
+    "aria_hint_table_right": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Untersuche den rechten Tisch (bedroom01_table_03).", "emotion": "neutral" }
+      ]
+    },
+    "aria_intro_table_right": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Hier liegen Bücher und eine Schüssel.", "emotion": "neutral" },
+        { "text": "Manchmal wollen wir wissen, WIE VIELE Dinge in einem Array sind.", "emotion": "teaching" },
+        { "text": "Dafür gibt es die Eigenschaft .length (Länge).", "emotion": "teaching" }
+      ]
+    },
+    "aria_success_length": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Korrekt! Zwei Gegenstände, also ist die length 2.", "emotion": "happy" }
+      ]
+    },
+    "aria_quest_03_complete": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Du lernst schnell. Lass uns jetzt etwas verändern.", "emotion": "excited" }
+      ]
+    },
+    "aria_hint_wardrobe_big": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Der große Kleiderschrank (wardrobe_02) sieht leer aus. Geh mal hin.", "emotion": "neutral" }
+      ]
+    },
+    "aria_intro_wardrobe_empty": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Dieser Schrank ist ein leeres Array []. Ziemlich traurig.", "emotion": "concerned" },
+        { "text": "Such mal die Kiste (Box) hier im Zimmer und leg sie rein.", "emotion": "encouraging" }
+      ]
+    },
+    "aria_hint_collect_box": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Sammle die Kiste (box_01) rechts neben dem Tisch ein.", "emotion": "neutral" }
+      ]
+    },
+    "aria_hint_place_box": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Laufe auf eines der grünen Felder neben dem Schrank.", "emotion": "teaching" },
+        { "text": "Das sind Drop-Zonen. Das Item wird automatisch abgelegt.", "emotion": "neutral" }
+      ]
+    },
+    "aria_explain_push": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Perfekt! Die Kiste steht jetzt neben dem Schrank.", "emotion": "happy" },
+        { "text": "Aber sie ist noch nicht IM Array des Schranks.", "emotion": "teaching" },
+        { "text": "Nutze .push() um sie programmatisch hinzuzufügen!", "emotion": "excited" }
+      ]
+    },
+    "aria_success_push": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Sehr gut! Mit .push() hast du das Array verändert.", "emotion": "happy" }
+      ]
+    },
+    "aria_quest_04_complete": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Jetzt wird es lustig. Schau dir die Kommode (wardrobe_01) an.", "emotion": "curious" }
+      ]
+    },
+    "aria_hint_wardrobe_small": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Interagiere mit der Kommode links (wardrobe_01).", "emotion": "neutral" }
+      ]
+    },
+    "aria_intro_wardrobe_pasta": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Scan läuft... Warte mal.", "emotion": "confused" },
+        { "text": "Warum ist PASTA in deiner Socken-Kommode?!", "emotion": "surprised" },
+        { "text": "Egal. Wir müssen das entfernen. Dafür nutzen wir .pop().", "emotion": "teaching" }
+      ]
+    },
+    "aria_success_pop": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Weg ist die Pasta. .pop() entfernt immer das letzte Element.", "emotion": "neutral" },
+        { "text": "Ordnung muss sein.", "emotion": "happy" }
+      ]
+    },
+    "aria_quest_05_complete": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Das Zimmer ist fast sauber. Nur noch ein paar Kleinigkeiten.", "emotion": "encouraging" }
+      ]
+    },
+    "aria_intro_cleanup": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Ich sehe noch verstreute Objekte: Einen Stift, Papier und einen Kleiderhaken.", "emotion": "curious" },
+        { "text": "Sammle alle drei ein, damit wir das Level abschließen können.", "emotion": "neutral" }
+      ]
+    },
+    "aria_hint_collect_pen": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Der Stift liegt vermutlich auf dem Schreibtisch oder Boden.", "emotion": "neutral" }
+      ]
+    },
+    "aria_hint_collect_paper": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Such das Papier (paper_01).", "emotion": "neutral" }
+      ]
+    },
+    "aria_hint_collect_hook": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Der Kleiderhaken (coatHook_01) liegt vorne links.", "emotion": "neutral" }
+      ]
+    },
+    "aria_explain_comparison": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Perfekt! Alle drei Gegenstände eingesammelt.", "emotion": "happy" },
+        { "text": "Jetzt müssen wir prüfen, ob das Inventar wirklich vollständig ist.", "emotion": "teaching" },
+        { "text": "Dafür nutzen wir den Vergleichsoperator === (drei Gleichheitszeichen).", "emotion": "teaching" },
+        { "text": "Er prüft, ob zwei Werte EXAKT gleich sind.", "emotion": "neutral" }
+      ]
+    },
+    "aria_level_complete": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Inventar vollständig! array.length === 3 ist wahr.", "emotion": "very_happy" },
+        { "text": "Du hast die Grundlagen gemeistert: Index, Length, Push und Pop.", "emotion": "proud" }
+      ]
+    },
+    "aria_bedroom_finished": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Level 1 Abgeschlossen!", "emotion": "excited" },
+        { "text": "Speichere Fortschritt... Erinnerung 'Kindheit' wiederhergestellt.", "emotion": "happy" }
+      ]
+    }
+  }
+}

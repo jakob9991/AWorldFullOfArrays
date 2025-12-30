@@ -1,5 +1,5 @@
 // src/game/CameraManager.js
-import { SCALE } from './world.js';
+import { SCALE } from "../constants/scale";
 
 export default class CameraManager {
   constructor(canvas, mapWidth, mapHeight) {

@@ -1,5 +1,5 @@
-import { state } from './state.js';
-
+import { state } from '../state/state.js';
+import { layerConfig } from '../config/layerConfig.js';
 // Track broken images to only log error once per image
 const brokenImages = new Set();
 
@@ -7,14 +7,12 @@ export function renderLayers(layerConfig, camera) {
   const tileW = state.mapData.tilewidth;
   const tileH = state.mapData.tileheight;
 
-  const renderOrder = ['Floor', 'Walls', 'Moebel', 'Gegenstaende', 'Roof'];
-
-  renderOrder.forEach((layerName) => {
-    const layer = state.mapData.layers.find(l => l.name === layerName);
-    if (!layer) return;
-
+  Object.keys(layerConfig).forEach((layerName) => {
     const config = layerConfig[layerName];
     if (!config || !config.visible) return;
+
+    const layer = state.mapData.layers.find(l => l.name === layerName);
+    if (!layer) return;
 
     if (layer.type === 'tilelayer' && layer.data) {
       drawTileLayer(layer, tileW, tileH, camera);
@@ -102,7 +100,7 @@ function drawObjectLayer(layer, tileW, tileH, camera) {
 
     // Pr\u00fcfen ob dieses Objekt noch existiert (nicht aufgesammelt wurde)
     // Nur f\u00fcr Gegenst\u00e4nde-Layer pr\u00fcfen
-    if (layer.name === 'Gegenst\u00e4nde') {
+    if (layer.name === 'Gegenstaende') {
       const stillExists = state.interactiveObjects.some(io => io.id === obj.id);
       if (!stillExists) return; // Objekt wurde aufgesammelt, nicht rendern
     }

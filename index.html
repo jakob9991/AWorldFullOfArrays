@@ -3,103 +3,157 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>A World Full of Arrays</title>
-    <!-- Google Fonts für den modernen Look -->
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./src/styles/gameScreen.css">
+    <title>A World Full of Arrays - Lerne JavaScript Arrays spielerisch</title>
+    <link rel="stylesheet" href="./src/styles/landing.css">
 </head>
 <body>
-
-    <!-- Game Layer (Hintergrund) -->
-    <div id="game-container">
-        <canvas id="game-world"></canvas>
-    </div>
-
-    <!-- UI Layer (HUD) -->
-    <div id="ui-layer">
-        
-        <!-- Toggle Button für den Editor -->
-        <button id="editor-toggle" class="hud-btn" title="Code Terminal öffnen/schließen">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="16 18 22 12 16 6"></polyline>
-                <polyline points="8 6 2 12 8 18"></polyline>
-            </svg>
-            <span>TERMINAL</span>
-        </button>
-
-        <!-- Der Editor (Standardmäßig eingeklappt oder offen, je nach Wunsch) -->
-        <aside id="editor-container" class="glass-panel">
-            <div class="editor-header">
-                <div class="header-title">
-                    <span class="status-dot"></span>
-                    <h3>ARRAY_OS v1.0</h3>
-                </div>
-                <!-- Kleiner Close Button für Mobile/UX -->
-                <button id="close-editor" class="icon-btn">✕</button>
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <div class="logo">
+                <h1>A World Full of Arrays</h1>
             </div>
+            <ul class="nav-links">
+                <li><a href="#video">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#levels">Levelübersicht</a></li>
+                <li><a href="game.html" class="btn-play">Jetzt Spielen</a></li>
+            </ul>
+        </div>
+    </nav>
 
-            <!-- Scanner / Array Anzeige -->
-            <div id="array-panel">
-                <div class="panel-label">OBJEKT SCANNER</div>
-                <div class="array-panel-content">
-                    <span id="array-object-name">Kein Ziel erfasst</span>
-                    <div id="array-content">
-                        <p class="empty-hint">// Laufe zu einem Objekt...</p>
-                    </div>
-                </div>
+    <!-- Video Demo Section -->
+    <section class="video-section" id="video">
+        <div class="video-container">
+            <div class="video-placeholder">
+                <div class="play-icon"></div>
+                <p style="font-size: 1.5rem; color: #cbd5e1;"></p>
             </div>
+        </div>
+    </section>
 
-            <!-- Code Input Bereich -->
-            <div id="code-editor-area">
-                <div class="panel-label">CODE INJEKTION</div>
-                <div id="code-editor">
-                    <!-- Hier wird der CodeMirror/Editor geladen -->
-                </div>
-                <button id="execute-button" class="execute-btn">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                    </svg>
-                    CODE AUSFÜHREN
-                </button>
+    <!-- Features Section -->
+    <section class="features-section" id="features">
+        <div class="feature">
+            <div class="feature-content">
+                <h3>Arrays verstehen</h3>
+                <p>Lerne durch praktische Beispiele, wie Arrays in JavaScript funktionieren. Verstehe Konzepte wie Indexierung, Methoden und Iteration auf eine völlig neue Art.</p>
             </div>
-
-            <!-- Console Output -->
-            <div id="code-output">
-                <div class="panel-label">SYSTEM LOG</div>
-                <pre id="code-output-log">Bereit...</pre>
-            </div>
-        </aside>
-
-        <!-- RPG Dialog Box (Unten) -->
-        <div id="dialogue-box" class="glass-panel hidden">
-            <div class="dialogue-content">
-                <div class="avatar-container">
-                    <!-- Platzhalter für Character Face -->
-                    <div class="avatar-placeholder" id="dialogue-avatar">?</div>
-                </div>
-                <div class="text-container">
-                    <h4 id="dialogue-speaker">Begleiter</h4>
-                    <p id="dialogue-message">Willkommen in der Welt der Arrays! Drücke ESC oder den Terminal-Button, um deinen Code-Editor zu öffnen.</p>
-                    <div class="dialogue-buttons">
-                        <button class="next-btn">Weiter <span>▼</span></button>
-                    </div>
-                </div>
+            <div class="feature-image">
+                <p style="font-size: 3rem;">📊</p>
             </div>
         </div>
 
-    </div>
+        <div class="feature">
+            <div class="feature-image">
+                <p style="font-size: 3rem;">🎯</p>
+            </div>
+            <div class="feature-content">
+                <h3>Interaktives Lernen</h3>
+                <p>Löse Rätsel und Herausforderungen in einer lebendigen 2D-Welt. Jedes Level bringt dir neue Array-Methoden und Programmierkonzepte bei.</p>
+            </div>
+        </div>
 
-   <script type="module" src="./src/main.js"></script>
-   <!-- Kleines Script für das Toggle-Verhalten -->
-   <script>
-       const toggleBtn = document.getElementById('editor-toggle');
-       const closeBtn = document.getElementById('close-editor');
-       const editor = document.getElementById('editor-container');
-       
-       const toggleEditor = () => editor.classList.toggle('closed');
-       
-       toggleBtn.addEventListener('click', toggleEditor);
-       closeBtn.addEventListener('click', () => editor.classList.add('closed'));
-   </script>
+        <div class="feature">
+            <div class="feature-content">
+                <h3>Fortschritt durch Story</h3>
+                <p>Folge einer spannenden Geschichte und schalte neue Levels frei. Dein Fortschritt wird gespeichert und du kannst jederzeit weitermachen.</p>
+            </div>
+            <div class="feature-image">
+                <p style="font-size: 3rem;">🚀</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Characters Section -->
+    <section class="characters-section">
+        <h2>Charaktere</h2>
+        <div class="characters-grid">
+            <div class="character-card">
+                <div class="character-placeholder">Charakter Bild</div>
+                <h3>Charakter 1</h3>
+            </div>
+            <div class="character-card">
+                <div class="character-placeholder">Charakter Bild</div>
+                <h3>Charakter 2</h3>
+            </div>
+        </div>
+    </section>
+
+    <!-- Levels Section -->
+    <section class="levels-section" id="levels">
+        <h2>Levelübersicht</h2>
+        <div class="level-slider">
+            <div class="slider-arrow">◀</div>
+            <div class="level-content">
+                <div class="level-preview">🏠</div>
+                <div class="level-info">
+                    <h3>Level 1: Die Grundlagen</h3>
+                    <a href="game.html" class="level-play-btn">Level spielen</a>
+                </div>
+            </div>
+            <div class="slider-arrow">▶</div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-section">
+        <h2>Häufig gestellte Fragen</h2>
+        <div class="faq-container">
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>Was ist A World Full of Arrays?</span>
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. 
+                        At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>Brauche ich Vorkenntnisse in JavaScript?</span>
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. 
+                        At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>Wie viele Levels gibt es?</span>
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. 
+                        At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>A World Full of Arrays</h3>
+                <p>Ein interaktives Lernspiel für JavaScript Arrays</p>
+            </div>
+            <div class="footer-section">
+                <h3>Kontakt</h3>
+                <a href="#">Support</a>
+                <a href="#">Feedback</a>
+                <a href="#">Über uns</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 A World Full of Arrays. Alle Rechte vorbehalten.</p>
+        </div>
+    </footer>
+
+    <script type="module" src="./src/scripts/landing.js"></script>
 </body>
 </html>

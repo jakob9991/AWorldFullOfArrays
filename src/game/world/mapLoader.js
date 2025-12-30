@@ -1,4 +1,4 @@
-import { state } from './state.js';
+import { state } from '../state/state.js';
 
 // Lädt Tilesets automatisch aus der Map-Datei
 export async function loadTilesetImages() {
@@ -163,6 +163,10 @@ function parseObjectProperties(obj) {
   let objectId = '';
   let parentObject = null;
 
+  if (obj.name === 'box') {
+    console.log(`[MapLoader] Parsing BOX object:`, obj);
+  }
+
   if (obj.properties) {
     // Items parsen
     const itemsProp = obj.properties.find(p => p.name === 'items');
@@ -192,10 +196,12 @@ function parseObjectProperties(obj) {
       type = typeProp.value;
     }
 
-    // ID
-    const idProp = obj.properties.find(p => p.name === 'id');
+    // ID (auch mit Leerzeichen am Ende suchen, falls in Tiled falsch benannt)
+    const idProp = obj.properties.find(p => p.name === 'id' || p.name === 'id ');
     if (idProp) {
       objectId = idProp.value;
+    } else {
+      console.log(`[MapLoader] Kein id property für Objekt "${obj.name}":`, obj.properties);
     }
 
     // Parent Object (f\u00fcr Items, die auf M\u00f6beln liegen)
@@ -218,11 +224,50 @@ function parseObjectProperties(obj) {
     y: finalY,
     width: obj.width || 0,
     height: obj.height || 0,
-    gid: obj.gid, 
+    gid: obj.gid,
     items: items,
     removable: removable,
     interactable: interactable,
     parentObject: parentObject,
     properties: obj.properties || []
   };
+}
+
+// Lädt Türen aus der Map
+export function loadDoors() {
+  if (!state.doorSystem) {
+    console.warn('[MapLoader] DoorSystem not initialized');
+    return;
+  }
+
+  const doorLayer = state.mapData.layers.find(l => l.name === 'Doors' || l.name === 'Tueren');
+
+  if (!doorLayer || !doorLayer.objects) {
+    console.log('[MapLoader] No door layer found');
+    return;
+  }
+
+  doorLayer.objects.forEach(obj => {
+    const isDoor = obj.properties?.find(p => p.name === 'door' || p.name === 'isDoor')?.value;
+
+    if (isDoor) {
+      const parsedDoor = {
+        id: obj.id,
+        objectId: obj.properties?.find(p => p.name === 'id')?.value || obj.name,
+        name: obj.name,
+        x: obj.x,
+        y: obj.y,
+        width: obj.width || 32,
+        height: obj.height || 32,
+        properties: obj.properties || []
+      };
+
+      state.doorSystem.registerDoor(parsedDoor);
+    }
+  });
+
+  // Update door status
+  state.doorSystem.updateDoors();
+
+  console.log(`[MapLoader] Loaded ${state.doorSystem.getAllDoors().length} doors`);
 }

@@ -1,14 +1,23 @@
-/* --- 1. Variablen & Basis --- */
+/* =========================================
+   1. VARIABLES & RESET
+   ========================================= */
 :root {
+    /* Farben */
     --bg-dark: #0f172a;
-    --glass-bg: rgba(15, 23, 42, 0.85); /* Dunkles, transparentes Blau */
-    --glass-border: rgba(148, 163, 184, 0.1);
-    --accent-primary: #6366f1; /* Indigo */
-    --accent-secondary: #ec4899; /* Pink */
-    --accent-success: #10b981; /* Grün */
+    --glass-bg: rgba(13, 17, 23, 0.96);     /* Fast undurchsichtiges Dunkelblau */
+    --glass-border: rgba(99, 102, 241, 0.3); /* Lila Akzent Rahmen */
+    
+    --accent-primary: #6366f1;   /* Indigo (Hauptfarbe) */
+    --accent-hover: #4f46e5;     /* Dunkleres Indigo */
+    --accent-secondary: #ec4899; /* Pink (Highlights) */
+    --accent-success: #10b981;   /* Grün (Erfolg) */
+    --accent-error: #f43f5e;     /* Rot (Fehler) */
+    
     --text-main: #e2e8f0;
     --text-muted: #94a3b8;
-    
+    --text-code: #a5b4fc;        /* Helles Lila für Code */
+
+    /* Fonts */
     --font-ui: 'Inter', sans-serif;
     --font-code: 'Fira Code', monospace;
     --font-retro: 'Press Start 2P', cursive;
@@ -20,28 +29,32 @@ body {
     background-color: #000;
     color: var(--text-main);
     font-family: var(--font-ui);
-    overflow: hidden;
+    overflow: hidden; /* Kein Scrollbalken im Spiel */
     height: 100vh;
     width: 100vw;
+    user-select: none; /* Text im Spiel nicht markierbar machen */
 }
 
-/* --- 2. Game Container (Fullscreen) --- */
+/* =========================================
+   2. GAME LAYER (Hintergrund)
+   ========================================= */
 #game-container {
     position: absolute;
     top: 0; left: 0;
     width: 100%; height: 100%;
     z-index: 0;
-    /* Damit das Canvas scharf bleibt (Pixel Art Style) */
-    image-rendering: pixelated; 
 }
 
 canvas {
     display: block;
     width: 100%;
     height: 100%;
+    image-rendering: pixelated; /* WICHTIG für Pixel Art Schärfe */
 }
 
-/* --- 3. UI Layer (Über dem Spiel) --- */
+/* =========================================
+   3. UI LAYER (HUD Overlay)
+   ========================================= */
 #ui-layer {
     position: absolute;
     top: 0; left: 0;
@@ -50,21 +63,37 @@ canvas {
     pointer-events: none; /* Klicks gehen durch leere Bereiche durch */
 }
 
-/* Pointer Events für UI Elemente reaktivieren */
+/* UI Elemente wieder klickbar machen */
 #ui-layer > * {
     pointer-events: auto;
 }
 
-/* --- 4. HUD Button (Toggle) --- */
+/* Verstecken Utility Klasse */
+.hidden {
+    display: none !important;
+}
+
+/* Basis Glas-Effekt für Panels */
+.glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    color: var(--text-main);
+}
+
+/* =========================================
+   4. HUD BUTTONS
+   ========================================= */
 .hud-btn {
     position: absolute;
     top: 20px;
     right: 20px;
-    background: var(--glass-bg);
-    backdrop-filter: blur(10px);
+    background: rgba(15, 23, 42, 0.8);
     border: 1px solid var(--glass-border);
     color: var(--text-main);
-    padding: 10px 20px;
+    padding: 10px 18px;
     border-radius: 8px;
     cursor: pointer;
     display: flex;
@@ -73,8 +102,8 @@ canvas {
     font-family: var(--font-retro);
     font-size: 10px;
     transition: all 0.2s ease;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-    z-index: 50;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    z-index: 60;
 }
 
 .hud-btn:hover {
@@ -83,416 +112,424 @@ canvas {
     transform: translateY(-2px);
 }
 
-/* --- 5. Glass Panel (Basis Klasse) --- */
-.glass-panel {
-    background: var(--glass-bg);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--glass-border);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-    color: var(--text-main);
+/* Debug-Button (oben links) */
+.debug-btn {
+    left: 20px;
+    right: auto;
+    background: rgba(244, 63, 94, 0.2); /* Rötlicher Hintergrund */
+    border-color: var(--accent-error);
 }
 
-/* --- 6. Editor Container (Sliding Side Panel) --- */
+.debug-btn:hover {
+    border-color: var(--accent-error);
+    box-shadow: 0 0 15px rgba(244, 63, 94, 0.5);
+    background: rgba(244, 63, 94, 0.3);
+}
+
+/* =========================================
+   5. EDITOR / POKEDEX DEVICE (Rechts)
+   ========================================= */
 #editor-container {
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 400px; /* Breite des Editors */
+    /* Positionierung: Schwebt rechts, Platz für Dialog unten */
+    top: 70px; 
+    right: 20px;
+    bottom: 180px; /* Großzügiger Abstand zum Dialog */
+    width: 380px;
+    
+    /* Layout */
     display: flex;
     flex-direction: column;
-    padding: 20px;
-    border-left: 1px solid rgba(255,255,255,0.1);
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    transform: translateX(0); /* Offen */
-    z-index: 40;
+    
+    /* Design */
+    border-radius: 12px;
+    z-index: 50;
+    transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.4s ease;
+    
+    /* Glowing Border Effect */
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.05) inset, 0 10px 40px rgba(0,0,0,0.8);
 }
 
+/* Zustand: Geschlossen (aus dem Bild geschoben) */
 #editor-container.closed {
-    transform: translateX(120%); /* Nach rechts rausgeschoben */
+    transform: translateX(120%);
+    opacity: 0;
+    pointer-events: none;
 }
 
-/* Editor Header */
-.editor-header {
+/* --- DEVICE HEADER --- */
+.panel-header-bar {
+    height: 42px;
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.15), transparent);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid var(--glass-border);
+    padding: 0 15px;
+    flex-shrink: 0;
+    border-radius: 12px 12px 0 0;
 }
 
-.header-title {
+.device-status {
     display: flex;
     align-items: center;
-    gap: 10px;
-}
-
-.header-title h3 {
-    font-family: var(--font-retro);
-    font-size: 12px;
-    color: var(--accent-primary);
-    letter-spacing: 1px;
+    gap: 8px;
 }
 
 .status-dot {
-    width: 8px; height: 8px;
+    width: 6px; height: 6px;
     background-color: var(--accent-success);
     border-radius: 50%;
-    box-shadow: 0 0 8px var(--accent-success);
+    box-shadow: 0 0 6px var(--accent-success);
+    animation: pulse 2s infinite;
+}
+
+.device-name {
+    font-family: var(--font-retro);
+    font-size: 9px;
+    color: var(--accent-primary);
+    letter-spacing: 1px;
 }
 
 .icon-btn {
     background: transparent;
     border: none;
     color: var(--text-muted);
-    font-size: 18px;
+    font-size: 16px;
     cursor: pointer;
+    padding: 4px;
 }
 .icon-btn:hover { color: #fff; }
 
-/* Labels */
-.panel-label {
-    font-size: 10px;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    letter-spacing: 1px;
-    margin-bottom: 8px;
-    font-weight: 700;
+/* --- DEVICE BODY --- */
+.panel-body {
+    flex-grow: 1;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    background: rgba(0,0,0,0.4);
+    
+    /* Custom Scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-primary) transparent;
 }
 
-/* Array Scanner Panel */
+/* Allgemeine Labels im Panel */
+.label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 6px;
+}
+
+.panel-label {
+    font-size: 9px;
+    font-weight: 800;
+    color: #64748b;
+    letter-spacing: 0.5px;
+    font-family: var(--font-ui);
+}
+
+/* --- MODULE 1: SCANNER --- */
 #array-panel {
     background: rgba(0, 0, 0, 0.3);
+    border: 1px dashed rgba(255, 255, 255, 0.15);
     border-radius: 6px;
-    padding: 15px;
-    margin-bottom: 20px;
-    border: 1px dashed var(--glass-border);
+    padding: 10px;
+    flex-shrink: 0;
+    min-height: 80px;
+    max-height: 130px;
+    display: flex;
+    flex-direction: column;
 }
 
-#array-object-name {
-    display: block;
+.scanned-obj {
     color: var(--accent-secondary);
     font-family: var(--font-code);
+    font-size: 11px;
     font-weight: bold;
-    margin-bottom: 5px;
 }
 
 #array-content {
     font-family: var(--font-code);
-    font-size: 13px;
-    color: #a5b4fc;
-    max-height: 100px;
+    font-size: 12px;
+    color: var(--text-code);
     overflow-y: auto;
+    margin-top: 5px;
+    line-height: 1.5;
 }
 
-/* Code Area */
-#code-editor-area {
-    flex-grow: 1;
+.empty-hint {
+    color: #475569;
+    font-style: italic;
+    font-size: 11px;
+}
+
+/* --- MODULE 2: CODE EDITOR --- */
+#code-editor-wrapper {
+    flex-grow: 1; /* Nimmt den meisten Platz ein */
     display: flex;
     flex-direction: column;
-    margin-bottom: 20px;
+    min-height: 120px;
 }
 
 #code-editor {
     flex-grow: 1;
-    background: rgba(0, 0, 0, 0.5); /* Dunklerer Hintergrund für Code */
-    border-radius: 6px;
-    border: 1px solid var(--glass-border);
-    margin-bottom: 10px;
-    min-height: 200px;
+    border-radius: 4px;
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    background: #0d1117; /* GitHub Dark Style */
     overflow: hidden;
-    /* Hier würde CodeMirror styling greifen */
+    position: relative;
 }
 
-/* Execute Button */
+/* Damit CodeMirror 6 gut aussieht */
+.cm-editor {
+    height: 100%;
+    font-family: var(--font-code) !important;
+    font-size: 13px;
+}
+.cm-scroller { overflow: auto; }
+
+/* --- MODULE 3: OUTPUT --- */
+#code-output {
+    background: #000;
+    border: 1px solid #1e293b;
+    border-radius: 4px;
+    height: 100px; /* Feste Höhe */
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.output-header {
+    background: #0f172a;
+    padding: 2px 8px;
+    border-bottom: 1px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.status-light {
+    width: 5px; height: 5px;
+    background: #333;
+    border-radius: 50%;
+}
+
+#code-output-log {
+    padding: 8px;
+    margin: 0;
+    font-family: var(--font-code);
+    font-size: 11px;
+    color: #94a3b8;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    flex-grow: 1;
+}
+
+#code-output-log.success { color: var(--accent-success); border-left: 2px solid var(--accent-success); }
+#code-output-log.error { color: var(--accent-error); border-left: 2px solid var(--accent-error); }
+
+/* --- DEVICE FOOTER --- */
+.panel-footer {
+    padding: 12px;
+    background: rgba(0,0,0,0.3);
+    border-top: 1px solid rgba(255,255,255,0.05);
+    border-radius: 0 0 12px 12px;
+    flex-shrink: 0;
+}
+
 .execute-btn {
     width: 100%;
-    padding: 12px;
-    background: linear-gradient(135deg, var(--accent-primary), #4f46e5);
+    height: 40px;
+    background: var(--accent-primary);
+    background: linear-gradient(135deg, var(--accent-primary) 0%, #4f46e5 100%);
+    color: white;
     border: none;
     border-radius: 6px;
-    color: white;
     font-family: var(--font-ui);
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
     cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 0 #3730a3; /* 3D Effekt */
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 8px;
-    transition: filter 0.2s;
 }
 
 .execute-btn:hover {
-    filter: brightness(1.2);
-    box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 #3730a3;
 }
 
-/* Output Log */
-#code-output {
-    background: #000;
-    border-radius: 6px;
-    padding: 10px;
-    font-family: var(--font-code);
-    font-size: 12px;
-    border-left: 3px solid var(--text-muted);
+.execute-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #3730a3;
 }
 
-#code-output-log {
-    white-space: pre-wrap;
-    color: var(--text-muted);
-}
-#code-output-log.success { color: var(--accent-success); border-color: var(--accent-success); }
-#code-output-log.error { color: #f43f5e; border-color: #f43f5e; }
-
-/* --- 7. RPG Dialogue Box --- */
+/* =========================================
+   6. DIALOGUE BOX (Unten)
+   ========================================= */
 #dialogue-box {
     position: absolute;
     bottom: 30px;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translate(-50%, 0);
+
     width: 90%;
     max-width: 800px;
+    min-height: 150px;
+
     border-radius: 12px;
+    /* Etwas dunklerer Hintergrund für bessere Lesbarkeit */
+    background: rgba(15, 23, 42, 0.95);
     border: 2px solid var(--accent-primary);
-    background: rgba(15, 23, 42, 0.95); /* Weniger transparent für Lesbarkeit */
-    padding: 0;
-    display: flex;
-    overflow: hidden;
-    animation: slideUp 0.3s ease-out;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
-}
 
-@keyframes slideUp {
-    from { transform: translate(-50%, 50px); opacity: 0; }
-    to { transform: translate(-50%, 0); opacity: 1; }
-}
-
-.hidden { display: none !important; }
-
-.dialogue-content {
-    display: flex;
-    width: 100%;
-}
-
-.avatar-container {
-    width: 100px;
-    background: linear-gradient(to bottom right, var(--accent-primary), transparent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.avatar-placeholder {
-    width: 60px; height: 60px;
-    background: rgba(255,255,255,0.2);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    font-weight: bold;
-    color: white;
-}
-
-.text-container {
-    padding: 20px;
-    flex-grow: 1;
-}
-
-#dialogue-speaker {
-    color: var(--accent-primary);
-    font-family: var(--font-retro);
-    font-size: 10px;
-    margin-bottom: 8px;
-    text-transform: uppercase;
-}
-
-#dialogue-message {
-    font-size: 16px;
-    line-height: 1.5;
-    color: #fff;
-}
-
-.dialogue-buttons {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 10px;
-}
-
-.next-btn {
-    background: transparent;
-    border: none;
-    color: var(--accent-secondary);
-    font-weight: bold;
-    cursor: pointer;
-    animation: bounce 1s infinite;
-}
-#dialogue-box {
-    position: absolute; /* Innerhalb des UI Layers */
-    bottom: 40px;
-    left: 50%;
-    transform: translateX(-50%);
-    
-    width: 90%;
-    max-width: 800px;
-    min-height: 160px;
-    
-    /* Glassmorphismus Basis ist in .glass-panel definiert, hier spezifisches */
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-    opacity: 1;
-    z-index: 100;
+    z-index: 100; /* Muss ÜBER allem anderen sein */
 }
 
 #dialogue-box.hidden {
-    opacity: 0;
-    transform: translate(-50%, 20px);
-    pointer-events: none;
+    display: none;
 }
 
 .dialogue-content {
     display: flex;
     height: 100%;
     position: relative;
+    padding: 5px;
+    transition: none; /* Verhindert, dass Parent-Transition vererbt wird */
 }
 
-/* AVATAR BEREICH */
+/* Avatar Bild */
 .avatar-container {
-    width: 130px;
-    background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 100%);
-    border-right: 1px solid rgba(255,255,255,0.1);
+    width: 120px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, transparent 100%);
+    border-right: 1px solid rgba(255,255,255,0.05);
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0; /* Verhindert Schrumpfen */
+    flex-shrink: 0;
+    transition: none; /* Verhindert, dass Parent-Transition vererbt wird */
 }
 
 .avatar-placeholder {
-    width: 80px;
-    height: 80px;
+    width: 70px; height: 70px;
+    background: rgba(0,0,0,0.3);
+    border: 2px solid var(--accent-primary);
     border-radius: 12px;
-    background: rgba(99, 102, 241, 0.2); /* Indigo tint */
-    border: 2px solid #6366f1;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 32px;
+    font-size: 28px;
     font-weight: bold;
-    color: #a5b4fc;
-    box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+    color: var(--text-code);
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
+    transition: none; /* Verhindert, dass Parent-Transition vererbt wird */
 }
 
-/* Emotionen-Styling (optional) */
-#dialogue-box[data-emotion="happy"] .avatar-placeholder { border-color: #4ade80; color: #4ade80; }
-#dialogue-box[data-emotion="angry"] .avatar-placeholder { border-color: #f87171; color: #f87171; }
-#dialogue-box[data-emotion="confused"] .avatar-placeholder { border-color: #fbbf24; color: #fbbf24; }
-
-/* TEXT BEREICH */
+/* Dialog Text */
 .text-container {
     flex-grow: 1;
-    padding: 20px 30px;
+    padding: 15px 25px;
     display: flex;
     flex-direction: column;
+    transition: none; /* Verhindert, dass Parent-Transition vererbt wird */
 }
 
 .dialogue-speaker {
-    font-family: 'Press Start 2P', monospace; /* Oder deine Retro Font */
-    font-size: 14px;
-    color: #6366f1; /* Primary Accent */
+    font-family: var(--font-retro);
+    font-size: 12px;
+    color: var(--accent-secondary);
     margin-bottom: 12px;
     text-transform: uppercase;
-    letter-spacing: 2px;
-    text-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+    letter-spacing: 1px;
 }
 
 .dialogue-message {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-ui);
     font-size: 16px;
     line-height: 1.6;
-    color: #e2e8f0;
+    color: #fff;
     flex-grow: 1;
-    white-space: pre-wrap; /* Damit Zeilenumbrüche funktionieren */
+    white-space: pre-wrap;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
 }
 
-/* BUTTONS */
+/* Next Button */
 .dialogue-buttons {
     display: flex;
     justify-content: flex-end;
-    margin-top: 10px;
+    margin-top: 5px;
 }
 
 .dialogue-button {
     background: transparent;
-    border: 1px solid transparent;
-    color: #94a3b8;
-    padding: 8px 16px;
-    font-family: 'Fira Code', monospace;
-    font-size: 12px;
+    border: none;
+    color: var(--text-muted);
+    font-family: var(--font-retro);
+    font-size: 10px;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 8px;
-    border-radius: 4px;
-    transition: all 0.2s;
+    gap: 6px;
+    padding: 8px;
 }
 
 .dialogue-button:hover {
-    color: #fff;
-    background: rgba(255,255,255,0.05);
-    border-color: rgba(255,255,255,0.1);
+    color: var(--accent-success);
 }
 
-/* Pfeil Animation */
 .btn-icon {
     display: inline-block;
-    animation: bounceX 1s infinite;
 }
 
-@keyframes bounceX {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(3px); }
-}
-
-/* Close X Button oben rechts */
 .close-dialogue-btn {
     position: absolute;
-    top: 10px;
-    right: 10px;
-    background: transparent;
-    border: none;
+    top: 10px; right: 10px;
+    background: none; border: none;
     color: #475569;
-    font-size: 18px;
+    font-size: 16px;
     cursor: pointer;
-    transition: color 0.2s;
 }
-.close-dialogue-btn:hover { color: #f43f5e; }
+.close-dialogue-btn:hover { color: var(--accent-error); }
 
-/* Responsive adjustments */
-@media (max-width: 600px) {
-    .avatar-container { display: none; } /* Platz sparen auf Handy */
-    .text-container { padding: 15px; }
-    #dialogue-box { width: 95%; bottom: 20px; }
+/* =========================================
+   7. ANIMATIONS & RESPONSIVE
+   ========================================= */
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
 }
+
 @keyframes bounce {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(3px); }
 }
 
-/* Mobile Responsiveness */
+/* Mobile: Editor füllt den halben Screen, Dialog passt sich an */
 @media (max-width: 768px) {
     #editor-container {
-        width: 100%; /* Full width on mobile */
+        top: 60px; 
+        left: 10px; 
+        right: 10px; 
+        bottom: auto;
+        height: 50vh; /* Halber Screen auf Handy */
+        width: auto;
     }
-    .avatar-container {
-        width: 60px;
+    
+    #dialogue-box {
+        width: 95%;
+        bottom: 10px;
+        min-height: 120px;
     }
-    .avatar-placeholder {
-        width: 40px; height: 40px; font-size: 16px;
-    }
+    
+    .avatar-container { display: none; } /* Platz sparen */
+    .text-container { padding: 15px; }
 }
