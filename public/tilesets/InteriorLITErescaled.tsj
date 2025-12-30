@@ -1,0 +1,14 @@
+{ "columns":32,
+ "image":"..\/Tilesets\/InteriorTilesLITErescaled.png",
+ "imageheight":896,
+ "imagewidth":1024,
+ "margin":0,
+ "name":"InteriorLITErescaled",
+ "spacing":0,
+ "tilecount":896,
+ "tiledversion":"1.11.2",
+ "tileheight":32,
+ "tilewidth":32,
+ "type":"tileset",
+ "version":"1.10"
+}

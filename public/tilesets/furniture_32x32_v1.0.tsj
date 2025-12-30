@@ -1,0 +1,14 @@
+{ "columns":24,
+ "image":"..\/Tilesets\/CozyHome_32x32_Interior_v1.0\/furniture_32x32_v1.0.png",
+ "imageheight":960,
+ "imagewidth":768,
+ "margin":0,
+ "name":"furniture_32x32_v1.0",
+ "spacing":0,
+ "tilecount":720,
+ "tiledversion":"1.11.2",
+ "tileheight":32,
+ "tilewidth":32,
+ "type":"tileset",
+ "version":"1.10"
+}

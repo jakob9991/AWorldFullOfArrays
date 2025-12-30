@@ -14,26 +14,18 @@ import {
   drawObjectTooltips
 } from './world/interaction.js';
 
-// Scale Multiplier - erh\u00f6ht die Darstellungsgr\u00f6\u00dfe von allem
-export const SCALE = 2; // Erh\u00f6he dies f\u00fcr gr\u00f6\u00dfere Darstellung (z.B. 1.5, 2, 2.5, 3)
+// Scale Multiplier 
+export const SCALE = 1.5;
 
 // Config
-const mapFile = '/maps/schlafzimmer.tmj';
-const tilesetFolder = '/tileset/';
-
-// Tileset-Bilder (Reihenfolge muss zu firstgid in TMJ passen!)
-const tilesetImages = [
-  { file: 'boden_waende.png', columns: 17, tileWidth: 32, tileHeight: 32 },
-  { file: 'interiors_2.png', columns: 8, tileWidth: 32, tileHeight: 32 },
-  { file: 'interiors.png', columns: 16, tileWidth: 32, tileHeight: 32 },
-];
+const mapFile = '/maps/Haus.tmj';
 
 // Layer-Konfiguration
 const layerConfig = {
   'Floor': { visible: true, collision: false },
   'Walls': { visible: true, collision: false },
-  'M\u00f6bel': { visible: true, collision: false },
-  'Gegenst\u00e4nde': { visible: true, collision: false },
+  'Moebel': { visible: true, collision: false },
+  'Gegenstaende': { visible: true, collision: false },
   'Roof': { visible: true, collision: false },
   'Collision': { visible: false, collision: true },
 };
@@ -49,25 +41,14 @@ export async function initWorld(canvasElement) {
   let maxWidth = state.mapData.width * state.mapData.tilewidth;
   let maxHeight = state.mapData.height * state.mapData.tileheight;
 
-  // Pr\u00fcfe alle Object-Layer, ob Objekte \u00fcber die Map hinausgehen
-  state.mapData.layers.forEach(layer => {
-    if (layer.type === 'objectgroup' && layer.objects) {
-      layer.objects.forEach(obj => {
-        const objRight = obj.x + (obj.width || 0);
-        const objBottom = obj.y;
 
-        if (objRight > maxWidth) maxWidth = objRight;
-        if (objBottom > maxHeight) maxHeight = objBottom;
-      });
-    }
-  });
  
-  const viewportWidth = Math.min(640, maxWidth * SCALE * 0.7);
-  const viewportHeight = Math.min(480, maxHeight * SCALE * 0.7);
-  state.canvas.width = viewportWidth;
-  state.canvas.height = viewportHeight;
+  // Canvas Fullscreen
+  state.canvas.width = window.innerWidth;
+  state.canvas.height = window.innerHeight;
 
-  await loadTilesetImages(tilesetImages, tilesetFolder);
+  // Tilesets automatisch aus der Map-Datei laden
+  await loadTilesetImages();
 
   // Kollisions-Rechtecke laden (aus Object-Layer)
   loadCollisionRects();
@@ -75,7 +56,10 @@ export async function initWorld(canvasElement) {
   // Interaktive Objekte laden
   loadInteractiveObjects();
 
-  state.adam = new Character(200, 200);
+  // Spawn Charakter in der Mitte der Map (in echten Pixel-Koordinaten)
+  const spawnX = 100;
+  const spawnY = 100;
+  state.adam = new Character(spawnX, spawnY);
 
   // Kamera initialisieren
   state.camera = new CameraManager(state.canvas, maxWidth, maxHeight);
@@ -104,9 +88,22 @@ export async function initWorld(canvasElement) {
   }
 
   setupKeyboard();
+  setupResize();
   // Initiales Panel-Rendering
   updateArrayPanelIfNeeded(true);
   gameLoop();
+}
+
+function setupResize() {
+  window.addEventListener('resize', () => {
+    state.canvas.width = window.innerWidth;
+    state.canvas.height = window.innerHeight;
+
+    if (state.camera) {
+      state.camera.viewportWidth = window.innerWidth;
+      state.camera.viewportHeight = window.innerHeight;
+    }
+  });
 }
 
 export function setEditorFocused(value) {
@@ -151,7 +148,7 @@ function setupKeyboard() {
   window.addEventListener('keydown', (e) => {
     state.keys[e.key] = true;
 
-    // E oder Enter für Interaktion mit Objekten
+    // E oder Enter fï¿½r Interaktion mit Objekten
     if ((e.key === 'e' || e.key === 'E' || e.key === 'Enter') && !state.isEditorFocused) {
       const now = Date.now();
       const isDoubleEnter = e.key === 'Enter' && (now - lastEnterTime < doubleEnterWindow);

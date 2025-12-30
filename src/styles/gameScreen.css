@@ -1,370 +1,498 @@
-/* 1. Grundeinstellungen & Reset */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+/* --- 1. Variablen & Basis --- */
+:root {
+    --bg-dark: #0f172a;
+    --glass-bg: rgba(15, 23, 42, 0.85); /* Dunkles, transparentes Blau */
+    --glass-border: rgba(148, 163, 184, 0.1);
+    --accent-primary: #6366f1; /* Indigo */
+    --accent-secondary: #ec4899; /* Pink */
+    --accent-success: #10b981; /* Grün */
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    
+    --font-ui: 'Inter', sans-serif;
+    --font-code: 'Fira Code', monospace;
+    --font-retro: 'Press Start 2P', cursive;
 }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
-    font-family: 'Arial', sans-serif;
-    background-color: #2c3e50; /* Dunkles Blau-Grau als Hintergrund */
-    color: white;
-
-    display: flex;
-    flex-direction: column; /* Elemente untereinander (Header über Game) */
-    align-items: center;    /* Horizontal mittig */
-    justify-content: flex-start; /* Von oben nach unten */
-    min-height: 100vh;      /* Volle Bildschirmhöhe nutzen */
-    padding: 20px;
-}
-
-.hidden {
-    display: none;
-}
-
-header {
-    margin-bottom: 20px;
-    text-shadow: 2px 2px 4px #000000;
-}
-
-/* Content Wrapper - Side by Side Layout */
-#content-wrapper {
-    display: flex;
-    gap: 20px;
-    width: 100%;
-    max-width: 1600px;
-    align-items: flex-start;
-}
-
-/* 2. Der Container für das Spiel */
-#game-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    /* OPTIK (Rahmen um das Spiel) */
-    border: 5px solid #ecf0f1;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
     background-color: #000;
-
-    /* Kein Scrollen - Canvas passt sich Container an */
-    flex: 1;
-    min-width: 0;
-    overflow:scroll
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
 }
 
-/* 3. Der Canvas selbst */
+/* --- 2. Game Container (Fullscreen) --- */
+#game-container {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    /* Damit das Canvas scharf bleibt (Pixel Art Style) */
+    image-rendering: pixelated; 
+}
+
 canvas {
-    display: block; /* Entfernt nervige weiße Ränder unten */
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
-/* 4. Code Editor Container */
+/* --- 3. UI Layer (Über dem Spiel) --- */
+#ui-layer {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 10;
+    pointer-events: none; /* Klicks gehen durch leere Bereiche durch */
+}
+
+/* Pointer Events für UI Elemente reaktivieren */
+#ui-layer > * {
+    pointer-events: auto;
+}
+
+/* --- 4. HUD Button (Toggle) --- */
+.hud-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-retro);
+    font-size: 10px;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    z-index: 50;
+}
+
+.hud-btn:hover {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+    transform: translateY(-2px);
+}
+
+/* --- 5. Glass Panel (Basis Klasse) --- */
+.glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    color: var(--text-main);
+}
+
+/* --- 6. Editor Container (Sliding Side Panel) --- */
 #editor-container {
-    flex: 1;
-    min-width: 320px;
-    max-width: 480px;
-    background-color: #1e1e1e;
-    border: 5px solid #ecf0f1;
-    border-radius: 5px;
-    padding: 15px;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 400px; /* Breite des Editors */
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    border-left: 1px solid rgba(255,255,255,0.1);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translateX(0); /* Offen */
+    z-index: 40;
 }
 
-#code-editor-area {
-    margin-top: 12px;
+#editor-container.closed {
+    transform: translateX(120%); /* Nach rechts rausgeschoben */
 }
 
-#code-output {
-    margin-top: 12px;
-    background: #0f172a;
-    border: 2px solid #444;
-    border-radius: 4px;
-    padding: 10px;
-}
-
-.output-header {
-    font-weight: bold;
-    color: #9ca3af;
-    margin-bottom: 6px;
-    letter-spacing: 0.5px;
-}
-
-.output-log {
-    background: #111827;
-    border: 1px solid #374151;
-    border-radius: 3px;
-    padding: 10px;
-    min-height: 100px;
-    max-height: 160px;
-    overflow-y: auto;
-    font-family: 'Courier New', monospace;
-    font-size: 13px;
-    line-height: 1.5;
-    white-space: pre-wrap;
-    color: #d1d5db;
-}
-
-.output-log.success {
-    border-color: #34d399;
-    color: #34d399;
-}
-
-.output-log.error {
-    border-color: #f87171;
-    color: #fca5a5;
-}
-
-/* Editor Header mit Button */
+/* Editor Header */
 .editor-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--glass-border);
 }
 
-.editor-header h3 {
-    color: #ecf0f1;
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-title h3 {
+    font-family: var(--font-retro);
+    font-size: 12px;
+    color: var(--accent-primary);
+    letter-spacing: 1px;
+}
+
+.status-dot {
+    width: 8px; height: 8px;
+    background-color: var(--accent-success);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent-success);
+}
+
+.icon-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
     font-size: 18px;
-    margin: 0;
+    cursor: pointer;
+}
+.icon-btn:hover { color: #fff; }
+
+/* Labels */
+.panel-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+/* Array Scanner Panel */
+#array-panel {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 6px;
+    padding: 15px;
+    margin-bottom: 20px;
+    border: 1px dashed var(--glass-border);
+}
+
+#array-object-name {
+    display: block;
+    color: var(--accent-secondary);
+    font-family: var(--font-code);
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+#array-content {
+    font-family: var(--font-code);
+    font-size: 13px;
+    color: #a5b4fc;
+    max-height: 100px;
+    overflow-y: auto;
+}
+
+/* Code Area */
+#code-editor-area {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+#code-editor {
+    flex-grow: 1;
+    background: rgba(0, 0, 0, 0.5); /* Dunklerer Hintergrund für Code */
+    border-radius: 6px;
+    border: 1px solid var(--glass-border);
+    margin-bottom: 10px;
+    min-height: 200px;
+    overflow: hidden;
+    /* Hier würde CodeMirror styling greifen */
 }
 
 /* Execute Button */
 .execute-btn {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--accent-primary), #4f46e5);
     border: none;
-    border-radius: 5px;
-    padding: 10px 20px;
-    font-size: 14px;
-    font-weight: bold;
+    border-radius: 6px;
+    color: white;
+    font-family: var(--font-ui);
+    font-weight: 700;
     cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    transition: filter 0.2s;
 }
 
 .execute-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    filter: brightness(1.2);
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
 }
 
-.execute-btn:active {
-    transform: translateY(0);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-}
-
-/* CodeMirror 6 Styling */
-#code-editor {
-    height: auto;
-    min-height: 150px;
-    max-height: 60vh;
-    border: 2px solid #444;
-    border-radius: 3px;
-    overflow: auto;
-}
-
-#code-editor .cm-editor {
-    height: 100%;
-    font-size: 14px;
-}
-
-#code-editor .cm-scroller {
-    overflow: auto;
-}
-
-/* Array Panel Styling */
-#array-panel {
-    background: rgba(30, 30, 30, 0.95);
-    border: 3px solid #667eea;
-    border-radius: 8px;
-    padding: 15px;
-    margin-bottom: 15px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.7);
-    font-family: 'Courier New', monospace;
- 
-}
-
-.array-panel-header {
-    border-bottom: 2px solid #667eea;
-    padding-bottom: 8px;
-    margin-bottom: 12px;
-}
-
-#array-object-name {
-    color: #667eea;
-    font-weight: bold;
-    font-size: 16px;
-    text-transform: lowercase;
-}
-
-#array-content {
-    padding: 12px;
-    min-height: 0; 
-    max-height: 200px;
-    overflow-y: auto;
-    overflow: hidden; 
-}
-
-.array-display {
-    padding: 5px;
-        display:flex;
-        flex-direction: column;
-          gap: 15px;     
-}
-.array-block {
-    border-bottom: 1px solid #444; /* Trennlinie zwischen Objekten */
-    padding-bottom: 10px;
-}
-#array-content .empty-hint {
-    color: #888;
+/* Output Log */
+#code-output {
+    background: #000;
+    border-radius: 6px;
+    padding: 10px;
+    font-family: var(--font-code);
     font-size: 12px;
-    font-style: italic;
-
-
+    border-left: 3px solid var(--text-muted);
 }
 
-#array-content .array-display {
-    font-size: 14px;
-    line-height: 1.6;
+#code-output-log {
+    white-space: pre-wrap;
+    color: var(--text-muted);
 }
+#code-output-log.success { color: var(--accent-success); border-color: var(--accent-success); }
+#code-output-log.error { color: #f43f5e; border-color: #f43f5e; }
 
-#array-content .array-bracket {
-    color: #4a9eff;
-    font-weight: bold;
-}
-
-#array-content .array-item {
-    color: #7fff7f;
-    margin-left: 16px;
-    display: block;
-}
-
-#array-content .array-index {
-    color: #888;
-    font-size: 11px;
-    margin-right: 8px;
-}
-
-#array-content .array-name {
-    color: #ff9f4a;
-    font-weight: bold;
-}
-
-/* Dialogue Box Styling */
-.dialogue-box {
-    position: fixed;
-    bottom: 40px;
+/* --- 7. RPG Dialogue Box --- */
+#dialogue-box {
+    position: absolute;
+    bottom: 30px;
     left: 50%;
     transform: translateX(-50%);
-
     width: 90%;
     max-width: 800px;
-
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-    border: 4px solid #667eea;
-    border-radius: 15px;
-
-    padding: 25px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8);
-
-    z-index: 1000;
-
+    border-radius: 12px;
+    border: 2px solid var(--accent-primary);
+    background: rgba(15, 23, 42, 0.95); /* Weniger transparent für Lesbarkeit */
+    padding: 0;
+    display: flex;
+    overflow: hidden;
     animation: slideUp 0.3s ease-out;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
 }
 
 @keyframes slideUp {
-    from {
-        transform: translateX(-50%) translateY(100px);
-        opacity: 0;
-    }
-    to {
-        transform: translateX(-50%) translateY(0);
-        opacity: 1;
-    }
+    from { transform: translate(-50%, 50px); opacity: 0; }
+    to { transform: translate(-50%, 0); opacity: 1; }
 }
 
-.dialogue-box.hidden {
-    display: none;
+.hidden { display: none !important; }
+
+.dialogue-content {
+    display: flex;
+    width: 100%;
+}
+
+.avatar-container {
+    width: 100px;
+    background: linear-gradient(to bottom right, var(--accent-primary), transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.avatar-placeholder {
+    width: 60px; height: 60px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: bold;
+    color: white;
+}
+
+.text-container {
+    padding: 20px;
+    flex-grow: 1;
+}
+
+#dialogue-speaker {
+    color: var(--accent-primary);
+    font-family: var(--font-retro);
+    font-size: 10px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+}
+
+#dialogue-message {
+    font-size: 16px;
+    line-height: 1.5;
+    color: #fff;
+}
+
+.dialogue-buttons {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+.next-btn {
+    background: transparent;
+    border: none;
+    color: var(--accent-secondary);
+    font-weight: bold;
+    cursor: pointer;
+    animation: bounce 1s infinite;
+}
+#dialogue-box {
+    position: absolute; /* Innerhalb des UI Layers */
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    
+    width: 90%;
+    max-width: 800px;
+    min-height: 160px;
+    
+    /* Glassmorphismus Basis ist in .glass-panel definiert, hier spezifisches */
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    opacity: 1;
+    z-index: 100;
+}
+
+#dialogue-box.hidden {
+    opacity: 0;
+    transform: translate(-50%, 20px);
+    pointer-events: none;
+}
+
+.dialogue-content {
+    display: flex;
+    height: 100%;
+    position: relative;
+}
+
+/* AVATAR BEREICH */
+.avatar-container {
+    width: 130px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 100%);
+    border-right: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0; /* Verhindert Schrumpfen */
+}
+
+.avatar-placeholder {
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+    background: rgba(99, 102, 241, 0.2); /* Indigo tint */
+    border: 2px solid #6366f1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: bold;
+    color: #a5b4fc;
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+}
+
+/* Emotionen-Styling (optional) */
+#dialogue-box[data-emotion="happy"] .avatar-placeholder { border-color: #4ade80; color: #4ade80; }
+#dialogue-box[data-emotion="angry"] .avatar-placeholder { border-color: #f87171; color: #f87171; }
+#dialogue-box[data-emotion="confused"] .avatar-placeholder { border-color: #fbbf24; color: #fbbf24; }
+
+/* TEXT BEREICH */
+.text-container {
+    flex-grow: 1;
+    padding: 20px 30px;
+    display: flex;
+    flex-direction: column;
 }
 
 .dialogue-speaker {
-    color: #667eea;
-    font-size: 20px;
-    font-weight: bold;
-    margin-bottom: 15px;
+    font-family: 'Press Start 2P', monospace; /* Oder deine Retro Font */
+    font-size: 14px;
+    color: #6366f1; /* Primary Accent */
+    margin-bottom: 12px;
     text-transform: uppercase;
     letter-spacing: 2px;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    text-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
 }
 
 .dialogue-message {
-    color: #ecf0f1;
-    font-size: 18px;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
     line-height: 1.6;
-    margin-bottom: 20px;
-    min-height: 60px;
-    font-family: 'Arial', sans-serif;
+    color: #e2e8f0;
+    flex-grow: 1;
+    white-space: pre-wrap; /* Damit Zeilenumbrüche funktionieren */
 }
 
-/* Emotion-basierte Farben (optional) */
-.dialogue-box[data-emotion="happy"] {
-    border-color: #4ade80;
-}
-
-.dialogue-box[data-emotion="excited"] {
-    border-color: #fbbf24;
-}
-
-.dialogue-box[data-emotion="concerned"] {
-    border-color: #f87171;
-}
-
-.dialogue-box[data-emotion="nostalgic"] {
-    border-color: #a78bfa;
-}
-
-.dialogue-box[data-emotion="teaching"] {
-    border-color: #60a5fa;
-}
-
-/* Buttons */
+/* BUTTONS */
 .dialogue-buttons {
     display: flex;
-    gap: 15px;
     justify-content: flex-end;
+    margin-top: 10px;
 }
 
 .dialogue-button {
-    padding: 12px 30px;
-    font-size: 16px;
-    font-weight: bold;
-    border: none;
-    border-radius: 8px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #94a3b8;
+    padding: 8px 16px;
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
     cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 4px;
+    transition: all 0.2s;
 }
 
-.dialogue-button.continue {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+.dialogue-button:hover {
+    color: #fff;
+    background: rgba(255,255,255,0.05);
+    border-color: rgba(255,255,255,0.1);
 }
 
-.dialogue-button.continue:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(102, 126, 234, 0.5);
+/* Pfeil Animation */
+.btn-icon {
+    display: inline-block;
+    animation: bounceX 1s infinite;
 }
 
-.dialogue-button.skip {
-    background: #444;
-    color: #aaa;
+@keyframes bounceX {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(3px); }
 }
 
-.dialogue-button.skip:hover {
-    background: #555;
-    color: white;
+/* Close X Button oben rechts */
+.close-dialogue-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: transparent;
+    border: none;
+    color: #475569;
+    font-size: 18px;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.close-dialogue-btn:hover { color: #f43f5e; }
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+    .avatar-container { display: none; } /* Platz sparen auf Handy */
+    .text-container { padding: 15px; }
+    #dialogue-box { width: 95%; bottom: 20px; }
+}
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(3px); }
 }
 
-.dialogue-button:active {
-    transform: translateY(0);
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    #editor-container {
+        width: 100%; /* Full width on mobile */
+    }
+    .avatar-container {
+        width: 60px;
+    }
+    .avatar-placeholder {
+        width: 40px; height: 40px; font-size: 16px;
+    }
 }

@@ -1,0 +1,14 @@
+{ "columns":17,
+ "image":"..\/Map\/Tilesets\/Room_Builder_free_32x32.png",
+ "imageheight":736,
+ "imagewidth":544,
+ "margin":0,
+ "name":"Room_Builder_free_32x32",
+ "spacing":0,
+ "tilecount":391,
+ "tiledversion":"1.11.2",
+ "tileheight":32,
+ "tilewidth":32,
+ "type":"tileset",
+ "version":"1.10"
+}

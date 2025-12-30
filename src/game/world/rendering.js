@@ -1,10 +1,13 @@
 import { state } from './state.js';
 
+// Track broken images to only log error once per image
+const brokenImages = new Set();
+
 export function renderLayers(layerConfig, camera) {
   const tileW = state.mapData.tilewidth;
   const tileH = state.mapData.tileheight;
 
-  const renderOrder = ['Floor', 'Walls', 'M\u00f6bel', 'Gegenst\u00e4nde', 'Roof'];
+  const renderOrder = ['Floor', 'Walls', 'Moebel', 'Gegenstaende', 'Roof'];
 
   renderOrder.forEach((layerName) => {
     const layer = state.mapData.layers.find(l => l.name === layerName);
@@ -61,17 +64,33 @@ function drawTileLayer(layer, tileW, tileH, camera) {
       state.ctx.scale(1, -1);
     }
 
-    state.ctx.drawImage(
-      tileset.image,
-      srcCol * tileW,
-      srcRow * tileH,
-      tileW,
-      tileH,
-      -tileW / 2,
-      -tileH / 2,
-      tileW,
-      tileH
-    );
+    try {
+      state.ctx.drawImage(
+        tileset.image,
+        srcCol * tileW,
+        srcRow * tileH,
+        tileW,
+        tileH,
+        -tileW / 2,
+        -tileH / 2,
+        tileW,
+        tileH
+      );
+    } catch (e) {
+      // Bild ist kaputt - zeige Fehler nur einmal pro Image
+      if (e.name === 'InvalidStateError') {
+        const imageKey = `tileset_${tileset.firstgid}`;
+        if (!brokenImages.has(imageKey)) {
+          brokenImages.add(imageKey);
+          console.error(`[Rendering] Kaputtes Bild in Tileset (firstgid: ${tileset.firstgid}) - wird durch Platzhalter ersetzt`);
+        }
+        // Zeichne Platzhalter (rosa Rechteck für fehlende Tiles)
+        state.ctx.fillStyle = '#ff00ff';
+        state.ctx.fillRect(-tileW / 2, -tileH / 2, tileW, tileH);
+      } else {
+        throw e; // Andere Fehler weiterwerfen
+      }
+    }
 
     state.ctx.restore();
   });
@@ -102,17 +121,33 @@ function drawObjectLayer(layer, tileW, tileH, camera) {
     // Culling: Nur rendern wenn im Sichtbereich
     if (!camera.isInView(destX, destY, obj.width, obj.height)) return;
 
-    state.ctx.drawImage(
-      tileset.image,
-      srcCol * tileW,
-      srcRow * tileH,
-      tileW,
-      tileH,
-      destX,
-      destY,
-      obj.width,
-      obj.height
-    );
+    try {
+      state.ctx.drawImage(
+        tileset.image,
+        srcCol * tileW,
+        srcRow * tileH,
+        tileW,
+        tileH,
+        destX,
+        destY,
+        obj.width,
+        obj.height
+      );
+    } catch (e) {
+      // Bild ist kaputt - zeige Fehler nur einmal pro Image
+      if (e.name === 'InvalidStateError') {
+        const imageKey = `object_${cleanID}`;
+        if (!brokenImages.has(imageKey)) {
+          brokenImages.add(imageKey);
+          console.error(`[Rendering] Kaputtes Bild in Object "${obj.name}" (gid: ${cleanID}) - wird durch Platzhalter ersetzt`);
+        }
+        // Zeichne Platzhalter (rosa Rechteck für fehlende Objekte)
+        state.ctx.fillStyle = '#ff00ff';
+        state.ctx.fillRect(destX, destY, obj.width, obj.height);
+      } else {
+        throw e;
+      }
+    }
   });
 }
 

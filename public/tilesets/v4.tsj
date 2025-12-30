@@ -1,0 +1,14 @@
+{ "columns":16,
+ "image":"..\/Tilesets\/InteriorTilesLITE.png",
+ "imageheight":448,
+ "imagewidth":512,
+ "margin":0,
+ "name":"v4",
+ "spacing":0,
+ "tilecount":224,
+ "tiledversion":"1.11.2",
+ "tileheight":32,
+ "tilewidth":32,
+ "type":"tileset",
+ "version":"1.10"
+}

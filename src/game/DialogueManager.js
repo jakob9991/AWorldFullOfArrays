@@ -1,4 +1,3 @@
-// src/game/DialogueManager.js
 export default class DialogueManager {
   constructor() {
     this.dialogues = null;
@@ -7,182 +6,209 @@ export default class DialogueManager {
     this.isShowing = false;
     this.onCompleteCallback = null;
 
-    // UI Elemente
-    this.dialogueBox = null;
-    this.speakerName = null;
-    this.messageText = null;
-    this.continueButton = null;
-    this.skipButton = null;
+    // Typewriter Variablen
+    this.typingSpeed = 30; // ms pro Buchstabe
+    this.typingInterval = null;
+    this.isTyping = false;
+    this.currentFullText = "";
+
+    // UI Elemente Referenzen
+    this.elements = {
+      box: null,
+      avatar: null,
+      speaker: null,
+      message: null,
+      nextBtn: null,
+      skipBtn: null
+    };
 
     this.initUI();
   }
 
-  // Lade alle Dialoge aus JSON
+  // 1. Lade JSON Daten
   async loadDialogues() {
     try {
-      const response = await fetch('quests/aria_dialogues.json');
+      const response = await fetch('./src/data/quests/aria_dialogues.json'); // Pfad ggf. anpassen
       const data = await response.json();
       this.dialogues = data.dialogues;
-      console.log('[DialogueManager] Dialogues loaded:', Object.keys(this.dialogues).length);
+      console.log('✅ [DialogueSystem] Dialoge geladen:', Object.keys(this.dialogues).length);
       return true;
     } catch (error) {
-      console.error('[DialogueManager] Failed to load dialogues:', error);
+      console.error('❌ [DialogueSystem] Fehler beim Laden:', error);
       return false;
     }
   }
 
-  // Erstelle UI-Elemente
+  // 2. Erstelle das moderne UI (DOM-Erstellung)
   initUI() {
-    // Haupt-Container für Dialogue Box
-    this.dialogueBox = document.createElement('div');
-    this.dialogueBox.id = 'dialogue-box';
-    this.dialogueBox.className = 'dialogue-box hidden';
+    // Falls schon existiert, abbrechen
+    if (document.getElementById('dialogue-box')) return;
 
-    // Speaker Name (ARIA)
-    this.speakerName = document.createElement('div');
-    this.speakerName.className = 'dialogue-speaker';
-    this.speakerName.textContent = 'ARIA';
+    // HTML Struktur als Template String für Lesbarkeit
+    const htmlStructure = `
+      <div class="dialogue-content">
+        <div class="avatar-container">
+            <div class="avatar-placeholder" id="dlg-avatar">?</div>
+        </div>
+        <div class="text-container">
+            <h4 id="dlg-speaker" class="dialogue-speaker">SYSTEM</h4>
+            <p id="dlg-message" class="dialogue-message"></p>
+            <div class="dialogue-buttons">
+                <button id="dlg-btn-next" class="dialogue-button next">
+                    Weiter <span class="btn-icon">▼</span>
+                </button>
+            </div>
+        </div>
+        <button id="dlg-btn-close" class="close-dialogue-btn" title="Dialog beenden">✕</button>
+      </div>
+    `;
 
-    // Message Text
-    this.messageText = document.createElement('div');
-    this.messageText.className = 'dialogue-message';
+    // Container erstellen
+    const box = document.createElement('div');
+    box.id = 'dialogue-box';
+    box.className = 'glass-panel hidden'; // Startet versteckt
+    box.innerHTML = htmlStructure;
 
-    // Button Container
-    const buttonContainer = document.createElement('div');
-    buttonContainer.className = 'dialogue-buttons';
+    // In den UI Layer oder Body einfügen
+    const uiLayer = document.getElementById('ui-layer');
+    (uiLayer || document.body).appendChild(box);
 
-    // Continue Button
-    this.continueButton = document.createElement('button');
-    this.continueButton.className = 'dialogue-button continue';
-    this.continueButton.textContent = 'Weiter';
-    this.continueButton.addEventListener('click', () => this.nextMessage());
+    // Referenzen speichern (für Performance)
+    this.elements.box = box;
+    this.elements.avatar = box.querySelector('#dlg-avatar');
+    this.elements.speaker = box.querySelector('#dlg-speaker');
+    this.elements.message = box.querySelector('#dlg-message');
+    this.elements.nextBtn = box.querySelector('#dlg-btn-next');
+    this.elements.closeBtn = box.querySelector('#dlg-btn-close');
 
-    // Skip Button
-    this.skipButton = document.createElement('button');
-    this.skipButton.className = 'dialogue-button skip';
-    this.skipButton.textContent = 'Überspringen';
-    this.skipButton.addEventListener('click', () => this.skip());
-
-    buttonContainer.appendChild(this.continueButton);
-    buttonContainer.appendChild(this.skipButton);
-
-    // Zusammenbauen
-    this.dialogueBox.appendChild(this.speakerName);
-    this.dialogueBox.appendChild(this.messageText);
-    this.dialogueBox.appendChild(buttonContainer);
-
-    document.body.appendChild(this.dialogueBox);
-
-    // Keyboard shortcuts
+    // Event Listeners
+    this.elements.nextBtn.addEventListener('click', () => this.handleInteract());
+    this.elements.closeBtn.addEventListener('click', () => this.skip());
+    
+    // Globaler Key Listener für Enter/Space/Esc
     document.addEventListener('keydown', (e) => {
       if (!this.isShowing) return;
-
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        this.nextMessage();
-      } else if (e.key === 'Escape') {
-        this.skip();
+      if (['Enter', ' ', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault(); // Verhindert Scrollen
+        this.handleInteract();
       }
+      if (e.key === 'Escape') this.skip();
     });
   }
 
-  // Zeige einen Dialog
+  // 3. Dialog starten
   show(dialogueId, onComplete = null) {
-    if (!this.dialogues) {
-      console.warn('[DialogueManager] Dialogues not loaded yet');
+    if (!this.dialogues || !this.dialogues[dialogueId]) {
+      console.warn(`[DialogueSystem] ID "${dialogueId}" nicht gefunden.`);
+      if(onComplete) onComplete(); 
       return;
     }
 
-    const dialogue = this.dialogues[dialogueId];
-    if (!dialogue) {
-      console.error(`[DialogueManager] Dialogue not found: ${dialogueId}`);
-      return;
-    }
-
-    this.currentDialogue = dialogue;
+    this.currentDialogue = this.dialogues[dialogueId];
     this.currentMessageIndex = 0;
     this.onCompleteCallback = onComplete;
     this.isShowing = true;
 
-    // Speaker Name setzen
-    this.speakerName.textContent = dialogue.speaker || 'ARIA';
-
-    // Erste Message anzeigen
-    this.displayCurrentMessage();
-
     // Box einblenden
-    this.dialogueBox.classList.remove('hidden');
-
-    console.log(`[DialogueManager] Showing dialogue: ${dialogueId}`);
+    this.elements.box.classList.remove('hidden');
+    
+    // Erste Nachricht rendern
+    this.renderCurrentMessage();
   }
 
-  // Zeige die aktuelle Message
-  displayCurrentMessage() {
+  // 4. Nachricht rendern (mit Typewriter Setup)
+  renderCurrentMessage() {
     if (!this.currentDialogue) return;
+    
+    const msgData = this.currentDialogue.messages[this.currentMessageIndex];
+    const speakerName = this.currentDialogue.speaker || "Unbekannt";
 
-    const message = this.currentDialogue.messages[this.currentMessageIndex];
-    if (!message) return;
+    // UI Updates
+    this.elements.speaker.textContent = speakerName;
+    this.elements.speaker.setAttribute('data-speaker', speakerName.toLowerCase()); // Für CSS Farben
+    
+    // Avatar Logik (Kannst du später mit echten Bildern ersetzen)
+    this.elements.avatar.textContent = speakerName.charAt(0).toUpperCase();
+    this.elements.box.setAttribute('data-emotion', msgData.emotion || 'neutral');
 
-    // Text mit Typewriter-Effekt (optional)
-    this.messageText.textContent = message.text;
+    // Text vorbereiten
+    this.elements.message.textContent = ""; // Leeren
+    this.currentFullText = msgData.text;
+    
+    // Button Text Logik
+    const isLast = this.currentMessageIndex === this.currentDialogue.messages.length - 1;
+    this.elements.nextBtn.innerHTML = isLast ? 'Beenden <span class="btn-icon">✓</span>' : 'Weiter <span class="btn-icon">▼</span>';
 
-    // Emotion als CSS-Klasse (für zukünftige Animationen)
-    this.dialogueBox.setAttribute('data-emotion', message.emotion || 'neutral');
-
-    // Button-Text anpassen
-    const isLastMessage = this.currentMessageIndex === this.currentDialogue.messages.length - 1;
-    this.continueButton.textContent = isLastMessage ? 'Fertig' : 'Weiter';
+    // Typewriter starten
+    this.startTypewriter(this.currentFullText);
   }
 
-  // Nächste Message
+  // 5. Typewriter Effekt
+  startTypewriter(text) {
+    this.isTyping = true;
+    let index = 0;
+    
+    // Bestehendes Interval löschen falls vorhanden
+    if (this.typingInterval) clearInterval(this.typingInterval);
+
+    this.typingInterval = setInterval(() => {
+      this.elements.message.textContent += text.charAt(index);
+      index++;
+
+      // Scrollen falls Text zu lang wird
+      this.elements.message.scrollTop = this.elements.message.scrollHeight;
+
+      if (index >= text.length) {
+        this.finishTyping();
+      }
+    }, this.typingSpeed);
+  }
+
+  // Tippen sofort beenden (Insta-Text)
+  finishTyping() {
+    this.isTyping = false;
+    clearInterval(this.typingInterval);
+    this.elements.message.textContent = this.currentFullText;
+  }
+
+  // 6. Interaktion (Weiter Button / Klick)
+  handleInteract() {
+    if (this.isTyping) {
+      // Fall 1: Noch am Tippen? -> Sofort ganzen Text zeigen
+      this.finishTyping();
+    } else {
+      // Fall 2: Text fertig? -> Nächste Nachricht
+      this.nextMessage();
+    }
+  }
+
   nextMessage() {
-    if (!this.currentDialogue) return;
-
-    // Prüfe ob es weitere Messages gibt
     if (this.currentMessageIndex < this.currentDialogue.messages.length - 1) {
       this.currentMessageIndex++;
-      this.displayCurrentMessage();
+      this.renderCurrentMessage();
     } else {
-      // Dialog beenden
       this.complete();
     }
   }
 
-  // Dialog überspringen
   skip() {
-    console.log('[DialogueManager] Dialogue skipped');
+    // Dialog komplett abbrechen
     this.complete();
   }
 
-  // Dialog beenden
   complete() {
     this.isShowing = false;
-    this.dialogueBox.classList.add('hidden');
-
-    console.log('[DialogueManager] Dialogue completed');
-
-    // Callback-Referenz sichern BEVOR wir resetten
-    const callback = this.onCompleteCallback;
-
-    // Reset BEVOR Callback ausgeführt wird
-    this.currentDialogue = null;
-    this.currentMessageIndex = 0;
-    this.onCompleteCallback = null;
-
-    // Callback ausführen (am Ende, damit neuer Dialog starten kann)
-    if (callback) {
-      callback();
+    this.elements.box.classList.add('hidden');
+    
+    // Cleanup
+    if (this.typingInterval) clearInterval(this.typingInterval);
+    
+    // Callback ausführen
+    if (this.onCompleteCallback) {
+      this.onCompleteCallback();
+      this.onCompleteCallback = null;
     }
-  }
-
-  // Prüfe ob gerade ein Dialog läuft
-  isActive() {
-    return this.isShowing;
-  }
-
-  // Verstecke die Box (ohne Complete)
-  hide() {
-    this.dialogueBox.classList.add('hidden');
-    this.isShowing = false;
+    
+    this.currentDialogue = null;
   }
 }

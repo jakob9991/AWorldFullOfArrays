@@ -1,0 +1,14 @@
+{ "columns":11,
+ "image":"..\/Tilesets\/BookPack_byBatuhanKaragol\/BookPack\/books_byBatuhan.png",
+ "imageheight":256,
+ "imagewidth":352,
+ "margin":0,
+ "name":"Books",
+ "spacing":0,
+ "tilecount":88,
+ "tiledversion":"1.11.2",
+ "tileheight":32,
+ "tilewidth":32,
+ "type":"tileset",
+ "version":"1.10"
+}

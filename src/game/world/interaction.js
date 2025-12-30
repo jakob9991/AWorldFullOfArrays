@@ -177,7 +177,26 @@ export function placeFirstInventoryItem() {
 
   // Item auf der Karte platzieren (sichtbar)
   const drop = computeDropPosition(item.width || state.mapData.tilewidth, item.height || state.mapData.tileheight);
-  const layer = state.mapData.layers.find(l => l.name === 'Gegenst\u00e4nde');
+
+  // Prüfe ob an der Drop-Position bereits ein Objekt ist
+  const positionOccupied = state.interactiveObjects.some(obj => {
+    // AABB Kollisionserkennung
+    return drop.x < obj.x + obj.width &&
+           drop.x + (item.width || state.mapData.tilewidth) > obj.x &&
+           drop.y < obj.y + obj.height &&
+           drop.y + (item.height || state.mapData.tileheight) > obj.y;
+  });
+
+  if (positionOccupied) {
+    console.warn('Position bereits belegt! Item kann nicht platziert werden.');
+    // Item zurück ins Inventory (am Anfang, da wir shift() verwendet haben)
+    state.inventory.unshift(item);
+    // Item aus dem Ziel-Array entfernen
+    const idx = targetObj.items.indexOf(itemId);
+    if (idx !== -1) targetObj.items.splice(idx, 1);
+    return; // Abbrechen
+  }
+  const layer = state.mapData.layers.find(l => l.name === 'Gegenstaende');
 
   if (layer) {
     const newId = Date.now();
@@ -329,7 +348,7 @@ export function updateArrayPanel() {
 
         let displayName;
         if (typeof item === 'string') {
-          // Item ist eine ID (von M\u00f6bel) - Lookup: ID \u2192 Objekt \u2192 Name
+          // Item ist eine ID (von Moebel) - Lookup: ID \u2192 Objekt \u2192 Name
           const itemObj = state.interactiveObjects.find(o => o.objectId === item);
           displayName = itemObj?.name || item;
         } else {

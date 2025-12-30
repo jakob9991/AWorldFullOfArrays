@@ -1,0 +1,14 @@
+{ "columns":16,
+ "image":"..\/Map\/Tilesets\/Interiors_free_32x32.png",
+ "imageheight":2848,
+ "imagewidth":512,
+ "margin":0,
+ "name":"x1",
+ "spacing":0,
+ "tilecount":1424,
+ "tiledversion":"1.11.2",
+ "tileheight":32,
+ "tilewidth":32,
+ "type":"tileset",
+ "version":"1.10"
+}

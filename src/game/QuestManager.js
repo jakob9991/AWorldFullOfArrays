@@ -174,7 +174,7 @@ export default class QuestManager {
     if (!this.currentQuest) return;
     const currentPhase = this.currentQuest.phases[this.currentPhaseIndex];
     if(!currentPhase) return;
-   console.log("looking for", currentPhase, "found", objectId)
+   //console.log("looking for", currentPhase, "found", objectId)
     if (currentPhase && currentPhase.type === 'wait_for_interaction') {
       if (currentPhase.objectId === objectId) {
         console.log(`[QuestManager] Interacted with required object: ${objectId}`);

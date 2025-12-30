@@ -1,25 +1,85 @@
 import { state } from './state.js';
 
-export async function loadTilesetImages(tilesetImages, tilesetFolder) {
-  const promises = tilesetImages.map((tileset, index) => {
-    return new Promise((resolve, reject) => {
+// Lädt Tilesets automatisch aus der Map-Datei
+export async function loadTilesetImages() {
+  if (!state.mapData || !state.mapData.tilesets) {
+    throw new Error('Map-Daten müssen zuerst geladen werden!');
+  }
+
+  const promises = state.mapData.tilesets.map(async (tilesetRef, index) => {
+    let tilesetData;
+
+    // Externes Tileset (.tsj oder .tsx)
+    if (tilesetRef.source) {
+      const tilesetPath = new URL(tilesetRef.source, window.location.origin + '/maps/').pathname;
+      const response = await fetch(tilesetPath);
+      tilesetData = await response.json();
+    } else {
+      // Eingebettetes Tileset (direkt in der Map)
+      tilesetData = tilesetRef;
+    }
+
+    // Lade das Bild
+    return new Promise((resolve) => {
       const img = new Image();
-      img.src = tilesetFolder + tileset.file;
+
+      // Extrahiere Dateiname aus dem Pfad
+      const imageName = tilesetData.image.split('/').pop();
+
+      // Versuche verschiedene Pfade (images/ ist unser Hauptordner)
+      const possiblePaths = [
+        `/images/${imageName}`,
+        `/tilesets/${imageName}`,
+        tilesetData.image
+      ];
+
+      let pathIndex = 0;
+
+      const tryLoadImage = () => {
+        if (pathIndex >= possiblePaths.length) {
+          console.error('Konnte Bild nicht laden nach allen Versuchen:', imageName);
+          console.warn('Verwende Platzhalter für:', tilesetData.name);
+          // Erstelle ein leeres 1x1 Bild als Fallback
+          img.width = 1;
+          img.height = 1;
+          state.loadedImages[index] = img;
+          state.tilesetData[index] = {
+            columns: tilesetData.columns || 1,
+            tileWidth: tilesetData.tilewidth || 32,
+            tileHeight: tilesetData.tileheight || 32,
+            image: img,
+            firstgid: tilesetRef.firstgid,
+          };
+          resolve();
+          return;
+        }
+
+        img.src = possiblePaths[pathIndex];
+        pathIndex++;
+      };
+
       img.onload = () => {
         state.loadedImages[index] = img;
         state.tilesetData[index] = {
-          ...tileset,
+          columns: tilesetData.columns,
+          tileWidth: tilesetData.tilewidth,
+          tileHeight: tilesetData.tileheight,
           image: img,
-          firstgid: state.mapData.tilesets[index]?.firstgid || 1,
+          firstgid: tilesetRef.firstgid,
         };
+        console.log(`✓ Tileset geladen: ${tilesetData.name || index} (${img.src})`);
         resolve();
       };
+
       img.onerror = () => {
-        console.error('Konnte Bild nicht laden:', img.src);
-        reject();
+        console.warn(`✗ Versuch fehlgeschlagen: ${img.src}`);
+        tryLoadImage();
       };
+
+      tryLoadImage();
     });
   });
+
   return Promise.all(promises);
 }
 
@@ -60,7 +120,7 @@ export function loadInteractiveObjects() {
   const loadedNames = new Set(); // Verhindert Duplikate
 
   // 1. Lade aus Gegenst\u00e4nde-Layer (falls noch vorhanden)
-  const objectLayer = state.mapData.layers.find(l => l.name === 'Gegenst\u00e4nde');
+  const objectLayer = state.mapData.layers.find(l => l.name === 'Gegenstaende');
   if (objectLayer && objectLayer.objects) {
     objectLayer.objects.forEach((obj) => {
       const parsedObj = parseObjectProperties(obj);

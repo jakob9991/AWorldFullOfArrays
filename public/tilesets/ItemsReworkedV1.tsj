@@ -1,0 +1,14 @@
+{ "columns":8,
+ "image":"..\/Tilesets\/Top-Down_Retro_Interior\/TopDownHouse_SmallItemsRescaled.png",
+ "imageheight":256,
+ "imagewidth":256,
+ "margin":0,
+ "name":"ItemsReworkedV1",
+ "spacing":0,
+ "tilecount":64,
+ "tiledversion":"1.11.2",
+ "tileheight":32,
+ "tilewidth":32,
+ "type":"tileset",
+ "version":"1.10"
+}
