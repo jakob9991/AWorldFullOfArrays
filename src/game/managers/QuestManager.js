@@ -231,17 +231,26 @@ export default class QuestManager {
   }
 
   executeCodeChallengePhase(phase) {
-   const editorContainer = document.getElementById('editor-container');
-      editorContainer.classList.remove('closed');
+    // Open the bottom panel (code editor) using UIControls
+    if (state.uiControls) {
+      state.uiControls.openTerminal();
+    }
+
+    // Show teaching moment dialogue if present
+    if (phase.teachingMoment && phase.teachingMoment.dialogueId && state.dialogueManager) {
+      console.log(`[QuestManager] Showing teaching moment: ${phase.teachingMoment.dialogueId}`);
+      state.dialogueManager.show(phase.teachingMoment.dialogueId);
+    }
+
     if (state.codeEditor) {
       state.codeEditor.loadChallenge({
         code: phase.codeTemplate,
         expectedOutput: phase.expectedOutput,
-        hints: phase.hints || [],
+        hints: phase.hints || {},  // Now expects object, not array
+        challengeType: phase.challengeType || 'fill-blank',  // NEW: Challenge type
         readOnly: phase.readOnly || false,
         onSuccess: () => {
-          
-          state.codeEditor.setCode('')
+          state.codeEditor.setCode('');
           this.completeCurrentPhase();
         }
       });

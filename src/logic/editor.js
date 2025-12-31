@@ -4,13 +4,15 @@ import { oneDark } from '@codemirror/theme-one-dark';
 import { EditorView } from '@codemirror/view';
 import { EditorState } from '@codemirror/state';
 import { setEditorFocused } from '../game/world.js';
+import { HintSystem } from '../ui/HintSystem.js';
 
 class CodeEditorManager {
   constructor(containerId = 'code-editor', initialCode = '// write your code here') {
     this.container = document.getElementById(containerId);
-    this.area = document.getElementById('code-editor-area');
+    this.bottomPanel = document.getElementById('bottom-panel');
     this.readOnly = false;
     this.currentChallenge = null;
+    this.hintSystem = null;
 
     if (!this.container) {
       console.error('Editor Container nicht gefunden!');
@@ -66,10 +68,32 @@ class CodeEditorManager {
     this.view.setState(this.createState(code || ''));
   }
 
-  loadChallenge({ code = '', expectedOutput = null, hints = [], readOnly = false, onSuccess = null }) {
-    this.currentChallenge = { expectedOutput, hints, onSuccess };
+  loadChallenge({
+    code = '',
+    expectedOutput = null,
+    hints = {},
+    challengeType = 'fill-blank',
+    readOnly = false,
+    onSuccess = null
+  }) {
+    this.currentChallenge = {
+      expectedOutput,
+      hints,
+      challengeType,
+      onSuccess
+    };
+
     this.setCode(code, { readOnly });
     this.resetOutput();
+
+    // Initialize hint system if hints are provided
+    if (hints && Object.keys(hints).length > 0) {
+      this.initHintSystem(hints);
+    } else {
+      // Hide hint panel if no hints
+      this.hideHintPanel();
+    }
+
     this.showEditor();
     this.focus();
   }
@@ -86,7 +110,17 @@ class CodeEditorManager {
     return this.currentChallenge?.hints || [];
   }
 
+  getChallengeType() {
+    return this.currentChallenge?.challengeType || 'fill-blank';
+  }
+
   markSuccess() {
+    // Cleanup hint system
+    if (this.hintSystem) {
+      this.hintSystem.reset();
+      this.hideHintPanel();
+    }
+
     if (this.currentChallenge?.onSuccess) {
       this.currentChallenge.onSuccess();
     }
@@ -99,15 +133,73 @@ class CodeEditorManager {
     }
   }
 
+  /**
+   * Initialize and display hint system
+   * @param {Object} hints - Hint configuration object
+   */
+  initHintSystem(hints) {
+    // Convert old array format to new object format for backward compatibility
+    let hintConfig = hints;
+    if (Array.isArray(hints)) {
+      console.warn('[Editor] Converting old hint array format to new object format');
+      hintConfig = {
+        level1: {
+          text: hints[0] || 'No hint available',
+          revealAfter: 10000,
+          type: 'conceptual'
+        },
+        level2: {
+          text: hints[1] || 'No hint available',
+          revealAfter: 20000,
+          type: 'syntax'
+        },
+        level3: {
+          text: hints[2] || 'No hint available',
+          revealAfter: 30000,
+          type: 'example'
+        }
+      };
+    }
+
+    // Initialize hint system if not already created
+    if (!this.hintSystem) {
+      this.hintSystem = new HintSystem('#hint-overlay');
+    }
+
+    // Load hints (modal will be opened by user clicking hints button)
+    this.hintSystem.loadHints(hintConfig);
+
+    console.log('[Editor] Hint system initialized with', Object.keys(hintConfig).length, 'hints');
+  }
+
+  /**
+   * Show hint panel (deprecated - hints now in modal)
+   */
+  showHintPanel() {
+    // Hints are now shown via modal, no inline panel
+    console.log('[Editor] Hints available - click 💡 button to view');
+  }
+
+  /**
+   * Hide hint panel
+   */
+  hideHintPanel() {
+    if (this.hintSystem) {
+      this.hintSystem.hideBadge();
+    }
+  }
+
   hideEditor() {
-    if (this.area) {
-      this.area.classList.add('hidden');
+    // Editor is now in bottom panel, hide the whole panel
+    if (this.bottomPanel) {
+      this.bottomPanel.classList.add('closed');
     }
   }
 
   showEditor() {
-    if (this.area) {
-      this.area.classList.remove('hidden');
+    // Show bottom panel when editor is needed
+    if (this.bottomPanel) {
+      this.bottomPanel.classList.remove('closed');
     }
   }
 

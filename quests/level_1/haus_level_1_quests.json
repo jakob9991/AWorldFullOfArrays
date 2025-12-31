@@ -3,9 +3,9 @@
   "level": 1,
   "quests": [
     {
-      "id": "quest_01_intro",
-      "name": "System-Neustart",
-      "description": "Du bist erwacht. ARIA initialisiert dein Verständnis der Welt.",
+      "id": "quest_01_awakening",
+      "name": "Erinnerungs-Wiederherstellungsprotokoll",
+      "description": "Systeminitialisierung... Suche nach Identität...",
       "triggerObjectId": null,
       "autoStart": true,
       "phases": [
@@ -15,18 +15,18 @@
           "autoComplete": true
         },
         {
-          "type": "observe",
-          "dialogueId": "aria_explain_world",
+          "type": "dialogue",
+          "dialogueId": "aria_explain_arrays",
           "autoComplete": true
         }
       ],
-      "nextQuestId": "quest_02_breakfast_array",
+      "nextQuestId": "quest_02_first_memory",
       "reward": null
     },
     {
-      "id": "quest_02_breakfast_array",
-      "name": "Das Frühstücks-Array",
-      "description": "Untersuche den linken Tisch und lerne den Zugriff auf Array-Elemente.",
+      "id": "quest_02_first_memory",
+      "name": "Erstes Erinnerungsfragment",
+      "description": "Greife auf den Frühstückstisch zu, um deine erste Erinnerung wiederherzustellen.",
       "triggerObjectId": "bedroom01_table_02",
       "phases": [
         {
@@ -36,34 +36,51 @@
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_intro_table_left",
+          "dialogueId": "aria_intro_breakfast_memory",
           "autoComplete": true
         },
         {
           "type": "code_challenge",
-          "codeTemplate": "// Der Tisch ist ein Array mit Gegenständen\nlet tischLinks = [\"Kuchen\", \"Stift\"];\n\n// Wir haben Hunger! Greife auf das erste Element zu.\n// Arrays beginnen bei Index 0.\n\nconsole.log(tischLinks[_]);",
+          "challengeType": "fill-blank",
+          "codeTemplate": "// Erinnerungsfragment: Kindheitsfrühstück\nlet fruehstueckstisch = [\"Kuchen\", \"Stift\"];\n\n// Zugriff auf deine erste Erinnerung\n// Das erste Element in einem Array hat Index 0\n\nconsole.log(fruehstueckstisch[_]);",
           "expectedOutput": "Kuchen",
-          "hints": [
-            "Das erste Element hat immer den Index 0",
-            "Schreibe eine 0 in die Klammern: [0]"
-          ]
+          "hints": {
+            "level1": {
+              "text": "Arrays nutzen Null-basierte Indizierung. Das erste Element ist nicht #1, sondern #0!",
+              "revealAfter": 15000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Nutze eckige Klammern mit dem Index: arrayName[0]",
+              "revealAfter": 30000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Schreibe: fruehstueckstisch[0]",
+              "revealAfter": 45000,
+              "type": "example"
+            }
+          },
+          "teachingMoment": {
+            "dialogueId": "aria_teach_indexing"
+          }
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_success_index",
+          "dialogueId": "aria_success_first_memory",
           "autoComplete": true
         }
       ],
-      "nextQuestId": "quest_03_reading_corner",
+      "nextQuestId": "quest_03_counting_memories",
       "reward": {
-        "unlockedFeature": "code_execution"
+        "unlockedFeature": "memory_access"
       },
       "completionDialogueId": "aria_quest_02_complete"
     },
     {
-      "id": "quest_03_reading_corner",
-      "name": "Die Leseecke",
-      "description": "Untersuche den rechten Tisch und lerne die Eigenschaft .length kennen.",
+      "id": "quest_03_counting_memories",
+      "name": "Erinnerungsfragmente zählen",
+      "description": "Wie viele Erinnerungen sind in diesem Behälter gespeichert?",
       "triggerObjectId": "bedroom01_table_03",
       "phases": [
         {
@@ -73,32 +90,49 @@
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_intro_table_right",
+          "dialogueId": "aria_intro_reading_memory",
           "autoComplete": true
         },
         {
           "type": "code_challenge",
-          "codeTemplate": "// Auf diesem Tisch liegen: Bücher und eine Schüssel\nlet tischRechts = [\"Bücher\", \"Schüssel\"];\n\n// Wie viele Gegenstände liegen auf dem Tisch?\n// Nutze die Eigenschaft .length\n\nconsole.log(tischRechts.___);",
+          "challengeType": "predict-output",
+          "codeTemplate": "// Erinnerungsfragment-Behälter\nlet leseecke = [\"Buecher\", \"Schuessel\"];\n\n// Vorhersage: Was wird ausgegeben?\nconsole.log(leseecke.length);\n\n// Schreibe deine Vorhersage als Kommentar:\n// Prediction: ",
           "expectedOutput": "2",
-          "hints": [
-            "Jedes Array hat eine Eigenschaft namens 'length'",
-            "Schreibe: tischRechts.length"
-          ]
+          "hints": {
+            "level1": {
+              "text": "Die .length Eigenschaft gibt die Anzahl der Elemente in einem Array zurück.",
+              "revealAfter": 15000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Zähle die Elemente im Array: ['Buecher', 'Schuessel'] hat 2 Elemente.",
+              "revealAfter": 30000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Die Antwort ist: 2",
+              "revealAfter": 45000,
+              "type": "example"
+            }
+          },
+          "teachingMoment": {
+            "dialogueId": "aria_teach_length"
+          }
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_success_length",
+          "dialogueId": "aria_success_counting",
           "autoComplete": true
         }
       ],
-      "nextQuestId": "quest_04_storage_push",
+      "nextQuestId": "quest_04_building_collection",
       "reward": null,
       "completionDialogueId": "aria_quest_03_complete"
     },
     {
-      "id": "quest_04_storage_push",
-      "name": "Aufräumen (Push)",
-      "description": "Der große Schrank ist leer. Fülle ihn auf.",
+      "id": "quest_04_building_collection",
+      "name": "Erinnerungssammlungen erstellen",
+      "description": "Lerne, neue Erinnerungen im Kleiderschrank zu speichern.",
       "triggerObjectId": "bedroom01_wardrobe_02",
       "phases": [
         {
@@ -108,7 +142,7 @@
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_intro_wardrobe_empty",
+          "dialogueId": "aria_intro_empty_storage",
           "autoComplete": true
         },
         {
@@ -124,32 +158,49 @@
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_explain_push",
+          "dialogueId": "aria_explain_push_method",
           "autoComplete": true
         },
         {
           "type": "code_challenge",
-          "codeTemplate": "let schrankInhalt = [];\nlet gegenstand = \"Kiste\";\n\n// Der Schrank ist leer [].\n// Lege die Kiste hinein mit .push()\n\nschrankInhalt.___(gegenstand);\nconsole.log(schrankInhalt);",
-          "expectedOutput": "[\"Kiste\"]",
-          "hints": [
-            "Nutze die Methode .push",
-            "Schreibe: schrankInhalt.push(gegenstand)"
-          ]
+          "challengeType": "guided-code",
+          "codeTemplate": "// Leerer Erinnerungsspeicher\nlet erinnerungsspeicher = [];\nlet neueErinnerung = \"Box\";\n\n// Füge die neue Erinnerung hinzu\n// Nutze .push() um Elemente ans Ende anzuhängen\n\nerinnerungsspeicher.___(neueErinnerung);\nconsole.log(erinnerungsspeicher);",
+          "expectedOutput": "[\"Box\"]",
+          "hints": {
+            "level1": {
+              "text": ".push() ist eine Array-Methode, die ein Element am Ende hinzufügt. Das Array wächst dabei.",
+              "revealAfter": 15000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Die Syntax ist: arrayName.push(element)",
+              "revealAfter": 30000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Schreibe: erinnerungsspeicher.push(neueErinnerung)",
+              "revealAfter": 45000,
+              "type": "example"
+            }
+          },
+          "teachingMoment": {
+            "dialogueId": "aria_teach_push"
+          }
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_success_push",
+          "dialogueId": "aria_success_building",
           "autoComplete": true
         }
       ],
-      "nextQuestId": "quest_05_snack_pop",
+      "nextQuestId": "quest_05_removing_corruption",
       "reward": null,
       "completionDialogueId": "aria_quest_04_complete"
     },
     {
-      "id": "quest_05_snack_pop",
-      "name": "Der Mitternachtssnack (Pop)",
-      "description": "In der Kommode ist etwas versteckt. Hole es heraus.",
+      "id": "quest_05_removing_corruption",
+      "name": "Beschädigte Daten entfernen",
+      "description": "In der Kommode sind beschädigte Daten. Entferne sie.",
       "triggerObjectId": "bedroom01_wardrobe_01",
       "phases": [
         {
@@ -159,40 +210,56 @@
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_intro_wardrobe_pasta",
+          "dialogueId": "aria_intro_corrupted_data",
           "autoComplete": true
         },
         {
           "type": "code_challenge",
-          "codeTemplate": "// In der Kommode liegt Pasta (warum auch immer...)\nlet kommode = [\"Socken\", \"Pasta\"];\n\n// Wir haben Hunger. Entferne das letzte Element!\n// Nutze die Methode .pop()\n\nlet essen = kommode.___();\nconsole.log(\"Gegessen: \" + essen);",
-          "expectedOutput": "Gegessen: Pasta",
-          "hints": [
-            "Die Methode heißt .pop()",
-            "Sie braucht keine Parameter in den Klammern.",
-            "Schreibe: kommode.pop()"
-          ]
+          "challengeType": "fill-blank",
+          "codeTemplate": "// Kommoden-Erinnerungsbehälter\nlet kommode = [\"Socken\", \"Pasta\"];\n\n// Entferne das letzte (korrupte) Element\n// .pop() entfernt und gibt das letzte Element zurück\n\nlet entfernt = kommode.___();\nconsole.log(\"Entfernt: \" + entfernt);",
+          "expectedOutput": "Entfernt: Pasta",
+          "hints": {
+            "level1": {
+              "text": ".pop() entfernt das letzte Element aus einem Array und gibt es zurück. Das Array wird dabei kürzer.",
+              "revealAfter": 15000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Die Syntax ist: arrayName.pop() - ohne Parameter!",
+              "revealAfter": 30000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Schreibe: kommode.pop()",
+              "revealAfter": 45000,
+              "type": "example"
+            }
+          },
+          "teachingMoment": {
+            "dialogueId": "aria_teach_pop"
+          }
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_success_pop",
+          "dialogueId": "aria_success_cleaning",
           "autoComplete": true
         }
       ],
-      "nextQuestId": "quest_06_cleaning_up",
+      "nextQuestId": "quest_06_memory_validation",
       "reward": {
-        "item": "pasta_pack"
+        "item": "clean_memory_fragment"
       },
       "completionDialogueId": "aria_quest_05_complete"
     },
     {
-      "id": "quest_06_cleaning_up",
-      "name": "Zimmer-Inventur",
-      "description": "Sammle die verstreuten Gegenstände im Zimmer ein.",
+      "id": "quest_06_memory_validation",
+      "name": "Erinnerungs-Validierungsprotokoll",
+      "description": "Sammle alle verstreuten Gegenstände ein und validiere das Inventar.",
       "triggerObjectId": null,
       "phases": [
         {
           "type": "dialogue",
-          "dialogueId": "aria_intro_cleanup",
+          "dialogueId": "aria_intro_final_task",
           "autoComplete": true
         },
         {
@@ -212,17 +279,34 @@
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_explain_comparison",
+          "dialogueId": "aria_explain_validation",
           "autoComplete": true
         },
         {
           "type": "code_challenge",
-          "codeTemplate": "// Dein Inventar\nlet inventar = [\"Stift\", \"Papier\", \"Haken\"];\nlet zielAnzahl = 3;\n\n// Prüfe ob du genug gesammelt hast\n// Nutze den Vergleichsoperator ===\n\nif (inventar.length ___ zielAnzahl) {\n  console.log(\"Alles da!\");\n} else {\n  console.log(\"Such weiter!\");\n}",
-          "expectedOutput": "Alles da!",
-          "hints": [
-            "Wir wollen auf Gleichheit prüfen.",
-            "In JavaScript nutzt man dafür drei Gleichheitszeichen: ==="
-          ]
+          "challengeType": "full-code",
+          "codeTemplate": "// Finale Erinnerungs-Validierung\nlet inventar = [\"Stift\", \"Papier\", \"Haken\"];\nlet benoetigteAnzahl = 3;\n\n// Schreibe eine Validierung:\n// Wenn inventar.length === benoetigteAnzahl,\n// dann console.log(\"Vollstaendig!\")\n// sonst console.log(\"Unvollstaendig!\")\n\n",
+          "expectedOutput": "Vollstaendig!",
+          "hints": {
+            "level1": {
+              "text": "Der === Operator prüft auf exakte Gleichheit. Nutze if/else um zwei Fälle zu unterscheiden.",
+              "revealAfter": 15000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Syntax: if (bedingung) { ... } else { ... }",
+              "revealAfter": 30000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "if (inventar.length === benoetigteAnzahl) {\n  console.log(\"Vollstaendig!\");\n} else {\n  console.log(\"Unvollstaendig!\");\n}",
+              "revealAfter": 45000,
+              "type": "example"
+            }
+          },
+          "teachingMoment": {
+            "dialogueId": "aria_teach_comparison"
+          }
         },
         {
           "type": "dialogue",
@@ -233,7 +317,7 @@
       "nextQuestId": null,
       "reward": {
         "unlockedFeature": "level_2_access",
-        "item": "memory_fragment_bedroom"
+        "item": "complete_childhood_memory"
       },
       "completionDialogueId": "aria_bedroom_finished"
     }

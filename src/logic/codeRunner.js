@@ -5,51 +5,128 @@ export function setupCodeRunner(editorManager, executeButtonId = 'execute-button
 
   executeBtn.addEventListener('click', () => {
     const code = editorManager.getValue();
+    const challengeType = editorManager.getChallengeType();
 
-    if (!isCodeSafe(code)) {
-      console.error('Code enthalt verbotene Sachen.');
-      setOutput(outputBox, ['Verbotene Ausdruecke gefunden.'], 'error');
-      return;
-    }
+    console.log(`[CodeRunner] Executing challenge type: ${challengeType}`);
 
-    const outputLog = [];
-    const consoleProxy = {
-      log: (...args) => {
-        const rendered = args.map(formatOutput).join(' ');
-        outputLog.push(rendered);
-        console.log('[Code Output]', ...args);
-      }
-    };
+    // Route to appropriate handler based on challenge type
+    switch (challengeType) {
+      case 'predict-output':
+        validatePrediction(code, editorManager, outputBox);
+        break;
 
-    setOutput(outputBox, ['Ausgabe wird berechnet...']);
-
-    try {
-      const fn = new Function(
-        'console',
-        `"use strict";\n${code}`
-      );
-      fn(consoleProxy);
-    } catch (err) {
-      console.error('Fehler im User-Code:', err);
-      setOutput(outputBox, [`Fehler: ${err.message}`], 'error');
-      return;
-    }
-
-    if (outputLog.length === 0) {
-      setOutput(outputBox, ['Keine Ausgabe. Nutze console.log um Ergebnisse zu sehen.']);
-    } else {
-      setOutput(outputBox, outputLog);
-    }
-
-    const expected = editorManager.getExpectedOutput();
-    if (expected) {
-      const hasMatch = outputLog.some((line) => outputsMatch(line, expected));
-      if (hasMatch) {
-        setOutput(outputBox, outputLog, 'success');
-        editorManager.markSuccess();
-      }
+      case 'fill-blank':
+      case 'guided-code':
+      case 'full-code':
+      default:
+        executeCode(code, editorManager, outputBox);
+        break;
     }
   });
+}
+
+/**
+ * Execute code and validate output (for fill-blank, guided-code, full-code)
+ */
+function executeCode(code, editorManager, outputBox) {
+  if (!isCodeSafe(code)) {
+    console.error('Code enthalt verbotene Sachen.');
+    setOutput(outputBox, ['Verbotene Ausdruecke gefunden.'], 'error');
+    return;
+  }
+
+  const outputLog = [];
+  const consoleProxy = {
+    log: (...args) => {
+      const rendered = args.map(formatOutput).join(' ');
+      outputLog.push(rendered);
+      console.log('[Code Output]', ...args);
+    }
+  };
+
+  setOutput(outputBox, ['Ausgabe wird berechnet...']);
+
+  try {
+    const fn = new Function(
+      'console',
+      `"use strict";\n${code}`
+    );
+    fn(consoleProxy);
+  } catch (err) {
+    console.error('Fehler im User-Code:', err);
+    setOutput(outputBox, [`Fehler: ${err.message}`], 'error');
+    return;
+  }
+
+  if (outputLog.length === 0) {
+    setOutput(outputBox, ['Keine Ausgabe. Nutze console.log um Ergebnisse zu sehen.']);
+  } else {
+    setOutput(outputBox, outputLog);
+  }
+
+  const expected = editorManager.getExpectedOutput();
+  if (expected) {
+    const hasMatch = outputLog.some((line) => outputsMatch(line, expected));
+    if (hasMatch) {
+      setOutput(outputBox, outputLog, 'success');
+      editorManager.markSuccess();
+    }
+  }
+}
+
+/**
+ * Validate user's prediction without executing code (for predict-output)
+ */
+function validatePrediction(code, editorManager, outputBox) {
+  const expected = editorManager.getExpectedOutput();
+
+  if (!expected) {
+    console.error('[CodeRunner] No expected output defined for predict-output challenge');
+    setOutput(outputBox, ['Fehler: Keine Lösung definiert.'], 'error');
+    return;
+  }
+
+  // Extract user's prediction from code comment
+  // Expected format: // Prediction: <answer>
+  const predictionMatch = code.match(/\/\/\s*Prediction:\s*(.+)/i);
+
+  if (!predictionMatch) {
+    setOutput(
+      outputBox,
+      ['Gib deine Vorhersage als Kommentar ein:\n// Prediction: <deine Antwort>'],
+      'error'
+    );
+    return;
+  }
+
+  const userPrediction = predictionMatch[1].trim();
+
+  console.log(`[CodeRunner] User prediction: "${userPrediction}", Expected: "${expected}"`);
+
+  // Check if prediction matches expected output
+  if (outputsMatch(userPrediction, expected)) {
+    setOutput(
+      outputBox,
+      [
+        `✓ Korrekt! Die Ausgabe ist: ${expected}`,
+        '',
+        'Gut erkannt! Lass uns weitermachen.'
+      ],
+      'success'
+    );
+    editorManager.markSuccess();
+  } else {
+    setOutput(
+      outputBox,
+      [
+        `✗ Nicht ganz richtig.`,
+        `Deine Vorhersage: ${userPrediction}`,
+        ``,
+        `Überlege nochmal... Was gibt der Code aus?`
+      ],
+      'error'
+    );
+  }
 }
 
 function formatOutput(value) {

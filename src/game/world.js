@@ -20,7 +20,20 @@ export async function initWorld(canvasElement) {
 
   // Map laden
   const response = await fetch(gameConfig.mapFile);
-  state.mapData = await response.json();
+
+  if (!response.ok) {
+    throw new Error(`Failed to load map: ${response.status} ${response.statusText} - ${gameConfig.mapFile}`);
+  }
+
+  const text = await response.text();
+
+  try {
+    state.mapData = JSON.parse(text);
+  } catch (e) {
+    console.error('[World] JSON Parse Error:', e);
+    console.error('[World] Response was:', text.substring(0, 500));
+    throw new Error(`Invalid JSON in map file: ${gameConfig.mapFile}`);
+  }
 
   let maxWidth = state.mapData.width * state.mapData.tilewidth;
   let maxHeight = state.mapData.height * state.mapData.tileheight;

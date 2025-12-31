@@ -4,105 +4,149 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>A World Full of Arrays</title>
-    
+
     <!-- Fonts: Inter (UI), Fira Code (Code), Press Start 2P (Retro/RPG) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-    
+
     <link rel="stylesheet" href="./src/styles/gameScreen.css">
 </head>
 <body>
 
-    <!-- LAYER 0: Das Spiel (Canvas) -->
+    <!-- LAYER 0: FULLSCREEN GAME CANVAS -->
     <div id="game-container">
         <canvas id="game-world"></canvas>
     </div>
 
-    <!-- LAYER 1: Das User Interface (HUD) -->
+    <!-- LAYER 1: UI OVERLAY -->
     <div id="ui-layer">
 
-        <!-- Debug Button oben links -->
-        <button id="debug-reset" class="hud-btn debug-btn" title="Fortschritt zurücksetzen (Debug)">
+        <!-- TOP LEFT: Debug Reset Button -->
+        <button id="debug-reset" class="icon-btn-floating top-left" title="Fortschritt zurücksetzen (Debug)">
             <span class="btn-icon">🔄</span>
-            <span>RESET</span>
         </button>
 
-        <!-- Toggle Button oben rechts -->
-        <button id="editor-toggle" class="hud-btn" title="Terminal öffnen/schließen [ESC]">
-            <span class="btn-icon">⚡</span>
-            <span>TERMINAL</span>
-        </button>
+        <!-- TOP RIGHT: Icon Bar -->
+        <div class="icon-bar top-right">
+            <button id="info-btn" class="icon-btn-floating" title="Quest Info [I]">
+                <span class="btn-icon">ℹ️</span>
+            </button>
+            <button id="hints-btn" class="icon-btn-floating" title="Hints öffnen [H]">
+                <span class="btn-icon">💡</span>
+                <span id="hints-badge" class="notification-badge hidden">!</span>
+            </button>
+            <button id="terminal-btn" class="icon-btn-floating" title="Terminal öffnen/schließen [ESC]">
+                <span class="btn-icon">⚡</span>
+            </button>
+        </div>
 
-        <!-- Der Editor / Pokedex Device -->
-        <!-- Standardmäßig 'closed', JS entfernt die Klasse zum Öffnen -->
-        <aside id="editor-container" class="glass-panel closed">
-            
-            <!-- Header -->
-            <div class="panel-header-bar">
-                <div class="device-status">
-                    <span class="status-dot"></span>
-                    <span class="device-name">ARRAY_OS v1.0</span>
+        <!-- LEFT FLOATING: Target Scanner / Inventory -->
+        <aside id="scanner-panel" class="floating-panel left-panel">
+            <div class="panel-header-compact">
+                <span class="panel-label">TARGET SCANNER</span>
+            </div>
+            <div class="scanner-content">
+                <div class="scanner-object">
+                    <span id="array-object-name" class="scanned-obj">Kein Signal</span>
                 </div>
-                <button id="close-editor" class="icon-btn" title="Schließen">✕</button>
+                <div id="array-content" class="array-display">
+                    <p class="empty-hint">// Laufe zu einem Objekt...</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- BOTTOM: Code Editor Panel (Split View) -->
+        <div id="bottom-panel" class="bottom-panel closed">
+
+            <!-- Header Bar -->
+            <div class="bottom-panel-header">
+                <div class="header-left">
+                    <span class="status-dot"></span>
+                    <span class="panel-title">ARRAY_OS v1.0</span>
+                </div>
+                <div class="header-right">
+                    <button id="close-terminal" class="icon-btn-small" title="Schließen [ESC]">✕</button>
+                </div>
             </div>
 
-            <!-- Scrollbarer Mittelteil -->
-            <div class="panel-body">
-                
-                <!-- 1. Scanner (Inventory / Objekt-Info) -->
-                <div id="array-panel">
-                    <div class="label-row">
-                        <span class="panel-label">TARGET SCANNER</span>
-                        <span id="array-object-name" class="scanned-obj">Kein Signal</span>
+            <!-- Split Content Area -->
+            <div class="split-container">
+
+                <!-- LEFT: Code Editor (60%) -->
+                <div class="split-left">
+                    <div class="section-header">
+                        <span class="section-label">CODE EDITOR</span>
                     </div>
-                    <div id="array-content">
-                        <p class="empty-hint">// Laufe zu einem Objekt, um Daten zu empfangen...</p>
-                    </div>
+                    <div id="code-editor" class="code-editor-area"></div>
                 </div>
 
-                <!-- 2. Code Editor (Eingabe) -->
-                <div id="code-editor-wrapper">
-                    <div class="label-row">
-                        <span class="panel-label">SOURCE CODE INJECTION</span>
-                    </div>
-                    <!-- Hier wird CodeMirror von JS reingeladen -->
-                    <div id="code-editor"></div>
-                </div>
-
-                <!-- 3. Console Output -->
-                <div id="code-output">
-                    <div class="output-header">
-                        <span class="panel-label">SYSTEM LOG</span>
+                <!-- RIGHT: Output Console (40%) -->
+                <div class="split-right">
+                    <div class="section-header">
+                        <span class="section-label">OUTPUT</span>
                         <div class="status-light"></div>
                     </div>
-                    <pre id="code-output-log">System bereit. Warte auf Eingabe...</pre>
+                    <pre id="code-output-log" class="output-console">System bereit. Warte auf Eingabe...</pre>
                 </div>
 
             </div>
 
-            <!-- Footer (Action Button) -->
-            <div class="panel-footer">
+            <!-- Footer: Execute Button -->
+            <div class="bottom-panel-footer">
                 <button id="execute-button" class="execute-btn">
                     CODE AUSFÜHREN <span class="btn-arrow">▶</span>
                 </button>
             </div>
 
-        </aside>
+        </div>
 
-        <!-- RPG Dialog Box (Unten Mitte) -->
-        <div id="dialogue-box" class="glass-panel hidden">
+        <!-- MODAL: Hint Overlay (Fullscreen when opened) -->
+        <div id="hint-overlay" class="modal-overlay hidden">
+            <div class="modal-content hint-modal">
+                <div class="modal-header">
+                    <h2 class="modal-title">💡 HELP SYSTEM</h2>
+                    <button id="close-hints" class="icon-btn-small">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div id="hint-container" class="hint-cards-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: Quest Info Overlay -->
+        <div id="info-overlay" class="modal-overlay hidden">
+            <div class="modal-content info-modal">
+                <div class="modal-header">
+                    <h2 class="modal-title">ℹ️ QUEST INFORMATION</h2>
+                    <button id="close-info" class="icon-btn-small">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div id="quest-info-content">
+                        <h3 id="quest-name">Quest Name</h3>
+                        <p id="quest-description">Quest Description</p>
+                        <div id="quest-objectives">
+                            <h4>Objectives:</h4>
+                            <ul id="objectives-list"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CENTER BOTTOM: Dialogue Box (when active) -->
+        <div id="dialogue-box" class="dialogue-panel hidden">
             <div class="dialogue-content">
-                <!-- Avatar Bild/Platzhalter -->
+                <!-- Avatar -->
                 <div class="avatar-container">
                     <div class="avatar-placeholder" id="dlg-avatar">?</div>
                 </div>
-                
-                <!-- Text Bereich -->
+
+                <!-- Text -->
                 <div class="text-container">
                     <h4 id="dlg-speaker" class="dialogue-speaker">SYSTEM</h4>
                     <p id="dlg-message" class="dialogue-message">...</p>
-                    
+
                     <div class="dialogue-buttons">
                         <button id="dlg-btn-next" class="dialogue-button next">
                             Weiter <span class="btn-icon">▼</span>
@@ -110,7 +154,7 @@
                     </div>
                 </div>
 
-                <!-- Schließen X -->
+                <!-- Close -->
                 <button id="dlg-btn-close" class="close-dialogue-btn">✕</button>
             </div>
         </div>

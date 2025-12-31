@@ -1,5 +1,4 @@
 import { state } from '../state/state.js';
-import { layerConfig } from '../config/layerConfig.js';
 // Track broken images to only log error once per image
 const brokenImages = new Set();
 
@@ -7,17 +6,57 @@ export function renderLayers(layerConfig, camera) {
   const tileW = state.mapData.tilewidth;
   const tileH = state.mapData.tileheight;
 
-  Object.keys(layerConfig).forEach((layerName) => {
-    const config = layerConfig[layerName];
-    if (!config || !config.visible) return;
+  // Rendere alle Layer in der Map (nicht nur die in layerConfig definierten)
+  state.mapData.layers.forEach((layer) => {
+    // Prüfe ob Layer sichtbar sein soll (layerConfig)
+    const config = layerConfig[layer.name];
+    if (config && !config.visible) return;
 
-    const layer = state.mapData.layers.find(l => l.name === layerName);
-    if (!layer) return;
+    // Room-basierte Filterung: Nur Layers rendern, die zum freigeschalteten Raum gehören
+    if (layer.properties && state.roomManager) {
+      const roomProp = layer.properties.find(p => p.name === 'room');
+      if (roomProp && roomProp.value) {
+        // Layer hat eine Raum-Zuordnung - prüfe ob freigeschaltet
+        if (!state.roomManager.isRoomUnlocked(roomProp.value)) {
+          return; // Raum nicht freigeschaltet, Layer nicht rendern
+        }
+      }
+    }
+
+    // Rendere den Layer
+    if (layer.type === 'tilelayer' && layer.data) {
+      drawTileLayer(layer, tileW, tileH, camera);
+    } else if (layer.type === 'objectgroup' && layer.objects) {
+      drawObjectLayer(layer, tileW, tileH, camera);
+    } else if (layer.type === 'group' && layer.layers) {
+      // Unterstütze Layer-Gruppen (rekursiv)
+      renderLayerGroup(layer, tileW, tileH, camera, layerConfig);
+    }
+  });
+}
+
+function renderLayerGroup(group, tileW, tileH, camera, layerConfig) {
+  // Prüfe ob die gesamte Gruppe zu einem Raum gehört
+  if (group.properties && state.roomManager) {
+    const roomProp = group.properties.find(p => p.name === 'room');
+    if (roomProp && roomProp.value) {
+      if (!state.roomManager.isRoomUnlocked(roomProp.value)) {
+        return; // Ganze Gruppe nicht rendern
+      }
+    }
+  }
+
+  // Rendere alle Layer in der Gruppe
+  group.layers.forEach((layer) => {
+    const config = layerConfig[layer.name];
+    if (config && !config.visible) return;
 
     if (layer.type === 'tilelayer' && layer.data) {
       drawTileLayer(layer, tileW, tileH, camera);
     } else if (layer.type === 'objectgroup' && layer.objects) {
       drawObjectLayer(layer, tileW, tileH, camera);
+    } else if (layer.type === 'group' && layer.layers) {
+      renderLayerGroup(layer, tileW, tileH, camera, layerConfig);
     }
   });
 }

@@ -2,20 +2,20 @@
    1. VARIABLES & RESET
    ========================================= */
 :root {
-    /* Farben */
+    /* Colors */
     --bg-dark: #0f172a;
-    --glass-bg: rgba(13, 17, 23, 0.96);     /* Fast undurchsichtiges Dunkelblau */
-    --glass-border: rgba(99, 102, 241, 0.3); /* Lila Akzent Rahmen */
-    
-    --accent-primary: #6366f1;   /* Indigo (Hauptfarbe) */
-    --accent-hover: #4f46e5;     /* Dunkleres Indigo */
-    --accent-secondary: #ec4899; /* Pink (Highlights) */
-    --accent-success: #10b981;   /* Grün (Erfolg) */
-    --accent-error: #f43f5e;     /* Rot (Fehler) */
-    
+    --glass-bg: rgba(13, 17, 23, 0.96);
+    --glass-border: rgba(99, 102, 241, 0.3);
+
+    --accent-primary: #6366f1;
+    --accent-hover: #4f46e5;
+    --accent-secondary: #ec4899;
+    --accent-success: #10b981;
+    --accent-error: #f43f5e;
+
     --text-main: #e2e8f0;
     --text-muted: #94a3b8;
-    --text-code: #a5b4fc;        /* Helles Lila für Code */
+    --text-code: #a5b4fc;
 
     /* Fonts */
     --font-ui: 'Inter', sans-serif;
@@ -29,14 +29,14 @@ body {
     background-color: #000;
     color: var(--text-main);
     font-family: var(--font-ui);
-    overflow: hidden; /* Kein Scrollbalken im Spiel */
+    overflow: hidden;
     height: 100vh;
     width: 100vw;
-    user-select: none; /* Text im Spiel nicht markierbar machen */
+    user-select: none;
 }
 
 /* =========================================
-   2. GAME LAYER (Hintergrund)
+   2. FULLSCREEN GAME CANVAS
    ========================================= */
 #game-container {
     position: absolute;
@@ -49,31 +49,29 @@ canvas {
     display: block;
     width: 100%;
     height: 100%;
-    image-rendering: pixelated; /* WICHTIG für Pixel Art Schärfe */
+    image-rendering: pixelated;
 }
 
 /* =========================================
-   3. UI LAYER (HUD Overlay)
+   3. UI OVERLAY LAYER
    ========================================= */
 #ui-layer {
     position: absolute;
     top: 0; left: 0;
     width: 100%; height: 100%;
     z-index: 10;
-    pointer-events: none; /* Klicks gehen durch leere Bereiche durch */
+    pointer-events: none;
 }
 
-/* UI Elemente wieder klickbar machen */
 #ui-layer > * {
     pointer-events: auto;
 }
 
-/* Verstecken Utility Klasse */
 .hidden {
     display: none !important;
 }
 
-/* Basis Glas-Effekt für Panels */
+/* Glass Effect */
 .glass-panel {
     background: var(--glass-bg);
     backdrop-filter: blur(10px);
@@ -84,144 +82,95 @@ canvas {
 }
 
 /* =========================================
-   4. HUD BUTTONS
+   4. FLOATING ICON BUTTONS (Top Corners)
    ========================================= */
-.hud-btn {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    background: rgba(15, 23, 42, 0.8);
+.icon-btn-floating {
+    background: rgba(15, 23, 42, 0.9);
     border: 1px solid var(--glass-border);
     color: var(--text-main);
-    padding: 10px 18px;
-    border-radius: 8px;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-family: var(--font-retro);
-    font-size: 10px;
+    justify-content: center;
+    font-size: 20px;
     transition: all 0.2s ease;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-    z-index: 60;
+    position: relative;
 }
 
-.hud-btn:hover {
+.icon-btn-floating:hover {
     border-color: var(--accent-primary);
     box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
     transform: translateY(-2px);
 }
 
-/* Debug-Button (oben links) */
-.debug-btn {
-    left: 20px;
-    right: auto;
-    background: rgba(244, 63, 94, 0.2); /* Rötlicher Hintergrund */
-    border-color: var(--accent-error);
+.icon-btn-floating .btn-icon {
+    display: block;
 }
 
-.debug-btn:hover {
-    border-color: var(--accent-error);
-    box-shadow: 0 0 15px rgba(244, 63, 94, 0.5);
-    background: rgba(244, 63, 94, 0.3);
-}
-
-/* =========================================
-   5. EDITOR / POKEDEX DEVICE (Rechts)
-   ========================================= */
-#editor-container {
+/* Top Left - Debug Reset */
+.top-left {
     position: absolute;
-    /* Positionierung: Schwebt rechts, Platz für Dialog unten */
-    top: 70px; 
+    top: 20px;
+    left: 20px;
+}
+
+/* Top Right - Icon Bar */
+.icon-bar {
+    position: absolute;
+    top: 20px;
     right: 20px;
-    bottom: 180px; /* Großzügiger Abstand zum Dialog */
-    width: 380px;
-    
-    /* Layout */
     display: flex;
-    flex-direction: column;
-    
-    /* Design */
-    border-radius: 12px;
-    z-index: 50;
-    transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.4s ease;
-    
-    /* Glowing Border Effect */
-    box-shadow: 0 0 0 1px rgba(255,255,255,0.05) inset, 0 10px 40px rgba(0,0,0,0.8);
+    gap: 10px;
 }
 
-/* Zustand: Geschlossen (aus dem Bild geschoben) */
-#editor-container.closed {
-    transform: translateX(120%);
-    opacity: 0;
-    pointer-events: none;
-}
-
-/* --- DEVICE HEADER --- */
-.panel-header-bar {
-    height: 42px;
-    background: linear-gradient(90deg, rgba(99, 102, 241, 0.15), transparent);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 15px;
-    flex-shrink: 0;
-    border-radius: 12px 12px 0 0;
-}
-
-.device-status {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.status-dot {
-    width: 6px; height: 6px;
-    background-color: var(--accent-success);
+/* Notification Badge (for hints) */
+.notification-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: var(--accent-error);
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
-    box-shadow: 0 0 6px var(--accent-success);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     animation: pulse 2s infinite;
 }
 
-.device-name {
-    font-family: var(--font-retro);
-    font-size: 9px;
-    color: var(--accent-primary);
-    letter-spacing: 1px;
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
 }
 
-.icon-btn {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    font-size: 16px;
-    cursor: pointer;
-    padding: 4px;
-}
-.icon-btn:hover { color: #fff; }
-
-/* --- DEVICE BODY --- */
-.panel-body {
-    flex-grow: 1;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    overflow-y: auto;
-    background: rgba(0,0,0,0.4);
-    
-    /* Custom Scrollbar */
-    scrollbar-width: thin;
-    scrollbar-color: var(--accent-primary) transparent;
+/* =========================================
+   5. LEFT FLOATING PANEL (Scanner/Inventory)
+   ========================================= */
+.floating-panel {
+    position: absolute;
+    background: rgba(13, 17, 23, 0.92);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
 }
 
-/* Allgemeine Labels im Panel */
-.label-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 6px;
+.left-panel {
+    top: 90px;
+    left: 20px;
+    width: 280px;
+    max-height: calc(100vh - 120px);
+}
+
+.panel-header-compact {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .panel-label {
@@ -232,17 +181,18 @@ canvas {
     font-family: var(--font-ui);
 }
 
-/* --- MODULE 1: SCANNER --- */
-#array-panel {
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px dashed rgba(255, 255, 255, 0.15);
-    border-radius: 6px;
-    padding: 10px;
-    flex-shrink: 0;
-    min-height: 80px;
-    max-height: 130px;
-    display: flex;
-    flex-direction: column;
+.scanner-content {
+    padding: 16px;
+    max-height: 400px;
+    overflow-y: auto;
+
+    /* Custom Scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-primary) transparent;
+}
+
+.scanner-object {
+    margin-bottom: 12px;
 }
 
 .scanned-obj {
@@ -252,12 +202,10 @@ canvas {
     font-weight: bold;
 }
 
-#array-content {
+.array-display {
     font-family: var(--font-code);
     font-size: 12px;
     color: var(--text-code);
-    overflow-y: auto;
-    margin-top: 5px;
     line-height: 1.5;
 }
 
@@ -267,226 +215,454 @@ canvas {
     font-size: 11px;
 }
 
-/* --- MODULE 2: CODE EDITOR --- */
-#code-editor-wrapper {
-    flex-grow: 1; /* Nimmt den meisten Platz ein */
+/* =========================================
+   6. BOTTOM PANEL (Code Editor + Output Split)
+   ========================================= */
+.bottom-panel {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 45vh;
+    background: var(--glass-bg);
+    border-top: 2px solid var(--glass-border);
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.6);
     display: flex;
     flex-direction: column;
-    min-height: 120px;
+    transition: transform 0.3s ease;
+    z-index: 50;
 }
 
-#code-editor {
-    flex-grow: 1;
-    border-radius: 4px;
-    border: 1px solid rgba(99, 102, 241, 0.2);
-    background: #0d1117; /* GitHub Dark Style */
+.bottom-panel.closed {
+    transform: translateY(100%);
+}
+
+/* Header */
+.bottom-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-success);
+    animation: pulse 2s infinite;
+}
+
+.panel-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-main);
+    letter-spacing: 0.5px;
+}
+
+.icon-btn-small {
+    background: none;
+    border: none;
+    color: #64748b;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.2s ease;
+}
+
+.icon-btn-small:hover {
+    color: var(--text-main);
+}
+
+/* Split Container */
+.split-container {
+    flex: 1;
+    display: flex;
     overflow: hidden;
-    position: relative;
 }
 
-/* Damit CodeMirror 6 gut aussieht */
+.split-left {
+    flex: 0 0 60%;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.split-right {
+    flex: 0 0 40%;
+    display: flex;
+    flex-direction: column;
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    background: rgba(0, 0, 0, 0.3);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.section-label {
+    font-size: 9px;
+    font-weight: 800;
+    color: #64748b;
+    letter-spacing: 0.5px;
+}
+
+.status-light {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-success);
+}
+
+/* Code Editor Area */
+.code-editor-area {
+    flex: 1;
+    overflow: auto;
+    padding: 8px;
+}
+
+/* CodeMirror Specific */
 .cm-editor {
     height: 100%;
     font-family: var(--font-code) !important;
     font-size: 13px;
 }
-.cm-scroller { overflow: auto; }
 
-/* --- MODULE 3: OUTPUT --- */
-#code-output {
-    background: #000;
-    border: 1px solid #1e293b;
-    border-radius: 4px;
-    height: 100px; /* Feste Höhe */
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
+.cm-scroller {
+    overflow: auto;
 }
 
-.output-header {
-    background: #0f172a;
-    padding: 2px 8px;
-    border-bottom: 1px solid #1e293b;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.status-light {
-    width: 5px; height: 5px;
-    background: #333;
-    border-radius: 50%;
-}
-
-#code-output-log {
-    padding: 8px;
-    margin: 0;
+/* Output Console */
+.output-console {
+    flex: 1;
     font-family: var(--font-code);
-    font-size: 11px;
-    color: #94a3b8;
+    font-size: 12px;
+    color: var(--text-code);
+    padding: 16px;
+    margin: 0;
     overflow-y: auto;
+    line-height: 1.6;
     white-space: pre-wrap;
-    flex-grow: 1;
+
+    /* Custom Scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-primary) transparent;
 }
 
-#code-output-log.success { color: var(--accent-success); border-left: 2px solid var(--accent-success); }
-#code-output-log.error { color: var(--accent-error); border-left: 2px solid var(--accent-error); }
+.output-console.success {
+    color: var(--accent-success);
+}
 
-/* --- DEVICE FOOTER --- */
-.panel-footer {
-    padding: 12px;
-    background: rgba(0,0,0,0.3);
-    border-top: 1px solid rgba(255,255,255,0.05);
-    border-radius: 0 0 12px 12px;
-    flex-shrink: 0;
+.output-console.error {
+    color: var(--accent-error);
+}
+
+/* Footer */
+.bottom-panel-footer {
+    padding: 12px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.3);
 }
 
 .execute-btn {
     width: 100%;
-    height: 40px;
-    background: var(--accent-primary);
-    background: linear-gradient(135deg, var(--accent-primary) 0%, #4f46e5 100%);
-    color: white;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
     border: none;
-    border-radius: 6px;
+    color: white;
+    padding: 14px 24px;
+    border-radius: 8px;
     font-family: var(--font-ui);
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 1px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
     cursor: pointer;
-    transition: all 0.2s;
-    box-shadow: 0 4px 0 #3730a3; /* 3D Effekt */
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
     gap: 8px;
+    transition: all 0.2s ease;
 }
 
 .execute-btn:hover {
-    filter: brightness(1.1);
-    transform: translateY(-1px);
-    box-shadow: 0 5px 0 #3730a3;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
 }
 
-.execute-btn:active {
-    transform: translateY(2px);
-    box-shadow: 0 2px 0 #3730a3;
+.btn-arrow {
+    display: inline-block;
 }
 
 /* =========================================
-   6. DIALOGUE BOX (Unten)
+   7. MODAL OVERLAYS (Hints + Quest Info)
    ========================================= */
-#dialogue-box {
-    position: absolute;
-    bottom: 30px;
-    left: 50%;
-    transform: translate(-50%, 0);
-
-    width: 90%;
-    max-width: 800px;
-    min-height: 150px;
-
-    border-radius: 12px;
-    /* Etwas dunklerer Hintergrund für bessere Lesbarkeit */
-    background: rgba(15, 23, 42, 0.95);
-    border: 2px solid var(--accent-primary);
-
-    z-index: 100; /* Muss ÜBER allem anderen sein */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
 }
 
-#dialogue-box.hidden {
-    display: none;
+.modal-content {
+    background: var(--glass-bg);
+    border: 2px solid var(--glass-border);
+    border-radius: 16px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.8);
+    max-width: 800px;
+    width: 100%;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0;
+}
+
+.modal-body {
+    flex: 1;
+    padding: 24px;
+    overflow-y: auto;
+
+    /* Custom Scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-primary) transparent;
+}
+
+/* Hint Modal Specific */
+.hint-cards-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.hint-card {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    border-radius: 12px;
+    padding: 16px;
+    transition: all 0.3s ease;
+}
+
+.hint-card.hint-locked {
+    border-color: rgba(71, 85, 105, 0.3);
+    opacity: 0.6;
+}
+
+.hint-card.hint-available {
+    border-color: var(--accent-success);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+    cursor: pointer;
+}
+
+.hint-card.hint-available:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.5);
+}
+
+.hint-card.hint-revealed {
+    border-color: var(--accent-primary);
+    background: rgba(99, 102, 241, 0.1);
+}
+
+.hint-header-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.hint-icon {
+    font-size: 20px;
+}
+
+.hint-title {
+    flex: 1;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-main);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.hint-state-indicator {
+    font-size: 14px;
+}
+
+.hint-content {
+    font-family: var(--font-code);
+    font-size: 13px;
+    color: var(--text-code);
+    line-height: 1.6;
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.hint-content.visible {
+    opacity: 1;
+    max-height: 500px;
+    margin-top: 8px;
+}
+
+.hint-content.hint-prompt {
+    color: var(--accent-success);
+    font-style: italic;
+    opacity: 0.8;
+    max-height: 30px;
+}
+
+.hint-content.hint-locked-msg {
+    color: var(--text-muted);
+    font-style: italic;
+    opacity: 0.6;
+    max-height: 30px;
+}
+
+/* Quest Info Modal Specific */
+#quest-info-content h3 {
+    color: var(--accent-primary);
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+#quest-info-content p {
+    color: var(--text-main);
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+#quest-info-content h4 {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+#objectives-list {
+    list-style: none;
+    padding: 0;
+}
+
+#objectives-list li {
+    padding: 8px 12px;
+    margin-bottom: 6px;
+    background: rgba(99, 102, 241, 0.1);
+    border-left: 3px solid var(--accent-primary);
+    border-radius: 4px;
+    color: var(--text-main);
+}
+
+/* =========================================
+   8. DIALOGUE PANEL (Center Bottom)
+   ========================================= */
+.dialogue-panel {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 700px;
+    background: var(--glass-bg);
+    border: 2px solid var(--glass-border);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+    z-index: 60;
 }
 
 .dialogue-content {
     display: flex;
-    height: 100%;
+    gap: 16px;
+    padding: 20px;
     position: relative;
-    padding: 5px;
-    transition: none; /* Verhindert, dass Parent-Transition vererbt wird */
 }
 
-/* Avatar Bild */
 .avatar-container {
-    width: 120px;
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, transparent 100%);
-    border-right: 1px solid rgba(255,255,255,0.05);
-    display: flex;
-    align-items: center;
-    justify-content: center;
     flex-shrink: 0;
-    transition: none; /* Verhindert, dass Parent-Transition vererbt wird */
 }
 
 .avatar-placeholder {
-    width: 70px; height: 70px;
-    background: rgba(0,0,0,0.3);
-    border: 2px solid var(--accent-primary);
-    border-radius: 12px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 28px;
+    font-size: 24px;
     font-weight: bold;
-    color: var(--text-code);
-    box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
-    transition: none; /* Verhindert, dass Parent-Transition vererbt wird */
+    color: white;
 }
 
-/* Dialog Text */
 .text-container {
-    flex-grow: 1;
-    padding: 15px 25px;
-    display: flex;
-    flex-direction: column;
-    transition: none; /* Verhindert, dass Parent-Transition vererbt wird */
+    flex: 1;
 }
 
 .dialogue-speaker {
-    font-family: var(--font-retro);
     font-size: 12px;
-    color: var(--accent-secondary);
-    margin-bottom: 12px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    font-weight: 700;
+    color: var(--accent-primary);
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
 }
 
 .dialogue-message {
-    font-family: var(--font-ui);
-    font-size: 16px;
+    font-size: 14px;
     line-height: 1.6;
-    color: #fff;
-    flex-grow: 1;
-    white-space: pre-wrap;
-    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    color: var(--text-main);
+    margin-bottom: 12px;
 }
 
-/* Next Button */
 .dialogue-buttons {
     display: flex;
-    justify-content: flex-end;
-    margin-top: 5px;
+    gap: 8px;
 }
 
 .dialogue-button {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    font-family: var(--font-retro);
-    font-size: 10px;
+    background: rgba(99, 102, 241, 0.2);
+    border: 1px solid var(--accent-primary);
+    color: var(--text-main);
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-family: var(--font-ui);
+    font-size: 12px;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px;
+    transition: all 0.2s ease;
 }
 
 .dialogue-button:hover {
-    color: var(--accent-success);
-}
-
-.btn-icon {
-    display: inline-block;
+    background: rgba(99, 102, 241, 0.3);
+    border-color: var(--accent-hover);
 }
 
 .close-dialogue-btn {
@@ -497,39 +673,59 @@ canvas {
     font-size: 16px;
     cursor: pointer;
 }
-.close-dialogue-btn:hover { color: var(--accent-error); }
 
-/* =========================================
-   7. ANIMATIONS & RESPONSIVE
-   ========================================= */
-@keyframes pulse {
-    0% { opacity: 1; }
-    50% { opacity: 0.5; }
-    100% { opacity: 1; }
+.close-dialogue-btn:hover {
+    color: var(--accent-error);
 }
 
+/* =========================================
+   9. RESPONSIVE DESIGN
+   ========================================= */
+@media (max-width: 768px) {
+    .left-panel {
+        width: 220px;
+    }
+
+    .bottom-panel {
+        height: 50vh;
+    }
+
+    .split-container {
+        flex-direction: column;
+    }
+
+    .split-left, .split-right {
+        flex: 1 1 50%;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .dialogue-panel {
+        width: 95%;
+    }
+
+    .avatar-container {
+        display: none;
+    }
+}
+
+/* =========================================
+   10. ANIMATIONS
+   ========================================= */
 @keyframes bounce {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(3px); }
 }
 
-/* Mobile: Editor füllt den halben Screen, Dialog passt sich an */
-@media (max-width: 768px) {
-    #editor-container {
-        top: 60px; 
-        left: 10px; 
-        right: 10px; 
-        bottom: auto;
-        height: 50vh; /* Halber Screen auf Handy */
-        width: auto;
+@keyframes hint-pulse {
+    0%, 100% {
+        box-shadow: 0 0 8px rgba(16, 185, 129, 0.3);
     }
-    
-    #dialogue-box {
-        width: 95%;
-        bottom: 10px;
-        min-height: 120px;
+    50% {
+        box-shadow: 0 0 16px rgba(16, 185, 129, 0.6);
     }
-    
-    .avatar-container { display: none; } /* Platz sparen */
-    .text-container { padding: 15px; }
+}
+
+.hint-card.hint-pulse {
+    animation: hint-pulse 1s ease-in-out 3;
 }

@@ -10,6 +10,7 @@ export const state = {
   roomManager: null,
   doorSystem: null,
   codeEditor: null,
+  uiControls: null,
   keys: {},
   loadedImages: [],
   tilesetData: [],

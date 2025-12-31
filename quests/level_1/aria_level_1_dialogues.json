@@ -3,190 +3,264 @@
     "aria_intro_awakening": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "System bootet... Verbindung hergestellt.", "emotion": "neutral" },
-        { "text": "Guten Morgen! Ich bin ARIA, dein Interface zu dieser Welt.", "emotion": "happy" },
-        { "text": "Dies ist dein Schlafzimmer, aber es besteht komplett aus Datenstrukturen.", "emotion": "curious" }
+        { "text": "System startet... Neuronale Schnittstelle hergestellt.", "emotion": "neutral" },
+        { "text": "Willkommen zurück. Ich bin ARIA - deine Adaptive Reality Interface Assistentin.", "emotion": "happy" },
+        { "text": "Du warst eine ganze Weile im Ruhemodus.", "emotion": "concerned" },
+        { "text": "Erinnerungs-Wiederherstellungsprotokoll wird initialisiert...", "emotion": "neutral" }
       ]
     },
-    "aria_explain_world": {
+    "aria_explain_arrays": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Siehst du die Möbel? In dieser Realität sind das 'Container' für Daten.", "emotion": "teaching" },
-        { "text": "Wir nennen sie ARRAYS. Sie können Listen von Gegenständen speichern.", "emotion": "neutral" },
-        { "text": "Lass uns das untersuchen. Geh mal zu dem Tisch links neben dem Bett.", "emotion": "encouraging" }
+        { "text": "Dieser Raum enthält Fragmente deiner Erinnerungen.", "emotion": "curious" },
+        { "text": "Aber sie sind in einem speziellen Format gespeichert: ARRAYS.", "emotion": "teaching" },
+        { "text": "Stell dir Arrays wie nummerierte Behälter vor - jeder hält ein Datenstück.", "emotion": "neutral" },
+        { "text": "Lass uns den Frühstückstisch erkunden, um deine erste Erinnerung wiederherzustellen.", "emotion": "encouraging" }
       ]
     },
     "aria_hint_table_left": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Geh zum linken Tisch (bedroom01_table_02) und interagiere damit (Leertaste/E).", "emotion": "neutral" }
+        { "text": "Gehe zum Tisch auf der linken Seite (bedroom01_table_02) und interagiere mit LEERTASTE oder E.", "emotion": "neutral" }
       ]
     },
-    "aria_intro_table_left": {
+    "aria_intro_breakfast_memory": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Scan abgeschlossen. Ich sehe einen Kuchen und einen Stift.", "emotion": "neutral" },
-        { "text": "In Code sieht das so aus: ['Kuchen', 'Stift'].", "emotion": "teaching" },
-        { "text": "Um den Kuchen zu bekommen, müssen wir auf den Index 0 zugreifen.", "emotion": "excited" }
+        { "text": "Erinnerungsscan abgeschlossen. Ich erkenne... einen Kuchen und einen Stift.", "emotion": "neutral" },
+        { "text": "Dieses Erinnerungsfragment stammt aus deiner Kindheit - ein Sonntagsfrühstück.", "emotion": "warm" },
+        { "text": "Die Daten sind als Array gespeichert: ['Kuchen', 'Stift']", "emotion": "teaching" },
+        { "text": "Um auf eine bestimmte Erinnerung zuzugreifen, müssen wir INDEX-ZUGRIFF verwenden.", "emotion": "excited" }
       ]
     },
-    "aria_success_index": {
+    "aria_teach_indexing": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Lecker! Merke dir: Informatiker fangen immer bei 0 an zu zählen.", "emotion": "happy" }
+        { "text": "Arrays verwenden NULL-BASIERTE INDIZIERUNG.", "emotion": "teaching" },
+        { "text": "Stell dir nummerierte Schließfächer vor: Das ERSTE Fach ist #0, das zweite #1, und so weiter.", "emotion": "excited" },
+        { "text": "Warum bei Null anfangen? Das ist eine Informatik-Tradition!", "emotion": "happy" },
+        { "text": "Um auf 'Kuchen' (das erste Element) zuzugreifen, verwenden wir Index [0].", "emotion": "neutral" }
+      ]
+    },
+    "aria_success_first_memory": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Perfekt! Du hast auf Index [0] zugegriffen und die Kuchen-Erinnerung abgerufen.", "emotion": "very_happy" },
+        { "text": "Ich kann es fühlen... diese Erinnerung ist echt. Ein warmer Sonntagmorgen, 6 Jahre alt.", "emotion": "warm" },
+        { "text": "Die Süße des Kuchens, Morgensonne durchs Fenster...", "emotion": "nostalgic" },
+        { "text": "Erinnerungsfragment erfolgreich wiederhergestellt!", "emotion": "happy" }
       ]
     },
     "aria_quest_02_complete": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Das war Index-Zugriff. Jetzt schauen wir uns den rechten Tisch an.", "emotion": "encouraging" }
+        { "text": "Ausgezeichnete Arbeit! Du hast Array-Indizierung gemeistert.", "emotion": "proud" },
+        { "text": "Lass uns als Nächstes die Leseecke erkunden.", "emotion": "encouraging" }
       ]
     },
     "aria_hint_table_right": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Untersuche den rechten Tisch (bedroom01_table_03).", "emotion": "neutral" }
+        { "text": "Untersuche den Tisch auf der rechten Seite (bedroom01_table_03).", "emotion": "neutral" }
       ]
     },
-    "aria_intro_table_right": {
+    "aria_intro_reading_memory": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Hier liegen Bücher und eine Schüssel.", "emotion": "neutral" },
-        { "text": "Manchmal wollen wir wissen, WIE VIELE Dinge in einem Array sind.", "emotion": "teaching" },
-        { "text": "Dafür gibt es die Eigenschaft .length (Länge).", "emotion": "teaching" }
+        { "text": "Scanne... Ich erkenne Bücher und eine Schüssel.", "emotion": "neutral" },
+        { "text": "Eine weitere Kindheitserinnerung - deine Leseecke.", "emotion": "warm" },
+        { "text": "Manchmal brauchen wir kein bestimmtes Element, nur die ANZAHL.", "emotion": "teaching" },
+        { "text": "Jedes Array hat eine spezielle Eigenschaft namens .length", "emotion": "excited" }
       ]
     },
-    "aria_success_length": {
+    "aria_teach_length": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Korrekt! Zwei Gegenstände, also ist die length 2.", "emotion": "happy" }
+        { "text": "Die .length-Eigenschaft sagt uns, WIE VIELE Elemente in einem Array sind.", "emotion": "teaching" },
+        { "text": "Es ist wie die Frage: 'Wie viele Schließfächer habe ich?'", "emotion": "neutral" },
+        { "text": "Du musst nicht manuell zählen - .length macht es für dich!", "emotion": "excited" },
+        { "text": "Lass uns vorhersagen, was die Ausgabe sein wird, bevor wir den Code ausführen.", "emotion": "encouraging" }
+      ]
+    },
+    "aria_success_counting": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Richtig! Das Array hat 2 Elemente, also gibt .length 2 zurück.", "emotion": "happy" },
+        { "text": "Code-Ausgabe vorherzusagen ist eine wertvolle Fähigkeit - es zeigt, dass du es wirklich verstehst!", "emotion": "proud" },
+        { "text": "Diese Erinnerung... ruhige Nachmittage beim Lesen von Abenteuerbüchern.", "emotion": "nostalgic" }
       ]
     },
     "aria_quest_03_complete": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Du lernst schnell. Lass uns jetzt etwas verändern.", "emotion": "excited" }
+        { "text": "Du lernst schnell. Arrays fangen an Sinn zu machen, nicht wahr?", "emotion": "happy" },
+        { "text": "Als Nächstes: Lass uns lernen, wie man neue Erinnerungen HINZUFÜGT.", "emotion": "excited" }
       ]
     },
     "aria_hint_wardrobe_big": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Der große Kleiderschrank (wardrobe_02) sieht leer aus. Geh mal hin.", "emotion": "neutral" }
+        { "text": "Der große Kleiderschrank (wardrobe_02) sieht leer aus. Untersuche ihn.", "emotion": "neutral" }
       ]
     },
-    "aria_intro_wardrobe_empty": {
+    "aria_intro_empty_storage": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Dieser Schrank ist ein leeres Array []. Ziemlich traurig.", "emotion": "concerned" },
-        { "text": "Such mal die Kiste (Box) hier im Zimmer und leg sie rein.", "emotion": "encouraging" }
+        { "text": "Dieser Kleiderschrank ist ein leeres Array: []", "emotion": "concerned" },
+        { "text": "Er hat Potenzial, aber hält noch nichts.", "emotion": "neutral" },
+        { "text": "Lass uns das ändern. Finde die Box in diesem Raum.", "emotion": "encouraging" }
       ]
     },
     "aria_hint_collect_box": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Sammle die Kiste (box_01) rechts neben dem Tisch ein.", "emotion": "neutral" }
+        { "text": "Sammle die Box (box_01) ein - sie sollte in der Nähe der rechten Seite des Raums sein.", "emotion": "neutral" }
       ]
     },
     "aria_hint_place_box": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Laufe auf eines der grünen Felder neben dem Schrank.", "emotion": "teaching" },
-        { "text": "Das sind Drop-Zonen. Das Item wird automatisch abgelegt.", "emotion": "neutral" }
+        { "text": "Laufe auf eine der GRÜN markierten Zonen neben dem Kleiderschrank.", "emotion": "teaching" },
+        { "text": "Dies sind Ablagezonen - der Gegenstand wird automatisch platziert.", "emotion": "neutral" }
       ]
     },
-    "aria_explain_push": {
+    "aria_explain_push_method": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Perfekt! Die Kiste steht jetzt neben dem Schrank.", "emotion": "happy" },
-        { "text": "Aber sie ist noch nicht IM Array des Schranks.", "emotion": "teaching" },
-        { "text": "Nutze .push() um sie programmatisch hinzuzufügen!", "emotion": "excited" }
+        { "text": "Großartig! Die Box ist physisch neben dem Kleiderschrank platziert.", "emotion": "happy" },
+        { "text": "Aber sie ist noch nicht IM Array des Kleiderschranks.", "emotion": "teaching" },
+        { "text": "Um sie programmatisch hinzuzufügen, verwenden wir die .push()-Methode!", "emotion": "excited" }
       ]
     },
-    "aria_success_push": {
+    "aria_teach_push": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Sehr gut! Mit .push() hast du das Array verändert.", "emotion": "happy" }
+        { "text": ".push() ist wie ein neues Element ans ENDE deiner Schließfach-Reihe hinzuzufügen.", "emotion": "teaching" },
+        { "text": "Es nimmt einen Parameter: das Element, das du hinzufügen möchtest.", "emotion": "neutral" },
+        { "text": "Das Array WÄCHST in der Größe, wenn du push verwendest.", "emotion": "excited" },
+        { "text": "Syntax: arrayName.push(element)", "emotion": "teaching" }
+      ]
+    },
+    "aria_success_building": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Perfekt! Du hast .push() verwendet, um die Box zum Array hinzuzufügen.", "emotion": "very_happy" },
+        { "text": "Das leere Array [] wurde zu ['Box']. Der Erinnerungsspeicher wächst!", "emotion": "excited" },
+        { "text": "Du stellst nicht nur Erinnerungen wieder her - du lernst, sie zu ERSCHAFFEN.", "emotion": "proud" }
       ]
     },
     "aria_quest_04_complete": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Jetzt wird es lustig. Schau dir die Kommode (wardrobe_01) an.", "emotion": "curious" }
+        { "text": "Arrays können dynamisch wachsen. Das ist mächtig!", "emotion": "happy" },
+        { "text": "Aber was, wenn wir etwas ENTFERNEN müssen? Lass es uns herausfinden.", "emotion": "curious" }
       ]
     },
     "aria_hint_wardrobe_small": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Interagiere mit der Kommode links (wardrobe_01).", "emotion": "neutral" }
+        { "text": "Überprüfe die kleine Kommode auf der linken Seite (wardrobe_01).", "emotion": "neutral" }
       ]
     },
-    "aria_intro_wardrobe_pasta": {
+    "aria_intro_corrupted_data": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Scan läuft... Warte mal.", "emotion": "confused" },
-        { "text": "Warum ist PASTA in deiner Socken-Kommode?!", "emotion": "surprised" },
-        { "text": "Egal. Wir müssen das entfernen. Dafür nutzen wir .pop().", "emotion": "teaching" }
+        { "text": "Scanne Kommoden-Inhalt...", "emotion": "neutral" },
+        { "text": "Warte... warum ist PASTA in deiner Sockenschublade?!", "emotion": "surprised" },
+        { "text": "Das sind beschädigte Daten. Wir müssen sie entfernen.", "emotion": "concerned" },
+        { "text": "Dafür verwenden wir die .pop()-Methode.", "emotion": "teaching" }
       ]
     },
-    "aria_success_pop": {
+    "aria_teach_pop": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Weg ist die Pasta. .pop() entfernt immer das letzte Element.", "emotion": "neutral" },
-        { "text": "Ordnung muss sein.", "emotion": "happy" }
+        { "text": ".pop() ist das Gegenteil von .push()", "emotion": "teaching" },
+        { "text": "Es ENTFERNT und GIBT das letzte Element eines Arrays ZURÜCK.", "emotion": "neutral" },
+        { "text": "Das Array SCHRUMPFT in der Größe, wenn du pop verwendest.", "emotion": "excited" },
+        { "text": "Syntax: arrayName.pop() - keine Parameter nötig!", "emotion": "teaching" }
+      ]
+    },
+    "aria_success_cleaning": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Beschädigte Daten entfernt! Die Pasta ist weg.", "emotion": "happy" },
+        { "text": ".pop() hat uns das letzte Element zurückgegeben und das Array verkürzt.", "emotion": "neutral" },
+        { "text": "Jetzt enthält die Kommode nur noch gültige Erinnerungen.", "emotion": "proud" }
       ]
     },
     "aria_quest_05_complete": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Das Zimmer ist fast sauber. Nur noch ein paar Kleinigkeiten.", "emotion": "encouraging" }
+        { "text": "Du weißt jetzt, wie man Daten zu Arrays HINZUFÜGT UND ENTFERNT.", "emotion": "proud" },
+        { "text": "Eine letzte Aufgabe bleibt...", "emotion": "serious" }
       ]
     },
-    "aria_intro_cleanup": {
+    "aria_intro_final_task": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Ich sehe noch verstreute Objekte: Einen Stift, Papier und einen Kleiderhaken.", "emotion": "curious" },
-        { "text": "Sammle alle drei ein, damit wir das Level abschließen können.", "emotion": "neutral" }
+        { "text": "Ich erkenne verstreute Erinnerungsfragmente in diesem Raum.", "emotion": "curious" },
+        { "text": "Ein Stift, Papier und ein Kleiderhaken.", "emotion": "neutral" },
+        { "text": "Sammle alle drei ein, um das Erinnerungs-Wiederherstellungsprotokoll abzuschließen.", "emotion": "encouraging" }
       ]
     },
     "aria_hint_collect_pen": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Der Stift liegt vermutlich auf dem Schreibtisch oder Boden.", "emotion": "neutral" }
+        { "text": "Der Stift sollte auf einem Schreibtisch oder dem Boden in der Nähe sein.", "emotion": "neutral" }
       ]
     },
     "aria_hint_collect_paper": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Such das Papier (paper_01).", "emotion": "neutral" }
+        { "text": "Suche nach dem Papier (paper_01).", "emotion": "neutral" }
       ]
     },
     "aria_hint_collect_hook": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Der Kleiderhaken (coatHook_01) liegt vorne links.", "emotion": "neutral" }
+        { "text": "Der Kleiderhaken (coatHook_01) ist im vorderen linken Bereich.", "emotion": "neutral" }
       ]
     },
-    "aria_explain_comparison": {
+    "aria_explain_validation": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Perfekt! Alle drei Gegenstände eingesammelt.", "emotion": "happy" },
-        { "text": "Jetzt müssen wir prüfen, ob das Inventar wirklich vollständig ist.", "emotion": "teaching" },
-        { "text": "Dafür nutzen wir den Vergleichsoperator === (drei Gleichheitszeichen).", "emotion": "teaching" },
-        { "text": "Er prüft, ob zwei Werte EXAKT gleich sind.", "emotion": "neutral" }
+        { "text": "Alle drei Gegenstände eingesammelt! Gut gemacht.", "emotion": "happy" },
+        { "text": "Jetzt müssen wir das Inventar VALIDIEREN.", "emotion": "teaching" },
+        { "text": "Wir prüfen, ob die Anzahl der Gegenstände unserem Ziel ENTSPRICHT.", "emotion": "neutral" },
+        { "text": "Für exakte Vergleiche verwenden wir den ===-Operator (drei Gleichheitszeichen).", "emotion": "teaching" }
+      ]
+    },
+    "aria_teach_comparison": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Der ===-Operator prüft auf EXAKTE Gleichheit.", "emotion": "teaching" },
+        { "text": "Es ist wie die Frage: 'Sind diese beiden Werte GENAU gleich?'", "emotion": "neutral" },
+        { "text": "Wir kombinieren ihn mit if/else, um Entscheidungen im Code zu treffen.", "emotion": "excited" },
+        { "text": "if (Bedingung) { ... } else { ... }", "emotion": "teaching" },
+        { "text": "Das ist dein erstes vollständiges Programm - du schaffst das!", "emotion": "encouraging" }
       ]
     },
     "aria_level_complete": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Inventar vollständig! array.length === 3 ist wahr.", "emotion": "very_happy" },
-        { "text": "Du hast die Grundlagen gemeistert: Index, Length, Push und Pop.", "emotion": "proud" }
+        { "text": "VALIDIERUNG ABGESCHLOSSEN! inventory.length === 3 gab true zurück.", "emotion": "very_happy" },
+        { "text": "Du hast die Grundlagen gemeistert:", "emotion": "proud" },
+        { "text": "✓ Array-Indizierung [0]", "emotion": "neutral" },
+        { "text": "✓ Length-Eigenschaft .length", "emotion": "neutral" },
+        { "text": "✓ Elemente hinzufügen .push()", "emotion": "neutral" },
+        { "text": "✓ Elemente entfernen .pop()", "emotion": "neutral" },
+        { "text": "✓ Vergleichsoperator ===", "emotion": "neutral" },
+        { "text": "Die Schlafzimmer-Erinnerung ist vollständig wiederhergestellt!", "emotion": "excited" }
       ]
     },
     "aria_bedroom_finished": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Level 1 Abgeschlossen!", "emotion": "excited" },
-        { "text": "Speichere Fortschritt... Erinnerung 'Kindheit' wiederhergestellt.", "emotion": "happy" }
+        { "text": "LEVEL 1 ABGESCHLOSSEN!", "emotion": "very_happy" },
+        { "text": "Fortschritt wird gespeichert... Erinnerung 'Kinderschlafzimmer' wiederhergestellt.", "emotion": "happy" },
+        { "text": "Ich kann andere Räume in diesem Haus spüren...", "emotion": "curious" },
+        { "text": "Jeder einzelne hält mehr Erinnerungen, mehr Wissen.", "emotion": "excited" },
+        { "text": "Bist du bereit, das Wiederherstellungsprotokoll fortzusetzen?", "emotion": "encouraging" }
       ]
     }
   }
