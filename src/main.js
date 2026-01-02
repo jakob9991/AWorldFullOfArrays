@@ -4,25 +4,41 @@ import { initEditor } from './logic/editor.js';
 import { setupCodeRunner } from './logic/codeRunner.js';
 import { UIControls } from './ui/UIControls.js';
 import { state } from './game/state/state.js';
+import { QuestLogUI } from './ui/QuestLogUI.js';
+import { AudioManager } from './game/managers/AudioManager.js';
+import { WorldStateManager } from './game/managers/WorldStateManager.js';
 
 async function boot() {
   const canvas = document.getElementById('game-world');
 
   if (!canvas) return;
 
-  // Welt initialisieren
-  await initWorld(canvas);
+  // UI Controls und QuestLog ZUERST initialisieren (vor initWorld!)
+  // Grund: initWorld lädt Quests, die bereits das QuestLog UI updaten wollen
+  const uiControls = new UIControls();
+  state.uiControls = uiControls;
 
-  // Editor initialisieren
+  const uiQuestLog = new QuestLogUI();
+  state.uiQuestLog = uiQuestLog;
+
+  // Audio Manager initialisieren
+  const audioManager = new AudioManager();
+  state.audioManager = audioManager;
+  audioManager.initDefaultSounds();
+  
+  // World State Manager initialisieren
+  const worldStateManager = new WorldStateManager();
+  state.worldStateManager = worldStateManager;
+
+  // Editor initialisieren (vor initWorld, da Quests den Editor brauchen könnten)
   const editor = initEditor('code-editor', '// Schreibe deinen Code hier...');
   state.codeEditor = editor;
 
   // Code Runner aktivieren
   setupCodeRunner(editor, 'execute-button');
 
-  // UI Controls initialisieren (Terminal, Modals, Keyboard shortcuts)
-  const uiControls = new UIControls();
-  state.uiControls = uiControls;
+  // Welt initialisieren (lädt Quests, die dann das UI updaten)
+  await initWorld(canvas);
 
   console.log('[Main] Boot complete');
 }

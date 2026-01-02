@@ -29,8 +29,8 @@
 
         <!-- TOP RIGHT: Icon Bar -->
         <div class="icon-bar top-right">
-            <button id="info-btn" class="icon-btn-floating" title="Quest Info [I]">
-                <span class="btn-icon">ℹ️</span>
+            <button id="questlog-btn" class="icon-btn-floating" title="Quest-Log [Q]">
+                <span class="btn-icon">📋</span>
             </button>
             <button id="hints-btn" class="icon-btn-floating" title="Hints öffnen [H]">
                 <span class="btn-icon">💡</span>
@@ -56,6 +56,19 @@
             </div>
         </aside>
 
+        <!-- RIGHT FLOATING: Quest Log -->
+        <aside id="questlog-panel" class="floating-panel right-panel closed">
+            <div class="panel-header-compact">
+                <span class="panel-label">QUEST-LOG</span>
+                <button id="questlog-collapse-btn" class="collapse-btn">◀</button>
+            </div>
+            <div class="questlog-content">
+                <div id="questlog-container" class="questlog-container">
+                    <!-- Quests werden hier dynamisch eingefügt -->
+                </div>
+            </div>
+        </aside>
+      
         <!-- BOTTOM: Code Editor Panel (Split View) -->
         <div id="bottom-panel" class="bottom-panel closed">
 
@@ -110,26 +123,6 @@
                 </div>
                 <div class="modal-body">
                     <div id="hint-container" class="hint-cards-container"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- MODAL: Quest Info Overlay -->
-        <div id="info-overlay" class="modal-overlay hidden">
-            <div class="modal-content info-modal">
-                <div class="modal-header">
-                    <h2 class="modal-title">ℹ️ QUEST INFORMATION</h2>
-                    <button id="close-info" class="icon-btn-small">✕</button>
-                </div>
-                <div class="modal-body">
-                    <div id="quest-info-content">
-                        <h3 id="quest-name">Quest Name</h3>
-                        <p id="quest-description">Quest Description</p>
-                        <div id="quest-objectives">
-                            <h4>Objectives:</h4>
-                            <ul id="objectives-list"></ul>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>

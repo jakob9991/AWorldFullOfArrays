@@ -710,7 +710,184 @@ canvas {
 }
 
 /* =========================================
-   10. ANIMATIONS
+   10. QUEST LOG PANEL (Right Sidebar)
+   ========================================= */
+.right-panel {
+    top: 90px;
+    right: 20px;
+    width: 320px;
+    max-height: calc(100vh - 120px);
+    transition: transform 0.3s ease;
+}
+
+.right-panel.closed {
+    transform: translateX(calc(100% + 20px));
+}
+
+.collapse-btn {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.2s ease;
+}
+
+.collapse-btn:hover {
+    color: var(--text-main);
+}
+
+.right-panel.closed .collapse-btn {
+    transform: rotate(180deg);
+}
+
+.questlog-content {
+    padding: 16px;
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-primary) transparent;
+}
+
+.questlog-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 450px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+}
+
+/* Quest Item */
+.quest-item {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(71, 85, 105, 0.3);
+    border-radius: 8px;
+    padding: 12px;
+    transition: all 0.3s ease;
+}
+
+.quest-item.quest-completed {
+    border-color: rgba(16, 185, 129, 0.3);
+    opacity: 0.7;
+}
+
+.quest-item.quest-active {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 12px rgba(99, 102, 241, 0.3);
+}
+
+/* Quest Header */
+.quest-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.quest-status-icon {
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.quest-title {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0;
+    flex: 1;
+}
+
+.quest-title.completed {
+    text-decoration: line-through;
+    opacity: 0.7;
+}
+
+/* Objectives List */
+.objectives-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.objective-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    color: var(--text-dim);
+    padding-left: 4px;
+    transition: all 0.2s ease;
+}
+
+.objective-checkbox {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(71, 85, 105, 0.5);
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+    transition: all 0.2s ease;
+}
+
+.objective-item.completed .objective-checkbox {
+    background: var(--accent-success);
+    border-color: var(--accent-success);
+}
+
+.objective-item.completed .objective-checkbox::after {
+    content: '✓';
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.objective-item.active {
+    color: var(--text-main);
+}
+
+.objective-item.active .objective-checkbox {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 6px rgba(99, 102, 241, 0.4);
+}
+
+.objective-text {
+    flex: 1;
+    line-height: 1.4;
+}
+
+.objective-text.completed {
+    text-decoration: line-through;
+    opacity: 0.6;
+}
+
+/* Empty State */
+.questlog-empty {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--text-dim);
+    font-family: var(--font-ui);
+    font-size: 13px;
+}
+
+.questlog-empty-icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+    opacity: 0.5;
+}
+
+/* =========================================
+   11. ANIMATIONS
    ========================================= */
 @keyframes bounce {
     0%, 100% { transform: translateY(0); }

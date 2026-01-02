@@ -128,6 +128,10 @@ export function placeFirstInventoryItem() {
     });
   }
 
+  if (state.worldStateManager) {
+    state.worldStateManager.saveWorldState(state, state.mapId);
+  }
+
   // Array Panel aktualisieren
   updateArrayPanelIfNeeded(true);
 }

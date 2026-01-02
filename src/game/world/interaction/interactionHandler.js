@@ -63,6 +63,47 @@ export function handleInteraction() {
   const obj = objects.find(o => o.removable);
 
   if (obj) {
+    // Prüfe ob Item-Sammlung in aktueller Quest-Phase erlaubt ist
+    if (state.questManager) {
+      const currentPhase = state.questManager.getCurrentPhase();
+
+      // Erlaubt in collect_item (nur das richtige Item) und in place_item (Recovery nach Reload)
+      if (currentPhase) {
+        const isCollectRequired =
+          currentPhase.type === 'collect_item' && currentPhase.objectId === obj.objectId;
+        const isPlaceRecovery =
+          currentPhase.type === 'place_item' && currentPhase.objectId === obj.objectId;
+
+        if (!isCollectRequired && !isPlaceRecovery) {
+          console.log('[handleInteraction] Item-Sammlung nicht erlaubt in aktueller Quest-Phase:', currentPhase.type);
+          return; // Sammlung blockieren
+        }
+      }
+    }
+
+    // Duplikate abfangen: wenn Item bereits im Inventar/placedItems ist, aus der Welt entfernen
+    if (obj.objectId) {
+      const alreadyOwned =
+        state.inventory.some(i => i.objectId === obj.objectId) ||
+        state.placedItems.some(i => i.objectId === obj.objectId);
+
+      if (alreadyOwned) {
+        console.warn('[handleInteraction] Item bereits vorhanden, entferne World-Duplikat:', obj.objectId);
+
+        const index = state.interactiveObjects.findIndex(o => o.id === obj.id);
+        if (index !== -1) {
+          state.interactiveObjects.splice(index, 1);
+        }
+        removeCollisionForObject(obj.name);
+
+        if (state.worldStateManager) {
+          state.worldStateManager.saveWorldState(state, state.mapId);
+        }
+
+        updateArrayPanelIfNeeded(true);
+        return;
+      }
+    }
     // Objekt zum Inventar hinzufügen (als vollständiges Objekt für späteres Ablegen)
     state.inventory.push({
       name: obj.name,
@@ -101,6 +142,11 @@ export function handleInteraction() {
     // Kollisionen für dieses Objekt entfernen (nach Name)
     removeCollisionForObject(obj.name);
 
+    // Get Item Sound abspielen
+    if (state.audioManager) {
+      state.audioManager.playSoundEffect('getItem');
+    }
+
     console.log('Objekt aufgesammelt:', obj.name || obj.type);
     console.log('Objekt objectId:', obj.objectId);
     console.log('Inventar:', state.inventory);
@@ -111,6 +157,11 @@ export function handleInteraction() {
       state.questManager.onCollectObject(obj.objectId);
     } else {
       console.warn('Kein objectId für gesammeltes Objekt:', obj);
+    }
+
+    // Persistieren
+    if (state.worldStateManager) {
+      state.worldStateManager.saveWorldState(state, state.mapId);
     }
 
     // Array Panel aktualisieren

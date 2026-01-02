@@ -27,13 +27,21 @@ export function updateArrayPanelIfNeeded(force = false) {
 export function updateArrayPanel() {
   const objects = getObjectInFront(state.adam.x, state.adam.y, state.adam.width, state.adam.height, state.adam.direction);
 
-  
-
   // Nur Objekte anzeigen, die ein id-Property besitzen (egal ob removable oder nicht)
   const objectsWithArrays = objects.filter(obj =>
     obj.properties?.some(p => p.name === 'id') &&
     obj.properties?.some(p => p.name === 'items')
   );
+
+  // Quest-Tracking: Objekte wurden gescannt (im Scanner angezeigt)
+  if (objectsWithArrays.length > 0 && state.questManager) {
+    objectsWithArrays.forEach(obj => {
+      const id = obj.properties?.find(p => p.name === 'id')?.value;
+      if (id) {
+        state.questManager.onObjectScanned(id);
+      }
+    });
+  }
 
   const nameEl = document.getElementById('array-object-name');
   const contentEl = document.getElementById('array-content');
@@ -74,7 +82,7 @@ export function updateArrayPanel() {
         if (typeof item === 'string') {
           // Item ist eine ID (von Moebel) - Lookup: ID → Objekt → Name
           const itemObj = state.interactiveObjects.find(o => o.objectId === item);
-          displayName = itemObj?.name || item;
+          displayName = itemObj?.name || state.itemCatalog?.[item]?.name || item;
         } else {
           // Item ist ein Objekt (aus Inventory)
           displayName = item.name;

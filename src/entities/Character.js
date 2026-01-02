@@ -115,6 +115,10 @@ export default class Character {
     // Füge das Item zu placedItems hinzu (wird separat gerendert)
     state.placedItems.push(placedItem);
 
+    if (state.worldStateManager) {
+      state.worldStateManager.saveWorldState(state, state.mapId);
+    }
+
     console.log(`[Character] Item visuell platziert bei (${dropZone.x}, ${dropZone.y})`);
 
     // Benachrichtige QuestManager

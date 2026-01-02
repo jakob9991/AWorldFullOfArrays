@@ -9,13 +9,27 @@
         { "text": "Erinnerungs-Wiederherstellungsprotokoll wird initialisiert...", "emotion": "neutral" }
       ]
     },
-    "aria_explain_arrays": {
+    "aria_explain_inventory_and_scanner": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Dieser Raum enthält Fragmente deiner Erinnerungen.", "emotion": "curious" },
-        { "text": "Aber sie sind in einem speziellen Format gespeichert: ARRAYS.", "emotion": "teaching" },
-        { "text": "Stell dir Arrays wie nummerierte Behälter vor - jeder hält ein Datenstück.", "emotion": "neutral" },
-        { "text": "Lass uns den Frühstückstisch erkunden, um deine erste Erinnerung wiederherzustellen.", "emotion": "encouraging" }
+        { "text": "Siehst du das TARGET SCANNER Panel links? Es zeigt Objekte in deiner Nähe.", "emotion": "teaching" },
+        { "text": "Und dein Inventar? Das ist auch ein ARRAY - eine Liste von Gegenständen!", "emotion": "excited" },
+        { "text": "Arrays sind überall: Listen, Sammlungen, geordnete Daten.", "emotion": "neutral" },
+        { "text": "Lass uns den Raum erkunden! Laufe herum und scanne verschiedene Objekte.", "emotion": "encouraging" }
+      ]
+    },
+    "aria_hint_look_around": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Laufe zu verschiedenen Objekten im Raum. Der Scanner zeigt sie automatisch an!", "emotion": "neutral" }
+      ]
+    },
+    "aria_success_scanning": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Perfekt! Du hast verschiedene Objekte gescannt.", "emotion": "very_happy" },
+        { "text": "Jedes Objekt im Raum ist wie ein Element in einem Array.", "emotion": "teaching" },
+        { "text": "Lass uns nun tiefer eintauchen und mit echten Arrays arbeiten!", "emotion": "excited" }
       ]
     },
     "aria_hint_table_left": {

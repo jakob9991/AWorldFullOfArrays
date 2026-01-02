@@ -1,12 +1,3 @@
-/**
- * UI Controls - Manages all UI interactions
- *
- * Handles:
- * - Terminal panel toggle
- * - Modal overlays (Hints, Quest Info)
- * - Debug reset button
- * - Keyboard shortcuts
- */
 
 export class UIControls {
   constructor() {
@@ -19,20 +10,22 @@ export class UIControls {
     this.hintOverlay = document.getElementById('hint-overlay');
     this.closeHintsBtn = document.getElementById('close-hints');
 
-    this.infoBtn = document.getElementById('info-btn');
-    this.infoOverlay = document.getElementById('info-overlay');
-    this.closeInfoBtn = document.getElementById('close-info');
-
     this.debugResetBtn = document.getElementById('debug-reset');
+
+    this.questlogBtn = document.getElementById('questlog-btn');
+    this.questlogPanel = document.getElementById('questlog-panel');
+    this.questlogCollapseBtn = document.getElementById('questlog-collapse-btn');
 
     // State
     this.isTerminalOpen = false;
-
+    this.isQuestlogOpen = false;
     this.init();
   }
 
   init() {
-    console.log('[UIControls] Initializing UI controls...');
+   // console.log('[UIControls] Initializing UI controls...');
+
+ 
 
     // Terminal toggle
     if (this.terminalBtn) {
@@ -61,24 +54,6 @@ export class UIControls {
       });
     }
 
-    // Info modal
-    if (this.infoBtn) {
-      this.infoBtn.addEventListener('click', () => this.openInfo());
-    }
-
-    if (this.closeInfoBtn) {
-      this.closeInfoBtn.addEventListener('click', () => this.closeInfo());
-    }
-
-    // Click outside to close info
-    if (this.infoOverlay) {
-      this.infoOverlay.addEventListener('click', (e) => {
-        if (e.target === this.infoOverlay) {
-          this.closeInfo();
-        }
-      });
-    }
-
     // Debug reset
     if (this.debugResetBtn) {
       this.debugResetBtn.addEventListener('click', () => this.handleDebugReset());
@@ -87,7 +62,7 @@ export class UIControls {
     // Keyboard shortcuts
     this.setupKeyboardShortcuts();
 
-    console.log('[UIControls] Initialized');
+   // console.log('[UIControls] Initialized');
   }
 
   /**
@@ -101,6 +76,7 @@ export class UIControls {
     }
   }
 
+
   /**
    * Open Terminal Panel
    */
@@ -108,7 +84,7 @@ export class UIControls {
     if (this.bottomPanel) {
       this.bottomPanel.classList.remove('closed');
       this.isTerminalOpen = true;
-      console.log('[UIControls] Terminal opened');
+     // console.log('[UIControls] Terminal opened');
     }
   }
 
@@ -119,7 +95,7 @@ export class UIControls {
     if (this.bottomPanel) {
       this.bottomPanel.classList.add('closed');
       this.isTerminalOpen = false;
-      console.log('[UIControls] Terminal closed');
+   //   console.log('[UIControls] Terminal closed');
     }
   }
 
@@ -129,7 +105,7 @@ export class UIControls {
   openHints() {
     if (this.hintOverlay) {
       this.hintOverlay.classList.remove('hidden');
-      console.log('[UIControls] Hints modal opened');
+     // console.log('[UIControls] Hints modal opened');
     }
   }
 
@@ -139,44 +115,8 @@ export class UIControls {
   closeHints() {
     if (this.hintOverlay) {
       this.hintOverlay.classList.add('hidden');
-      console.log('[UIControls] Hints modal closed');
+     // console.log('[UIControls] Hints modal closed');
     }
-  }
-
-  /**
-   * Open Quest Info Modal
-   */
-  openInfo() {
-    if (this.infoOverlay) {
-      this.infoOverlay.classList.remove('hidden');
-      this.updateQuestInfo();
-      console.log('[UIControls] Info modal opened');
-    }
-  }
-
-  /**
-   * Close Quest Info Modal
-   */
-  closeInfo() {
-    if (this.infoOverlay) {
-      this.infoOverlay.classList.add('hidden');
-      console.log('[UIControls] Info modal closed');
-    }
-  }
-
-  /**
-   * Update Quest Info content
-   */
-  updateQuestInfo() {
-    // This will be populated by QuestManager
-    // For now, just placeholder
-    const questName = document.getElementById('quest-name');
-    const questDesc = document.getElementById('quest-description');
-    const objectivesList = document.getElementById('objectives-list');
-
-    if (questName) questName.textContent = 'No active quest';
-    if (questDesc) questDesc.textContent = 'Complete the tutorial to start quests.';
-    if (objectivesList) objectivesList.innerHTML = '';
   }
 
   /**
@@ -191,7 +131,7 @@ export class UIControls {
       const keysToRemove = [];
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && (key.startsWith('questProgress_') || key === 'levelIndex' || key === 'unlockedRooms')) {
+        if (key && (key.startsWith('questProgress_') || key.startsWith('worldState') || key === 'levelIndex' || key === 'unlockedRooms')) {
           keysToRemove.push(key);
         }
       }
@@ -216,25 +156,14 @@ export class UIControls {
           this.closeHints();
           return;
         }
-        if (!this.infoOverlay.classList.contains('hidden')) {
-          this.closeInfo();
-          return;
-        }
 
         // Otherwise toggle terminal
         this.toggleTerminal();
       }
 
-      // H - Open Hints
-      if (e.key === 'h' || e.key === 'H') {
-        if (!this.hintOverlay.classList.contains('hidden')) return; // Already open
-        this.openHints();
-      }
-
-      // I - Open Info
-      if (e.key === 'i' || e.key === 'I') {
-        if (!this.infoOverlay.classList.contains('hidden')) return; // Already open
-        this.openInfo();
+      // Q - Toggle Quest Log
+      if (e.key === 'q' || e.key === 'Q') {
+        this.toggleQuestlog();
       }
     });
   }

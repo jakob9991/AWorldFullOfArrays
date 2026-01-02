@@ -67,7 +67,7 @@ export async function loadTilesetImages() {
           image: img,
           firstgid: tilesetRef.firstgid,
         };
-        console.log(`✓ Tileset geladen: ${tilesetData.name || index} (${img.src})`);
+        //console.log(`✓ Tileset geladen: ${tilesetData.name || index} (${img.src})`);
         resolve();
       };
 
@@ -164,7 +164,7 @@ function parseObjectProperties(obj) {
   let parentObject = null;
 
   if (obj.name === 'box') {
-    console.log(`[MapLoader] Parsing BOX object:`, obj);
+    //console.log(`[MapLoader] Parsing BOX object:`, obj);
   }
 
   if (obj.properties) {

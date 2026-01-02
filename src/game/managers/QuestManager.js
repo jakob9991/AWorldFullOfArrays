@@ -10,6 +10,9 @@ export default class QuestManager {
     this.completedQuests = [];
     this.questTriggers = new Map();
     this.levelIndex = this.getProgressFromStorage();
+
+    // Tracking für scan_objects Phase
+    this.scannedObjects = new Set(); // IDs der gescannten Objekte
   }
 
   getProgressFromStorage() {
@@ -113,6 +116,20 @@ export default class QuestManager {
               this.currentPhaseIndex = savedProgress.phaseIndex;
               console.log(`[QuestManager] Restored progress: ${savedProgress.questId} phase ${savedProgress.phaseIndex}`);
 
+              // UI Update: Quest wiederherstellen mit bereits abgeschlossenen Objectives
+              if (state.uiQuestLog) {
+                const objectives = this.extractObjectivesFromQuest(quest);
+                state.uiQuestLog.addQuest(quest.id, quest.name, objectives);
+
+                // Markiere bereits abgeschlossene Objectives
+                for (let i = 0; i < savedProgress.phaseIndex; i++) {
+                  const objectiveIndex = this.getObjectiveIndexForPhase(i);
+                  if (objectiveIndex !== -1) {
+                    state.uiQuestLog.completeObjective(quest.id, objectiveIndex);
+                  }
+                }
+              }
+
               // Execute current phase
               this.executeCurrentPhase();
             } else {
@@ -152,6 +169,12 @@ export default class QuestManager {
     this.currentPhaseIndex = 0;
     console.log(`[QuestManager] Started quest: ${questId}`);
 
+    // UI Update: Quest zum Quest-Log hinzufügen
+    if (state.uiQuestLog) {
+      const objectives = this.extractObjectivesFromQuest(quest);
+      state.uiQuestLog.addQuest(quest.id, quest.name, objectives);
+    }
+
     // Execute first phase
     this.executeCurrentPhase();
 
@@ -159,6 +182,17 @@ export default class QuestManager {
     this.saveQuestProgress();
 
     return true;
+  }
+
+  // Extrahiert alle Objectives aus einer Quest
+  extractObjectivesFromQuest(quest) {
+    const objectives = [];
+    quest.phases.forEach(phase => {
+      if (phase.objective) {
+        objectives.push(phase.objective);
+      }
+    });
+    return objectives;
   }
 
   // Startet Quest basierend auf Objekt-Interaktion
@@ -207,6 +241,10 @@ export default class QuestManager {
         this.executePlaceItemPhase(phase);
         break;
 
+      case 'scan_objects':
+        this.executeScanObjectsPhase(phase);
+        break;
+
       default:
         console.error(`[QuestManager] Unknown phase type: ${phase.type}`);
     }
@@ -251,6 +289,10 @@ export default class QuestManager {
         readOnly: phase.readOnly || false,
         onSuccess: () => {
           state.codeEditor.setCode('');
+          // Auto-close terminal after successful code challenge
+          if (state.uiControls) {
+            state.uiControls.closeTerminal();
+          }
           this.completeCurrentPhase();
         }
       });
@@ -262,6 +304,16 @@ export default class QuestManager {
   }
 
   executeCollectItemPhase(phase) {
+    const alreadyOwned =
+      (state.inventory || []).some(item => item.objectId === phase.objectId) ||
+      (state.placedItems || []).some(item => item.objectId === phase.objectId);
+
+    if (alreadyOwned) {
+      console.log(`[QuestManager] Item already collected: ${phase.objectId} -> auto-completing phase`);
+      this.completeCurrentPhase();
+      return;
+    }
+
     // Collect-Phase wird extern durch collectObject() getriggert
     console.log(`[QuestManager] Waiting for collection: ${phase.objectId}`);
 
@@ -298,6 +350,15 @@ export default class QuestManager {
   }
 
   executePlaceItemPhase(phase) {
+    const alreadyPlaced = (state.placedItems || []).some(item => item.objectId === phase.objectId);
+
+    if (alreadyPlaced) {
+      console.log(`[QuestManager] Item already placed: ${phase.objectId} -> auto-completing phase`);
+      state.currentDropZones = null;
+      this.completeCurrentPhase();
+      return;
+    }
+
     // Place-Phase: Warte bis Spieler Item an Drop-Zone ablegt
     console.log(`[QuestManager] Waiting for item placement: ${phase.objectId} near ${phase.targetFurniture}`);
 
@@ -310,6 +371,34 @@ export default class QuestManager {
     }
 
     // Phase wird durch onPlaceItem() abgeschlossen
+  }
+
+  executeScanObjectsPhase(phase) {
+    // Scan-Phase: Spieler muss X verschiedene Objekte scannen
+    console.log(`[QuestManager] Waiting for ${phase.requiredScans} object scans`);
+
+    // Reset scanned objects für diese Phase
+    this.scannedObjects.clear();
+
+    // Zeige Hint-Dialog falls vorhanden
+    if (phase.hintDialogueId && state.dialogueManager) {
+      state.dialogueManager.show(phase.hintDialogueId);
+    }
+
+    // UI Update: Initialisiere Counter
+    if (state.uiQuestLog && phase.objective) {
+      const objectiveIndex = this.getObjectiveIndexForPhase(this.currentPhaseIndex);
+      if (objectiveIndex !== -1) {
+        state.uiQuestLog.updateObjectiveProgress(
+          this.currentQuest.id,
+          objectiveIndex,
+          0,
+          phase.requiredScans
+        );
+      }
+    }
+
+    // Phase wird durch onObjectScanned() abgeschlossen
   }
 
   // Wird aufgerufen wenn Spieler mit einem Objekt interagiert
@@ -357,11 +446,63 @@ export default class QuestManager {
     }
   }
 
+  // Wird aufgerufen wenn ein Objekt im Scanner angezeigt wird
+  onObjectScanned(objectId) {
+    if (!this.currentQuest) return;
+
+    const currentPhase = this.currentQuest.phases[this.currentPhaseIndex];
+    if (currentPhase && currentPhase.type === 'scan_objects') {
+      // Füge zur Set hinzu (verhindert Duplikate)
+      if (!this.scannedObjects.has(objectId)) {
+        this.scannedObjects.add(objectId);
+        const currentCount = this.scannedObjects.size;
+
+        console.log(`[QuestManager] Object scanned: ${objectId} (${currentCount}/${currentPhase.requiredScans})`);
+
+        // UI Update: Counter aktualisieren
+        if (state.uiQuestLog && currentPhase.objective) {
+          const objectiveIndex = this.getObjectiveIndexForPhase(this.currentPhaseIndex);
+          if (objectiveIndex !== -1) {
+            state.uiQuestLog.updateObjectiveProgress(
+              this.currentQuest.id,
+              objectiveIndex,
+              currentCount,
+              currentPhase.requiredScans
+            );
+          }
+        }
+
+        // Prüfe ob genug gescannt wurden
+        if (currentCount >= currentPhase.requiredScans) {
+          console.log(`[QuestManager] Required scans completed!`);
+          this.completeCurrentPhase();
+        }
+      }
+    }
+  }
+
   // Schließt die aktuelle Phase ab und geht zur nächsten
   completeCurrentPhase() {
     if (!this.currentQuest) return;
 
     console.log(`[QuestManager] Completed phase ${this.currentPhaseIndex}`);
+
+    // UI Update: Markiere das Objective als abgeschlossen (wenn es eines hat)
+    const completedPhase = this.currentQuest.phases[this.currentPhaseIndex];
+    if (completedPhase && completedPhase.objective && state.uiQuestLog) {
+      const willCompleteQuest = this.currentPhaseIndex + 1 >= this.currentQuest.phases.length;
+
+      // Finde den Objective-Index basierend auf allen Objectives mit Text
+      const objectiveIndex = this.getObjectiveIndexForPhase(this.currentPhaseIndex);
+      if (objectiveIndex !== -1) {
+        state.uiQuestLog.completeObjective(this.currentQuest.id, objectiveIndex);
+
+        // Teilziel-Sound (nicht beim finalen Quest-Abschluss)
+        if (!willCompleteQuest && state.audioManager) {
+          state.audioManager.playSoundEffect('part_success');
+        }
+      }
+    }
 
     this.currentPhaseIndex++;
 
@@ -377,12 +518,37 @@ export default class QuestManager {
     }
   }
 
+  // Findet den Objective-Index für eine bestimmte Phase
+  getObjectiveIndexForPhase(phaseIndex) {
+    let objectiveIndex = 0;
+    for (let i = 0; i < phaseIndex; i++) {
+      if (this.currentQuest.phases[i].objective) {
+        objectiveIndex++;
+      }
+    }
+    // Prüfe ob die aktuelle Phase ein Objective hat
+    if (this.currentQuest.phases[phaseIndex].objective) {
+      return objectiveIndex;
+    }
+    return -1;
+  }
+
   // Schließt die gesamte Quest ab
   completeQuest() {
     if (!this.currentQuest) return;
 
     console.log(`[QuestManager] Quest completed: ${this.currentQuest.id}`);
     this.completedQuests.push(this.currentQuest.id);
+
+    // Success Sound abspielen
+    if (state.audioManager) {
+      state.audioManager.playSoundEffect('success');
+    }
+
+    // UI Update: Quest als abgeschlossen markieren
+    if (state.uiQuestLog) {
+      state.uiQuestLog.completeQuest(this.currentQuest.id);
+    }
 
     // Reward handling
     if (this.currentQuest.reward) {

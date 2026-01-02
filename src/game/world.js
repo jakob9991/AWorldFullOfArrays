@@ -51,6 +51,16 @@ export async function initWorld(canvasElement) {
   // Interaktive Objekte laden
   loadInteractiveObjects();
 
+  // MapId setzen (für per-Map Persistenz)
+  const mapIdForState = gameConfig.mapFile.split('/').pop().replace('.tmj', '');
+  state.mapId = mapIdForState;
+
+  // Persistenten Weltzustand anwenden (Inventar, eingesammelte Items, platzierte Items)
+  if (state.worldStateManager) {
+    const worldState = state.worldStateManager.loadWorldState(mapIdForState);
+    state.worldStateManager.applyWorldState(state, worldState);
+  }
+
   // RoomManager initialisieren
   state.roomManager = new RoomManager();
 

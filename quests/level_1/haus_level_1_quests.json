@@ -5,18 +5,32 @@
     {
       "id": "quest_01_awakening",
       "name": "Erinnerungs-Wiederherstellungsprotokoll",
-      "description": "Systeminitialisierung... Suche nach Identität...",
+      "description": "Systeminitialisierung... Lerne die Grundlagen.",
       "triggerObjectId": null,
       "autoStart": true,
       "phases": [
         {
           "type": "dialogue",
           "dialogueId": "aria_intro_awakening",
+          "objective": "Höre Aria zu",
           "autoComplete": true
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_explain_arrays",
+          "dialogueId": "aria_explain_inventory_and_scanner",
+          "objective": "Lerne über Inventar und Scanner",
+          "autoComplete": true
+        },
+        {
+          "type": "scan_objects",
+          "objective": "Scanne 5 verschiedene Objekte",
+          "requiredScans": 5,
+          "hintDialogueId": "aria_hint_look_around"
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_success_scanning",
+          "objective": "Höre Aria zu",
           "autoComplete": true
         }
       ],
@@ -32,6 +46,7 @@
         {
           "type": "wait_for_interaction",
           "objectId": "bedroom01_table_02",
+          "objective": "Untersuche den Frühstückstisch",
           "hintDialogueId": "aria_hint_table_left"
         },
         {
@@ -42,6 +57,7 @@
         {
           "type": "code_challenge",
           "challengeType": "fill-blank",
+          "objective": "Greife auf das erste Array-Element zu",
           "codeTemplate": "// Erinnerungsfragment: Kindheitsfrühstück\nlet fruehstueckstisch = [\"Kuchen\", \"Stift\"];\n\n// Zugriff auf deine erste Erinnerung\n// Das erste Element in einem Array hat Index 0\n\nconsole.log(fruehstueckstisch[_]);",
           "expectedOutput": "Kuchen",
           "hints": {
@@ -86,6 +102,7 @@
         {
           "type": "wait_for_interaction",
           "objectId": "bedroom01_table_03",
+          "objective": "Untersuche die Leseecke",
           "hintDialogueId": "aria_hint_table_right"
         },
         {
@@ -96,6 +113,7 @@
         {
           "type": "code_challenge",
           "challengeType": "predict-output",
+          "objective": "Bestimme die Array-Länge",
           "codeTemplate": "// Erinnerungsfragment-Behälter\nlet leseecke = [\"Buecher\", \"Schuessel\"];\n\n// Vorhersage: Was wird ausgegeben?\nconsole.log(leseecke.length);\n\n// Schreibe deine Vorhersage als Kommentar:\n// Prediction: ",
           "expectedOutput": "2",
           "hints": {
@@ -138,6 +156,7 @@
         {
           "type": "wait_for_interaction",
           "objectId": "bedroom01_wardrobe_02",
+          "objective": "Untersuche den großen Kleiderschrank",
           "hintDialogueId": "aria_hint_wardrobe_big"
         },
         {
@@ -148,12 +167,14 @@
         {
           "type": "collect_item",
           "objectId": "bedroom01_box_01",
+          "objective": "Sammle die Box ein",
           "hintDialogueId": "aria_hint_collect_box"
         },
         {
           "type": "place_item",
           "objectId": "bedroom01_box_01",
           "targetFurniture": "bedroom01_wardrobe_02",
+          "objective": "Platziere die Box beim Kleiderschrank",
           "hintDialogueId": "aria_hint_place_box"
         },
         {
@@ -164,6 +185,7 @@
         {
           "type": "code_challenge",
           "challengeType": "guided-code",
+          "objective": "Füge die Box mit .push() hinzu",
           "codeTemplate": "// Leerer Erinnerungsspeicher\nlet erinnerungsspeicher = [];\nlet neueErinnerung = \"Box\";\n\n// Füge die neue Erinnerung hinzu\n// Nutze .push() um Elemente ans Ende anzuhängen\n\nerinnerungsspeicher.___(neueErinnerung);\nconsole.log(erinnerungsspeicher);",
           "expectedOutput": "[\"Box\"]",
           "hints": {
@@ -206,6 +228,7 @@
         {
           "type": "wait_for_interaction",
           "objectId": "bedroom01_wardrobe_01",
+          "objective": "Untersuche die kleine Kommode",
           "hintDialogueId": "aria_hint_wardrobe_small"
         },
         {
@@ -216,6 +239,7 @@
         {
           "type": "code_challenge",
           "challengeType": "fill-blank",
+          "objective": "Entferne korrupte Daten mit .pop()",
           "codeTemplate": "// Kommoden-Erinnerungsbehälter\nlet kommode = [\"Socken\", \"Pasta\"];\n\n// Entferne das letzte (korrupte) Element\n// .pop() entfernt und gibt das letzte Element zurück\n\nlet entfernt = kommode.___();\nconsole.log(\"Entfernt: \" + entfernt);",
           "expectedOutput": "Entfernt: Pasta",
           "hints": {
@@ -265,16 +289,19 @@
         {
           "type": "collect_item",
           "objectId": "bedroom01_pen_01",
+          "objective": "Sammle den Stift ein",
           "hintDialogueId": "aria_hint_collect_pen"
         },
         {
           "type": "collect_item",
           "objectId": "bedroom01_paper_01",
+          "objective": "Sammle das Papier ein",
           "hintDialogueId": "aria_hint_collect_paper"
         },
         {
           "type": "collect_item",
           "objectId": "bedroom01_coatHook_01",
+          "objective": "Sammle den Kleiderhaken ein",
           "hintDialogueId": "aria_hint_collect_hook"
         },
         {
@@ -285,6 +312,7 @@
         {
           "type": "code_challenge",
           "challengeType": "full-code",
+          "objective": "Validiere das Inventar",
           "codeTemplate": "// Finale Erinnerungs-Validierung\nlet inventar = [\"Stift\", \"Papier\", \"Haken\"];\nlet benoetigteAnzahl = 3;\n\n// Schreibe eine Validierung:\n// Wenn inventar.length === benoetigteAnzahl,\n// dann console.log(\"Vollstaendig!\")\n// sonst console.log(\"Unvollstaendig!\")\n\n",
           "expectedOutput": "Vollstaendig!",
           "hints": {
