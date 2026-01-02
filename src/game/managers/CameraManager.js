@@ -21,6 +21,10 @@ export default class CameraManager {
     // Puffer - erlaubt Kamera über Map-Grenzen hinaus zu scrollen
     this.padding = 32; 
 
+    // Wenn false: Ziel bleibt immer im Viewport-Zentrum, auch an Map-Rändern (schwarze Bereiche möglich).
+    // Wenn true: Kamera wird an Map-Grenzen begrenzt.
+    this.clampToMap = false;
+
     // Target position (wohin die Kamera bewegen soll)
     this.targetX = 0;
     this.targetY = 0;
@@ -32,14 +36,16 @@ export default class CameraManager {
     this.targetX = targetX + targetWidth / 2 - this.viewportWidth / 2;
     this.targetY = targetY + targetHeight / 2 - this.viewportHeight / 2;
 
-    // Begrenze die Kamera auf die Map MIT Puffer (nur horizontal)
-    const minX = -this.padding; // Puffer nach links
-    const minY = 0; // Kein Puffer nach oben
-    const maxX = this.mapWidth - this.viewportWidth + this.padding; // Puffer nach rechts
-    const maxY = Math.max(0, this.mapHeight - this.viewportHeight); // Kein Puffer nach unten
+    if (this.clampToMap) {
+      // Begrenze die Kamera auf die Map MIT Puffer (nur horizontal)
+      const minX = -this.padding; // Puffer nach links
+      const minY = 0; // Kein Puffer nach oben
+      const maxX = this.mapWidth - this.viewportWidth + this.padding; // Puffer nach rechts
+      const maxY = Math.max(0, this.mapHeight - this.viewportHeight); // Kein Puffer nach unten
 
-    this.targetX = Math.max(minX, Math.min(this.targetX, maxX));
-    this.targetY = Math.max(minY, Math.min(this.targetY, maxY));
+      this.targetX = Math.max(minX, Math.min(this.targetX, maxX));
+      this.targetY = Math.max(minY, Math.min(this.targetY, maxY));
+    }
 
     // Smooth interpolation
     this.x += (this.targetX - this.x) * this.smoothness;

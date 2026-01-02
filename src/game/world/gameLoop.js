@@ -14,7 +14,9 @@ export function startGameLoop(layerConfig) {
   function loop() {
     if (!state.mapData || !state.camera) return;
 
-    state.ctx.clearRect(0, 0, state.canvas.width, state.canvas.height);
+    // Schwarzer Hintergrund, damit Bereiche außerhalb der Map sauber "schwarz" sind
+    state.ctx.fillStyle = '#000';
+    state.ctx.fillRect(0, 0, state.canvas.width, state.canvas.height);
 
     // Kamera folgt dem Spieler
     if (state.adam) {

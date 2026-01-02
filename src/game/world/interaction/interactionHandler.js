@@ -59,13 +59,23 @@ export function handleInteraction() {
     }
   }
 
-  // Nimm das erste Objekt, das removable ist
-  const obj = objects.find(o => o.removable);
+  // Nimm ein Item (removable) - bei collect/place immer das Quest-Ziel priorisieren
+  const currentPhase = state.questManager ? state.questManager.getCurrentPhase() : null;
+  let obj = null;
+
+  if (currentPhase && (currentPhase.type === 'collect_item' || currentPhase.type === 'place_item')) {
+    obj = objects.find(o => o.removable && o.objectId === currentPhase.objectId) || null;
+    if (!obj) {
+      const removableIds = objects.filter(o => o.removable).map(o => o.objectId).filter(Boolean);
+      console.log('[handleInteraction] Required item not in front:', currentPhase.objectId, 'removable in front:', removableIds);
+    }
+  } else {
+    obj = objects.find(o => o.removable) || null;
+  }
 
   if (obj) {
     // Prüfe ob Item-Sammlung in aktueller Quest-Phase erlaubt ist
     if (state.questManager) {
-      const currentPhase = state.questManager.getCurrentPhase();
 
       // Erlaubt in collect_item (nur das richtige Item) und in place_item (Recovery nach Reload)
       if (currentPhase) {

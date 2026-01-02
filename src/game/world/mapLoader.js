@@ -199,7 +199,7 @@ function parseObjectProperties(obj) {
     // ID (auch mit Leerzeichen am Ende suchen, falls in Tiled falsch benannt)
     const idProp = obj.properties.find(p => p.name === 'id' || p.name === 'id ');
     if (idProp) {
-      objectId = idProp.value;
+      objectId = typeof idProp.value === 'string' ? idProp.value.trim() : idProp.value;
     } else {
       console.log(`[MapLoader] Kein id property für Objekt "${obj.name}":`, obj.properties);
     }

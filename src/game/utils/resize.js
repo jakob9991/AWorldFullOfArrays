@@ -16,7 +16,6 @@ function handleResize() {
   state.canvas.height = window.innerHeight;
 
   if (state.camera) {
-    state.camera.viewportWidth = window.innerWidth;
-    state.camera.viewportHeight = window.innerHeight;
+    state.camera.updateViewportSize(state.canvas.width, state.canvas.height);
   }
 }
