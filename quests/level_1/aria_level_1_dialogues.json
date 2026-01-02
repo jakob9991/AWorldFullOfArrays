@@ -69,7 +69,7 @@
       "speaker": "ARIA",
       "messages": [
         { "text": "Ausgezeichnete Arbeit! Du hast Array-Indizierung gemeistert.", "emotion": "proud" },
-        { "text": "Lass uns als Nächstes die Leseecke erkunden.", "emotion": "encouraging" }
+        { "text": "Lass uns als Nächstes den anderen Tisch erkunden.", "emotion": "encouraging" }
       ]
     },
     "aria_hint_table_right": {
@@ -81,9 +81,9 @@
     "aria_intro_reading_memory": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Scanne... Ich erkenne Bücher und eine Schüssel.", "emotion": "neutral" },
-        { "text": "Eine weitere Kindheitserinnerung - deine Leseecke.", "emotion": "warm" },
-        { "text": "Manchmal brauchen wir kein bestimmtes Element, nur die ANZAHL.", "emotion": "teaching" },
+        { "text": "Scanne... Ich erkenne Bücher und eine Schüssel, aber der Schlüssel ist garnicht zu sehen", "emotion": "neutral" },
+        { "text": "Eine weitere Kindheitserinnerung... ", "emotion": "warm" },
+        { "text": "Manchmal brauchen wir kein bestimmtes Element, nur die ANZAHL", "emotion": "teaching" },
         { "text": "Jedes Array hat eine spezielle Eigenschaft namens .length", "emotion": "excited" }
       ]
     },
@@ -92,16 +92,16 @@
       "messages": [
         { "text": "Die .length-Eigenschaft sagt uns, WIE VIELE Elemente in einem Array sind.", "emotion": "teaching" },
         { "text": "Es ist wie die Frage: 'Wie viele Schließfächer habe ich?'", "emotion": "neutral" },
-        { "text": "Du musst nicht manuell zählen - .length macht es für dich!", "emotion": "excited" },
+        { "text": "In dem Fall hier sehen wir den Schlüssel garnicht aber er ist doch da... Du musst nicht manuell zählen - .length macht es für dich!", "emotion": "excited" },
         { "text": "Lass uns vorhersagen, was die Ausgabe sein wird, bevor wir den Code ausführen.", "emotion": "encouraging" }
       ]
     },
     "aria_success_counting": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Richtig! Das Array hat 2 Elemente, also gibt .length 2 zurück.", "emotion": "happy" },
+        { "text": "Richtig! Das Array hat 3 Elemente, also gibt .length 3 zurück.", "emotion": "happy" },
         { "text": "Code-Ausgabe vorherzusagen ist eine wertvolle Fähigkeit - es zeigt, dass du es wirklich verstehst!", "emotion": "proud" },
-        { "text": "Diese Erinnerung... ruhige Nachmittage beim Lesen von Abenteuerbüchern.", "emotion": "nostalgic" }
+        { "text": "Diese Erinnerung....", "emotion": "nostalgic" }
       ]
     },
     "aria_quest_03_complete": {

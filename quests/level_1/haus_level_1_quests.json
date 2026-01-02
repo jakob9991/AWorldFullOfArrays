@@ -114,8 +114,8 @@
           "type": "code_challenge",
           "challengeType": "predict-output",
           "objective": "Bestimme die Array-Länge",
-          "codeTemplate": "// Erinnerungsfragment-Behälter\nlet leseecke = [\"Buecher\", \"Schuessel\"];\n\n// Vorhersage: Was wird ausgegeben?\nconsole.log(leseecke.length);\n\n// Schreibe deine Vorhersage als Kommentar:\n// Prediction: ",
-          "expectedOutput": "2",
+          "codeTemplate": "// Erinnerungsfragment-Behälter\nlet leseecke = [\"Buecher\", \"Bowl\", \"Schuessel\"];\n\n// Vorhersage: Was wird ausgegeben?\nconsole.log(leseecke.length);\n\n// Schreibe deine Vorhersage als Kommentar:\n// Prediction: ",
+          "expectedOutput": "3",
           "hints": {
             "level1": {
               "text": "Die .length Eigenschaft gibt die Anzahl der Elemente in einem Array zurück.",
