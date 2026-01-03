@@ -1,0 +1,165 @@
+/* =========================================
+   RIGHT SIDEBAR
+   Target Scanner + Code Editor Container
+   ========================================= */
+.right-sidebar {
+    position: absolute;
+    top: 90px;
+    right: 20px;
+    width: 500px;
+    max-height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transition: transform 0.3s ease;
+    z-index: 50;
+}
+
+.right-sidebar.closed {
+    transform: translateX(calc(100% + 20px));
+}
+
+/* Scanner Panel in Sidebar */
+.scanner-panel {
+    background: rgba(13, 17, 23, 0.92);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    flex-shrink: 0;
+}
+
+/* Code Editor Panel in Sidebar */
+.code-panel {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    transition: transform 0.3s ease;
+}
+
+.code-panel.closed {
+    transform: translateX(calc(100% + 36px));
+}
+
+/* Header */
+.code-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 12px 12px 0 0;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-success);
+    animation: pulse 2s infinite;
+}
+
+.panel-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-main);
+    letter-spacing: 0.5px;
+}
+
+/* Code Section */
+.code-section {
+    flex: 0 0 45%;
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    min-height: 0;
+}
+
+/* Output Section */
+.output-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: rgba(0, 0, 0, 0.4);
+    min-height: 0;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    background: rgba(0, 0, 0, 0.3);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.section-label {
+    font-size: 9px;
+    font-weight: 800;
+    color: #64748b;
+    letter-spacing: 0.5px;
+}
+
+.status-light {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-success);
+}
+
+/* Code Editor Area */
+.code-editor-area {
+    flex: 1;
+    overflow: auto;
+    padding: 8px;
+    min-height: 0;
+}
+
+/* CodeMirror Specific */
+.cm-editor {
+    height: 100%;
+    font-family: var(--font-code) !important;
+    font-size: 13px;
+}
+
+.cm-scroller {
+    overflow: auto;
+}
+
+/* Output Console */
+.output-console {
+    flex: 1;
+    font-family: var(--font-code);
+    font-size: 12px;
+    color: var(--text-code);
+    padding: 16px;
+    margin: 0;
+    overflow-y: auto;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    min-height: 0;
+
+    /* Custom Scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-primary) transparent;
+}
+
+.output-console.success {
+    color: var(--accent-success);
+}
+
+.output-console.error {
+    color: var(--accent-error);
+}

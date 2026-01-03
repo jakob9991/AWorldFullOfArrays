@@ -1,0 +1,158 @@
+/* =========================================
+   BUTTONS
+   Floating icon buttons and action buttons
+   ========================================= */
+
+/* Floating Icon Buttons (Top Corners) */
+.icon-btn-floating {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.icon-btn-floating:hover {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+    transform: translateY(-2px);
+}
+
+.icon-btn-floating .btn-icon {
+    display: block;
+}
+
+/* Top Left - Debug Reset */
+.top-left {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+}
+
+/* Top Right - Icon Bar */
+.icon-bar {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+}
+
+/* Notification Badge (for hints) */
+.notification-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: var(--accent-error);
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Small Icon Button (for close buttons) */
+.icon-btn-small {
+    background: none;
+    border: none;
+    color: #64748b;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.2s ease;
+}
+
+.icon-btn-small:hover {
+    color: var(--text-main);
+}
+
+/* Collapse Button */
+.collapse-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.2s ease;
+}
+
+.collapse-btn:hover {
+    color: var(--text-main);
+}
+
+/* Inline Execute Button */
+.execute-btn-inline {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
+    border: none;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.execute-btn-inline:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+}
+
+.btn-arrow {
+    display: inline-block;
+}
+
+/* Dialogue Buttons */
+.dialogue-button {
+    background: rgba(99, 102, 241, 0.2);
+    border: 1px solid var(--accent-primary);
+    color: var(--text-main);
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.dialogue-button:hover {
+    background: rgba(99, 102, 241, 0.3);
+    border-color: var(--accent-hover);
+}
+
+.close-dialogue-btn {
+    position: absolute;
+    top: 10px; right: 10px;
+    background: none; border: none;
+    color: #475569;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.close-dialogue-btn:hover {
+    color: var(--accent-error);
+}

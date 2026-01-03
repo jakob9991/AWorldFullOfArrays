@@ -1,0 +1,51 @@
+/* =========================================
+   TARGET SCANNER PANEL
+   Scanner content and display styles
+   ========================================= */
+
+.panel-header-compact {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.panel-label {
+    font-size: 9px;
+    font-weight: 800;
+    color: #64748b;
+    letter-spacing: 0.5px;
+    font-family: var(--font-ui);
+}
+
+.scanner-content {
+    padding: 16px;
+    max-height: 400px;
+    overflow-y: auto;
+
+    /* Custom Scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-primary) transparent;
+}
+
+.scanner-object {
+    margin-bottom: 12px;
+}
+
+.scanned-obj {
+    color: var(--accent-secondary);
+    font-family: var(--font-code);
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.array-display {
+    font-family: var(--font-code);
+    font-size: 12px;
+    color: var(--text-code);
+    line-height: 1.5;
+}
+
+.empty-hint {
+    color: #475569;
+    font-style: italic;
+    font-size: 11px;
+}

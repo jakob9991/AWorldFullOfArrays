@@ -25,7 +25,7 @@ export class UIControls {
   init() {
    // console.log('[UIControls] Initializing UI controls...');
 
- 
+
 
     // Terminal toggle
     if (this.terminalBtn) {
@@ -34,6 +34,15 @@ export class UIControls {
 
     if (this.closeTerminalBtn) {
       this.closeTerminalBtn.addEventListener('click', () => this.closeTerminal());
+    }
+
+    // Quest Log toggle
+    if (this.questlogBtn) {
+      this.questlogBtn.addEventListener('click', () => this.toggleQuestlog());
+    }
+
+    if (this.questlogCollapseBtn) {
+      this.questlogCollapseBtn.addEventListener('click', () => this.toggleQuestlog());
     }
 
     // Hints modal
@@ -141,6 +150,20 @@ export class UIControls {
 
       alert('✅ Fortschritt wurde zurückgesetzt!\nDie Seite wird neu geladen...');
       window.location.reload();
+    }
+  }
+
+  /**
+   * Toggle Quest Log Panel
+   */
+  toggleQuestlog() {
+    if (this.questlogPanel) {
+      this.isQuestlogOpen = !this.isQuestlogOpen;
+      if (this.isQuestlogOpen) {
+        this.questlogPanel.classList.remove('closed');
+      } else {
+        this.questlogPanel.classList.add('closed');
+      }
     }
   }
 

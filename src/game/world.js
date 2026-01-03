@@ -45,15 +45,18 @@ export async function initWorld(canvasElement) {
   // Tilesets automatisch aus der Map-Datei laden
   await loadTilesetImages();
 
-  // Kollisions-Rechtecke laden (aus Object-Layer)
-  loadCollisionRects();
-
-  // Interaktive Objekte laden
-  loadInteractiveObjects();
-
   // MapId setzen (für per-Map Persistenz)
   const mapIdForState = gameConfig.mapFile.split('/').pop().replace('.tmj', '');
   state.mapId = mapIdForState;
+
+  // RoomManager initialisieren (MUSS VOR loadCollisionRects/loadInteractiveObjects sein!)
+  state.roomManager = new RoomManager();
+
+  // Kollisions-Rechtecke laden (aus Object-Layer) - NACH RoomManager!
+  loadCollisionRects();
+
+  // Interaktive Objekte laden - NACH RoomManager!
+  loadInteractiveObjects();
 
   // Persistenten Weltzustand anwenden (Inventar, eingesammelte Items, platzierte Items)
   if (state.worldStateManager) {
@@ -61,14 +64,11 @@ export async function initWorld(canvasElement) {
     state.worldStateManager.applyWorldState(state, worldState);
   }
 
-  // RoomManager initialisieren
-  state.roomManager = new RoomManager();
-
   // DoorSystem initialisieren
   state.doorSystem = new DoorSystem(state.roomManager);
 
   // Türen laden
-  // Not working yet loadDoors();
+  loadDoors();
 
   // Spawn Charakter in der Mitte der Map (in echten Pixel-Koordinaten)
   state.adam = new Character(gameConfig.spawn.x, gameConfig.spawn.y);

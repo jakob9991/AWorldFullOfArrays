@@ -22,17 +22,23 @@ export class DoorSystem {
     this.doors.set(doorId, {
       id: doorId,
       object: doorObject,
+      room: doorObject.room, // Speichere Raum-Zuordnung
       locked: true,
       collisionEnabled: true
     });
 
-    console.log(`[DoorSystem] Registered door: ${doorId}`);
+    console.log(`[DoorSystem] Registered door: ${doorId} (room: ${doorObject.room || 'unknown'})`);
   }
 
   /**
    * Aktualisiert Tür-Status basierend auf RoomManager
    */
   updateDoors() {
+    console.log('[DoorSystem] === Updating Door Status ===');
+
+    const lockedDoors = [];
+    const unlockedDoors = [];
+
     for (const [doorId, door] of this.doors) {
       // Finde welcher Raum diese Tür freischaltet
       const room = this.findRoomForDoor(doorId);
@@ -40,13 +46,29 @@ export class DoorSystem {
       if (room) {
         const isUnlocked = this.roomManager.isRoomUnlocked(room.id);
 
+        console.log(`[DoorSystem] Door: ${doorId} -> Room: ${room.id} (${room.name}) - Unlocked: ${isUnlocked}`);
+
         if (isUnlocked && door.locked) {
           this.unlockDoor(doorId);
+          unlockedDoors.push(doorId);
         } else if (!isUnlocked && !door.locked) {
           this.lockDoor(doorId);
+          lockedDoors.push(doorId);
+        } else if (door.locked) {
+          // Tür ist bereits locked, stelle sicher dass Collision existiert
+          this.addDoorCollision(door);
+          lockedDoors.push(doorId);
+        } else {
+          unlockedDoors.push(doorId);
         }
+      } else {
+        console.warn(`[DoorSystem] Door ${doorId} has no matching room in RoomConfig`);
       }
     }
+
+    console.log(`[DoorSystem] 🔒 Locked doors (${lockedDoors.length}):`, lockedDoors);
+    console.log(`[DoorSystem] 🔓 Unlocked doors (${unlockedDoors.length}):`, unlockedDoors);
+    console.log('[DoorSystem] === Update Complete ===');
   }
 
   /**
@@ -119,7 +141,9 @@ export class DoorSystem {
       width: door.object.width || 32,
       height: door.object.height || 32,
       doorId: door.id,
-      isDoor: true
+      room: door.room, // Speichere Raum-Zuordnung
+      isDoor: true,
+      name: `Door: ${door.id}`
     };
 
     state.collisionRects.push(collisionRect);

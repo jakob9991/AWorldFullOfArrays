@@ -37,12 +37,13 @@ export function renderLayers(layerConfig, camera) {
 
 function renderLayerGroup(group, tileW, tileH, camera, layerConfig) {
   // Prüfe ob die gesamte Gruppe zu einem Raum gehört
-  if (group.properties && state.roomManager) {
-    const roomProp = group.properties.find(p => p.name === 'room');
-    if (roomProp && roomProp.value) {
-      if (!state.roomManager.isRoomUnlocked(roomProp.value)) {
-        return; // Ganze Gruppe nicht rendern
-      }
+  if (state.roomManager) {
+    // Prüfe zuerst room-Property, falls vorhanden
+    const roomProp = group.properties?.find(p => p.name === 'room');
+    const roomId = roomProp?.value || group.name; // Fallback: Group-Name als Raum-ID
+
+    if (roomId && !state.roomManager.isRoomUnlocked(roomId)) {
+      return; // Ganze Gruppe nicht rendern
     }
   }
 

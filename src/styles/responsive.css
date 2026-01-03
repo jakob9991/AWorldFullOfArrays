@@ -1,0 +1,25 @@
+/* =========================================
+   RESPONSIVE DESIGN
+   Mobile and tablet adjustments
+   ========================================= */
+@media (max-width: 768px) {
+    .left-panel {
+        width: 220px;
+    }
+
+    .right-sidebar {
+        width: 320px;
+    }
+
+    .code-section {
+        flex: 0 0 40%;
+    }
+
+    .dialogue-panel {
+        width: 95%;
+    }
+
+    .avatar-container {
+        display: none;
+    }
+}

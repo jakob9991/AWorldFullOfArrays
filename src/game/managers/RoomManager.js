@@ -10,6 +10,7 @@ export class RoomManager {
     this.currentRoom = null;
 
     console.log(`[RoomManager] Initialized with ${this.unlockedRooms.size} unlocked rooms`);
+    console.log('[RoomManager] Unlocked rooms:', Array.from(this.unlockedRooms));
   }
 
   /**

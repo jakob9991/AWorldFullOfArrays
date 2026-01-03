@@ -15,6 +15,7 @@
 
     --text-main: #e2e8f0;
     --text-muted: #94a3b8;
+    --text-dim: #64748b;
     --text-code: #a5b4fc;
 
     /* Fonts */
@@ -216,35 +217,66 @@ canvas {
 }
 
 /* =========================================
-   6. BOTTOM PANEL (Code Editor + Output Split)
+   6. RIGHT SIDEBAR (Quest Log + Code Editor)
    ========================================= */
-.bottom-panel {
+.right-sidebar {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 45vh;
-    background: var(--glass-bg);
-    border-top: 2px solid var(--glass-border);
-    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.6);
+    top: 90px;
+    right: 20px;
+    width: 500px;
+    max-height: calc(100vh - 120px);
     display: flex;
     flex-direction: column;
+    gap: 16px;
     transition: transform 0.3s ease;
     z-index: 50;
 }
 
-.bottom-panel.closed {
-    transform: translateY(100%);
+.right-sidebar.closed {
+    transform: translateX(calc(100% + 20px));
+}
+
+/* Quest Log Panel in Sidebar */
+.questlog-panel {
+    background: rgba(13, 17, 23, 0.92);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+}
+
+.questlog-panel.closed {
+    transform: translateX(calc(100% + 36px));
+}
+
+/* Code Editor Panel in Sidebar */
+.code-panel {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    transition: transform 0.3s ease;
+}
+
+.code-panel.closed {
+    transform: translateX(calc(100% + 36px));
 }
 
 /* Header */
-.bottom-panel-header {
+.code-panel-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 20px;
+    padding: 12px 16px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     background: rgba(0, 0, 0, 0.3);
+    border-radius: 12px 12px 0 0;
 }
 
 .header-left {
@@ -282,25 +314,22 @@ canvas {
     color: var(--text-main);
 }
 
-/* Split Container */
-.split-container {
-    flex: 1;
-    display: flex;
-    overflow: hidden;
-}
-
-.split-left {
-    flex: 0 0 60%;
+/* Code Section */
+.code-section {
+    flex: 0 0 45%;
     display: flex;
     flex-direction: column;
-    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    min-height: 0;
 }
 
-.split-right {
-    flex: 0 0 40%;
+/* Output Section */
+.output-section {
+    flex: 1;
     display: flex;
     flex-direction: column;
     background: rgba(0, 0, 0, 0.4);
+    min-height: 0;
 }
 
 .section-header {
@@ -331,6 +360,7 @@ canvas {
     flex: 1;
     overflow: auto;
     padding: 8px;
+    min-height: 0;
 }
 
 /* CodeMirror Specific */
@@ -355,6 +385,7 @@ canvas {
     overflow-y: auto;
     line-height: 1.6;
     white-space: pre-wrap;
+    min-height: 0;
 
     /* Custom Scrollbar */
     scrollbar-width: thin;
@@ -369,33 +400,25 @@ canvas {
     color: var(--accent-error);
 }
 
-/* Footer */
-.bottom-panel-footer {
-    padding: 12px 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(0, 0, 0, 0.3);
-}
-
-.execute-btn {
-    width: 100%;
+/* Inline Execute Button */
+.execute-btn-inline {
     background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
     border: none;
     color: white;
-    padding: 14px 24px;
-    border-radius: 8px;
+    padding: 6px 12px;
+    border-radius: 6px;
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.5px;
     cursor: pointer;
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
+    gap: 6px;
     transition: all 0.2s ease;
 }
 
-.execute-btn:hover {
+.execute-btn-inline:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
 }
@@ -686,18 +709,12 @@ canvas {
         width: 220px;
     }
 
-    .bottom-panel {
-        height: 50vh;
+    .right-sidebar {
+        width: 320px;
     }
 
-    .split-container {
-        flex-direction: column;
-    }
-
-    .split-left, .split-right {
-        flex: 1 1 50%;
-        border-right: none;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    .code-section {
+        flex: 0 0 40%;
     }
 
     .dialogue-panel {
@@ -710,24 +727,12 @@ canvas {
 }
 
 /* =========================================
-   10. QUEST LOG PANEL (Right Sidebar)
+   10. QUEST LOG SPECIFIC STYLES
    ========================================= */
-.right-panel {
-    top: 90px;
-    right: 20px;
-    width: 320px;
-    max-height: calc(100vh - 120px);
-    transition: transform 0.3s ease;
-}
-
-.right-panel.closed {
-    transform: translateX(calc(100% + 20px));
-}
-
 .collapse-btn {
     background: none;
     border: none;
-    color: var(--text-dim);
+    color: var(--text-muted);
     font-size: 14px;
     cursor: pointer;
     padding: 4px;
@@ -738,13 +743,13 @@ canvas {
     color: var(--text-main);
 }
 
-.right-panel.closed .collapse-btn {
+.questlog-panel.closed .collapse-btn {
     transform: rotate(180deg);
 }
 
 .questlog-content {
     padding: 16px;
-    max-height: calc(100vh - 200px);
+    max-height: 300px;
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--accent-primary) transparent;
@@ -754,7 +759,6 @@ canvas {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    max-height: 450px;
     overflow-y: auto;
     overflow-x: hidden;
     scroll-behavior: smooth;

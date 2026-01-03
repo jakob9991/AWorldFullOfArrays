@@ -7,13 +7,13 @@ import successSfxUrl from '../../assets/sounds/success.mp3?url';
 import partSuccessSfxUrl from '../../assets/sounds/part_success.mp3?url';
 import getItemSfxUrl from '../../assets/sounds/getItem.mp3?url';
 import backingMusicUrl from '../../assets/sounds/background/backing.mp3?url';
-
+import errorSfxUrl from '../../assets/sounds/error.mp3?url';
 export class AudioManager {
   constructor() {
     // Background Music
     this.backgroundMusic = null;
     this.isMusicPlaying = false;
-    this.musicVolume = 0.15; // 15% Lautstärke für Musik
+    this.musicVolume = 0.15; // 15% Lauststärke für Musik
 
     // Sound Effects
     this.soundEffects = new Map();
@@ -257,7 +257,7 @@ export class AudioManager {
     // Success Sound für Quest-Completion
     this.loadSoundEffect('success', successSfxUrl);
     this.loadSoundEffect('part_success', partSuccessSfxUrl);
-
+    this.loadSoundEffect('error', errorSfxUrl);
     // Get Item Sound für Item-Sammlung
     this.loadSoundEffect('getItem', getItemSfxUrl);
 

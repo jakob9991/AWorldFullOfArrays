@@ -1,3 +1,5 @@
+import { state } from '../game/state/state.js';
+
 export function setupCodeRunner(editorManager, executeButtonId = 'execute-button') {
   const executeBtn = document.getElementById(executeButtonId);
   const outputBox = document.getElementById('code-output-log');
@@ -70,6 +72,17 @@ function executeCode(code, editorManager, outputBox) {
     if (hasMatch) {
       setOutput(outputBox, outputLog, 'success');
       editorManager.markSuccess();
+    } else {
+      setOutput(
+        outputBox,
+        [
+          ...outputLog,
+          '',
+          `Nicht ganz richtig. Erwartet: ${expected}`
+        ],
+        'error'
+      );
+      state.audioManager?.playSoundEffect('error');
     }
   }
 }
@@ -126,6 +139,7 @@ function validatePrediction(code, editorManager, outputBox) {
       ],
       'error'
     );
+
   }
 }
 

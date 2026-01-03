@@ -3,14 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
     <title>A World Full of Arrays</title>
-
+    <link  rel="icon" type="image/x-icon" href="./public/images/logo/logo.png"
     <!-- Fonts: Inter (UI), Fira Code (Code), Press Start 2P (Retro/RPG) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="./src/styles/gameScreen.css">
+    <!-- Component-based CSS -->
+    <link rel="stylesheet" href="./src/styles/base.css">
+    <link rel="stylesheet" href="./src/styles/game-canvas.css">
+    <link rel="stylesheet" href="./src/styles/buttons.css">
+    <link rel="stylesheet" href="./src/styles/scanner-panel.css">
+    <link rel="stylesheet" href="./src/styles/right-sidebar.css">
+    <link rel="stylesheet" href="./src/styles/questlog.css">
+    <link rel="stylesheet" href="./src/styles/modals.css">
+    <link rel="stylesheet" href="./src/styles/dialogue.css">
+    <link rel="stylesheet" href="./src/styles/responsive.css">
 </head>
 <body>
 
@@ -41,26 +51,11 @@
             </button>
         </div>
 
-        <!-- LEFT FLOATING: Target Scanner / Inventory -->
-        <aside id="scanner-panel" class="floating-panel left-panel">
-            <div class="panel-header-compact">
-                <span class="panel-label">TARGET SCANNER</span>
-            </div>
-            <div class="scanner-content">
-                <div class="scanner-object">
-                    <span id="array-object-name" class="scanned-obj">Kein Signal</span>
-                </div>
-                <div id="array-content" class="array-display">
-                    <p class="empty-hint">// Laufe zu einem Objekt...</p>
-                </div>
-            </div>
-        </aside>
-
-        <!-- RIGHT FLOATING: Quest Log -->
-        <aside id="questlog-panel" class="floating-panel right-panel closed">
+        <!-- LEFT FLOATING: Quest Log -->
+        <aside id="questlog-panel" class="questlog-panel closed">
             <div class="panel-header-compact">
                 <span class="panel-label">QUEST-LOG</span>
-                <button id="questlog-collapse-btn" class="collapse-btn">◀</button>
+                <button id="questlog-collapse-btn" class="collapse-btn">▶</button>
             </div>
             <div class="questlog-content">
                 <div id="questlog-container" class="questlog-container">
@@ -68,34 +63,52 @@
                 </div>
             </div>
         </aside>
-      
-        <!-- BOTTOM: Code Editor Panel (Split View) -->
-        <div id="bottom-panel" class="bottom-panel closed">
 
-            <!-- Header Bar -->
-            <div class="bottom-panel-header">
-                <div class="header-left">
-                    <span class="status-dot"></span>
-                    <span class="panel-title">ARRAY_OS v1.0</span>
+        <!-- RIGHT SIDEBAR: Target Scanner + Code Editor -->
+        <div class="right-sidebar">
+
+            <!-- Target Scanner Panel -->
+            <aside id="scanner-panel" class="scanner-panel">
+                <div class="panel-header-compact">
+                    <span class="panel-label">TARGET SCANNER</span>
                 </div>
-                <div class="header-right">
-                    <button id="close-terminal" class="icon-btn-small" title="Schließen [ESC]">✕</button>
+                <div class="scanner-content">
+                    <div class="scanner-object">
+                        <span id="array-object-name" class="scanned-obj">Kein Signal</span>
+                    </div>
+                    <div id="array-content" class="array-display">
+                        <p class="empty-hint">// Laufe zu einem Objekt...</p>
+                    </div>
                 </div>
-            </div>
+            </aside>
 
-            <!-- Split Content Area -->
-            <div class="split-container">
+            <!-- Code Editor Panel -->
+            <div id="bottom-panel" class="code-panel closed">
 
-                <!-- LEFT: Code Editor (60%) -->
-                <div class="split-left">
+                <!-- Header Bar with Close Button -->
+                <div class="code-panel-header">
+                    <div class="header-left">
+                        <span class="status-dot"></span>
+                        <span class="panel-title">ARRAY_OS v1.0</span>
+                    </div>
+                    <div class="header-right">
+                        <button id="close-terminal" class="icon-btn-small" title="Schließen [ESC]">✕</button>
+                    </div>
+                </div>
+
+                <!-- Code Editor Section -->
+                <div class="code-section">
                     <div class="section-header">
                         <span class="section-label">CODE EDITOR</span>
+                        <button id="execute-button" class="execute-btn-inline">
+                            CODE AUSFÜHREN <span class="btn-arrow">▶</span>
+                        </button>
                     </div>
                     <div id="code-editor" class="code-editor-area"></div>
                 </div>
 
-                <!-- RIGHT: Output Console (40%) -->
-                <div class="split-right">
+                <!-- Output Section -->
+                <div class="output-section">
                     <div class="section-header">
                         <span class="section-label">OUTPUT</span>
                         <div class="status-light"></div>
@@ -103,13 +116,6 @@
                     <pre id="code-output-log" class="output-console">System bereit. Warte auf Eingabe...</pre>
                 </div>
 
-            </div>
-
-            <!-- Footer: Execute Button -->
-            <div class="bottom-panel-footer">
-                <button id="execute-button" class="execute-btn">
-                    CODE AUSFÜHREN <span class="btn-arrow">▶</span>
-                </button>
             </div>
 
         </div>
