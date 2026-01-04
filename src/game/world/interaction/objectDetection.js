@@ -95,3 +95,49 @@ export function getNearbyObjects(playerX, playerY, playerWidth, playerHeight, ra
 
   return nearbyObjects;
 }
+
+/**
+ * Get all objects with arrays in radius around player (for scanner/code context)
+ * @param {number} playerX - Player X position
+ * @param {number} playerY - Player Y position
+ * @param {number} playerWidth - Player width
+ * @param {number} playerHeight - Player height
+ * @param {number} radius - Scan radius in pixels (default: 100)
+ * @returns {Array} Array of objects with 'items' property
+ */
+export function getObjectsWithArraysInRadius(playerX, playerY, playerWidth, playerHeight, radius = 100) {
+  const objectsWithArrays = [];
+  const playerCenterX = playerX + playerWidth / 2;
+  const playerCenterY = playerY + playerHeight / 2;
+
+  for (const obj of state.interactiveObjects) {
+    // Check if object has id and items properties
+    const hasId = obj.properties?.some(p => p.name === 'id');
+    const hasItems = obj.properties?.some(p => p.name === 'items');
+
+    if (!hasId || !hasItems) continue;
+
+    const objCenterX = obj.x + obj.width / 2;
+    const objCenterY = obj.y + obj.height / 2;
+
+    // Calculate distance between player and object
+    const dx = playerCenterX - objCenterX;
+    const dy = playerCenterY - objCenterY;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (distance <= radius) {
+      objectsWithArrays.push(obj);
+    }
+  }
+
+  // Store scan radius for debug rendering
+  if (state.adam) {
+    state.scanRadius = {
+      x: playerCenterX,
+      y: playerCenterY,
+      radius: radius
+    };
+  }
+
+  return objectsWithArrays;
+}

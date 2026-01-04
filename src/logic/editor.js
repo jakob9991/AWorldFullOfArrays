@@ -34,8 +34,8 @@ class CodeEditorManager {
     this.container.addEventListener('focusin', () => setEditorFocused(true));
     this.container.addEventListener('focusout', () => setEditorFocused(false));
 
-    // Editor erst bei Bedarf anzeigen
-    this.hideEditor();
+    // Editor now always visible (replaces scanner UI)
+    this.showEditor();
   }
 
   createState(doc) {
@@ -100,6 +100,67 @@ class CodeEditorManager {
 
   getValue() {
     return this.view?.state.doc.toString() || '';
+  }
+
+  /**
+   * Get user code WITHOUT the auto-injected variable declarations
+   * @returns {string} User's code without variable declarations
+   */
+  getUserCode() {
+    const fullCode = this.getValue();
+
+    // Remove auto-injected variable declarations (marked with comment)
+    const lines = fullCode.split('\n');
+    const userCodeStart = lines.findIndex(line => line.trim() === '// === YOUR CODE ===');
+
+    if (userCodeStart !== -1) {
+      return lines.slice(userCodeStart + 1).join('\n');
+    }
+
+    return fullCode;
+  }
+
+  /**
+   * Update auto-injected variable declarations at the top of the editor
+   * @param {Object} context - Context object from CodeContext.getExecutionContext()
+   */
+  updateVariableDeclarations(context) {
+    const userCode = this.getUserCode();
+
+    // Build variable declarations
+    let declarations = '// === SCANNED VARIABLES (AUTO-GENERATED) ===\n';
+
+    for (const [varName, value] of Object.entries(context)) {
+      if (Array.isArray(value)) {
+        // Array: var inventory = ["Stift", "Papier"]
+        const formattedItems = value.map(item => {
+          if (typeof item === 'string') {
+            return `"${item}"`;
+          } else if (item && typeof item === 'object' && item.name) {
+            return `"${item.name}"`;
+          }
+          return JSON.stringify(item);
+        }).join(', ');
+        declarations += `var ${varName} = [${formattedItems}];\n`;
+      } else if (typeof value === 'string') {
+        // String: var pasta = "Pasta"
+        declarations += `var ${varName} = "${value}";\n`;
+      } else if (typeof value === 'number' || typeof value === 'boolean') {
+        // Number/Boolean: var count = 5
+        declarations += `var ${varName} = ${value};\n`;
+      } else {
+        // Fallback for objects/other types
+        declarations += `var ${varName} = ${JSON.stringify(value)};\n`;
+      }
+    }
+
+    declarations += '\n// === YOUR CODE ===\n';
+
+    // Combine declarations + user code
+    const newCode = declarations + userCode;
+
+    // Update editor (preserve cursor position if possible)
+    this.setCode(newCode, { readOnly: this.readOnly });
   }
 
   getExpectedOutput() {

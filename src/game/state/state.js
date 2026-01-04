@@ -12,6 +12,7 @@ export const state = {
   roomManager: null,
   doorSystem: null,
   codeEditor: null,
+  codeContext: null,
   uiControls: null,
   uiQuestLog: null,
   keys: {},

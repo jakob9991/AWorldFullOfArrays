@@ -55,6 +55,11 @@ export function startGameLoop(layerConfig) {
     // Kollisionsobjekte rot umranden (Debug)
     //drawCollisionBoxes(SCALE);
 
+    // Scan-Radius visualisieren (Debug)
+    if (state.scanRadius && state.adam) {
+      drawScanRadius(state.scanRadius);
+    }
+
     // Kamera-Transformation zurücksetzen
     state.camera.reset(state.ctx);
 
@@ -62,4 +67,24 @@ export function startGameLoop(layerConfig) {
   }
 
   loop();
+}
+
+/**
+ * Draw scan radius circle around player
+ * @param {Object} scanRadius - { x, y, radius }
+ */
+function drawScanRadius(scanRadius) {
+  const ctx = state.ctx;
+
+  ctx.save();
+  ctx.strokeStyle = 'rgba(99, 102, 241, 0.5)'; // Purple circle
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 5]); // Dashed line
+
+  ctx.beginPath();
+  ctx.arc(scanRadius.x, scanRadius.y, scanRadius.radius, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.setLineDash([]); // Reset dash
+  ctx.restore();
 }

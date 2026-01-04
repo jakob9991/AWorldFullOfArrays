@@ -49,14 +49,29 @@ function executeCode(code, editorManager, outputBox) {
   setOutput(outputBox, ['Ausgabe wird berechnet...']);
 
   try {
+    // ===== VARIABLE INJECTION: Get context from scanned objects =====
+    let context = {};
+    let paramNames = ['console'];
+    let paramValues = [consoleProxy];
+
+    if (state.codeContext) {
+      context = state.codeContext.getExecutionContext();
+      paramNames = [...Object.keys(context), 'console'];
+      paramValues = [...Object.values(context), consoleProxy];
+
+      console.log('[CodeRunner] Injecting variables:', Object.keys(context));
+    }
+    // ================================================================
+
     const fn = new Function(
-      'console',
+      ...paramNames,
       `"use strict";\n${code}`
     );
-    fn(consoleProxy);
+    fn(...paramValues);
   } catch (err) {
     console.error('Fehler im User-Code:', err);
     setOutput(outputBox, [`Fehler: ${err.message}`], 'error');
+    state.audioManager?.playSoundEffect('error');
     return;
   }
 

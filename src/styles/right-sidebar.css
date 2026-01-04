@@ -1,6 +1,6 @@
 /* =========================================
    RIGHT SIDEBAR
-   Target Scanner + Code Editor Container
+   Code Editor Container (Scanner removed)
    ========================================= */
 .right-sidebar {
     position: absolute;
@@ -10,23 +10,12 @@
     max-height: calc(100vh - 120px);
     display: flex;
     flex-direction: column;
-    gap: 16px;
     transition: transform 0.3s ease;
     z-index: 50;
 }
 
 .right-sidebar.closed {
     transform: translateX(calc(100% + 20px));
-}
-
-/* Scanner Panel in Sidebar */
-.scanner-panel {
-    background: rgba(13, 17, 23, 0.92);
-    backdrop-filter: blur(12px);
-    border: 1px solid var(--glass-border);
-    border-radius: 12px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
-    flex-shrink: 0;
 }
 
 /* Code Editor Panel in Sidebar */
@@ -37,7 +26,7 @@
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
     display: flex;
     flex-direction: column;
-    flex: 1;
+    height: calc(100vh - 120px); /* Full height */
     min-height: 0;
     transition: transform 0.3s ease;
 }
@@ -80,7 +69,7 @@
 
 /* Code Section */
 .code-section {
-    flex: 0 0 45%;
+    flex: 0 0 70%;
     display: flex;
     flex-direction: column;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -89,7 +78,7 @@
 
 /* Output Section */
 .output-section {
-    flex: 1;
+    flex: 0 0 30%;
     display: flex;
     flex-direction: column;
     background: rgba(0, 0, 0, 0.4);

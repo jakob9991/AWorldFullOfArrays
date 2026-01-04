@@ -7,6 +7,7 @@ import { state } from './game/state/state.js';
 import { QuestLogUI } from './ui/QuestLogUI.js';
 import { AudioManager } from './game/managers/AudioManager.js';
 import { WorldStateManager } from './game/managers/WorldStateManager.js';
+import { CodeContext } from './logic/CodeContext.js';
 
 async function boot() {
   const canvas = document.getElementById('game-world');
@@ -29,6 +30,10 @@ async function boot() {
   // World State Manager initialisieren
   const worldStateManager = new WorldStateManager();
   state.worldStateManager = worldStateManager;
+
+  // Code Context initialisieren (vor initWorld!)
+  const codeContext = new CodeContext();
+  state.codeContext = codeContext;
 
   // Editor initialisieren (vor initWorld, da Quests den Editor brauchen könnten)
   const editor = initEditor('code-editor', '// Schreibe deinen Code hier...');
