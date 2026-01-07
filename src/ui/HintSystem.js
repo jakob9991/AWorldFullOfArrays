@@ -23,7 +23,6 @@ export class HintSystem {
     this.hints = {}; // { level1: { text, revealAfter, type, state, timer } }
     this.timers = [];
 
-    console.log('[HintSystem] Initialized (Modal Mode)');
   }
 
   /**
@@ -48,7 +47,6 @@ export class HintSystem {
       };
     });
 
-    console.log(`[HintSystem] Loaded ${Object.keys(this.hints).length} hints`);
 
     // Render hint cards
     this.renderAllHints();
@@ -182,7 +180,6 @@ export class HintSystem {
 
     this.timers.push({ level, timer });
 
-    console.log(`[HintSystem] Timer started for ${level}: ${delayMs}ms`);
   }
 
   /**
@@ -197,7 +194,6 @@ export class HintSystem {
 
     hint.state = 'available';
 
-    console.log(`[HintSystem] Hint ${level} now available`);
 
     // Update DOM
     this.updateHintCard(level);
@@ -239,7 +235,6 @@ export class HintSystem {
 
     hint.state = 'revealed';
 
-    console.log(`[HintSystem] Hint ${level} revealed`);
 
     // Update DOM
     this.updateHintCard(level);
@@ -343,7 +338,6 @@ export class HintSystem {
       this.hintContainerEl.innerHTML = '';
     }
 
-    console.log('[HintSystem] Reset complete');
   }
 
   /**
@@ -354,6 +348,5 @@ export class HintSystem {
       this.hints[level].state = 'available';
       this.revealHint(level);
     });
-    console.log('[HintSystem] All hints revealed (debug)');
   }
 }

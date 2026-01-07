@@ -11,7 +11,6 @@ export class QuestLogUI{
         this.questLog = [];
         this.isQuestlogOpen = false;
 
-        console.log('[QuestLogUI] Initialized');
     }
     toggleQuestlog() {
     if (this.isQuestlogOpen) {
@@ -23,12 +22,10 @@ export class QuestLogUI{
     openQuestLog(){
           this.questlogPanel.classList.remove('closed');
       this.isQuestlogOpen = true;
-     // console.log('[UIControls] Quest log opened');
     }
     closeQuestlog(){
           this.questlogPanel.classList.add('closed');
             this.isQuestlogOpen = false;
-          //  console.log('[UIControls] Quest log closed');
     }
     /**
      * Fügt eine neue Quest zum Quest-Log hinzu
@@ -52,7 +49,6 @@ export class QuestLogUI{
         };
 
         this.questLog.push(quest);
-        console.log(`[QuestLogUI] Quest hinzugefügt: ${title}`);
 
         // Quest-Log automatisch öffnen, falls geschlossen
         if (!this.isQuestlogOpen) {
@@ -86,7 +82,6 @@ export class QuestLogUI{
                 quest.objectives[objectiveIndex].finished = true;
             }
 
-            console.log(`[QuestLogUI] Objective Progress: ${current}/${total}`);
             this.renderAll();
         }
     }
@@ -117,7 +112,6 @@ export class QuestLogUI{
             });
         }
 
-        console.log(`[QuestLogUI] Quest aktualisiert: ${questId}`);
 
         // Neu rendern
         this.renderAll();
@@ -137,7 +131,6 @@ export class QuestLogUI{
 
         if (quest.objectives[objectiveIndex]) {
             quest.objectives[objectiveIndex].finished = true;
-            console.log(`[QuestLogUI] Objective ${objectiveIndex} in Quest ${questId} abgeschlossen`);
             this.renderAll();
         }
     }
@@ -157,7 +150,6 @@ export class QuestLogUI{
         // Alle Objectives auch abschließen
         quest.objectives.forEach(obj => obj.finished = true);
 
-        console.log(`[QuestLogUI] Quest abgeschlossen: ${questId}`);
         this.renderAll();
     }
 
@@ -173,7 +165,6 @@ export class QuestLogUI{
             this.renderQuest(quest);
         });
 
-        console.log(`[QuestLogUI] ${this.questLog.length} Quest(s) gerendert`);
 
         // Auto-scroll zur aktiven Quest (unten)
         this.scrollToActiveQuest();

@@ -146,7 +146,6 @@ export class UIControls {
       }
 
       keysToRemove.forEach(key => localStorage.removeItem(key));
-      console.log(`[UIControls] ${keysToRemove.length} LocalStorage Keys gelöscht:`, keysToRemove);
 
       alert('✅ Fortschritt wurde zurückgesetzt!\nDie Seite wird neu geladen...');
       window.location.reload();

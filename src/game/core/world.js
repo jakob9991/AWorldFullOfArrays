@@ -1,0 +1,84 @@
+// src/game/world.js
+import Character from './actors/Character.js';
+import CameraManager from './systems/CameraManager.js';
+import QuestManager from '../features/quests/state/QuestManager.js';
+import DialogueManager from '../features/dialogue/state/DialogueManager.js';
+import { RoomManager } from '../features/rooms/state/RoomManager.js';
+import { DoorSystem } from '../features/rooms/systems/DoorSystem.js';
+import { state } from './state/state.js';
+import { loadTilesetImages, loadCollisionRects, loadInteractiveObjects, loadDoors } from '../features/world/systems/mapLoader.js';
+import { updateArrayPanelIfNeeded } from '../features/items/interaction/index.js';
+import { setupKeyboard } from './input/setupKeyboard.js';
+import { setupResize } from './utils/resize.js';
+import { startGameLoop } from '../features/world/render/gameLoop.js';
+import { gameConfig } from './config/gameConfig.js';
+
+export async function initWorld(canvasElement) {
+  state.canvas = canvasElement;
+  state.ctx = canvasElement.getContext('2d');
+
+  const response = await fetch(gameConfig.mapFile);
+
+  if (!response.ok) {
+    throw new Error(`Failed to load map: ${response.status} ${response.statusText} - ${gameConfig.mapFile}`);
+  }
+
+  const text = await response.text();
+
+  try {
+    state.mapData = JSON.parse(text);
+  } catch (e) {
+    console.error('[World] JSON Parse Error:', e);
+    console.error('[World] Response was:', text.substring(0, 500));
+    throw new Error(`Invalid JSON in map file: ${gameConfig.mapFile}`);
+  }
+
+  let maxWidth = state.mapData.width * state.mapData.tilewidth;
+  let maxHeight = state.mapData.height * state.mapData.tileheight;
+
+  state.canvas.width = window.innerWidth;
+  state.canvas.height = window.innerHeight;
+
+  await loadTilesetImages();
+
+  const mapIdForState = gameConfig.mapFile.split('/').pop().replace('.tmj', '');
+  state.mapId = mapIdForState;
+
+  state.roomManager = new RoomManager();
+
+  loadCollisionRects();
+
+  loadInteractiveObjects();
+
+  if (state.worldStateManager) {
+    const worldState = state.worldStateManager.loadWorldState(mapIdForState);
+    state.worldStateManager.applyWorldState(state, worldState);
+  }
+
+  state.doorSystem = new DoorSystem(state.roomManager);
+
+  loadDoors();
+
+  state.adam = new Character(gameConfig.spawn.x, gameConfig.spawn.y);
+
+  state.camera = new CameraManager(state.canvas, maxWidth, maxHeight);
+
+  state.dialogueManager = new DialogueManager();
+
+  state.questManager = new QuestManager();
+
+  const mapId = gameConfig.mapFile.split('/').pop().replace('.tmj', '');
+
+  const levelIndex = state.questManager.levelIndex;
+  await state.dialogueManager.loadDialogues(levelIndex);
+  await state.questManager.loadQuests(mapId);
+
+  setupKeyboard();
+  setupResize();
+  updateArrayPanelIfNeeded(true);
+  startGameLoop();
+}
+
+export function setEditorFocused(value) {
+  state.isEditorFocused = value;
+}

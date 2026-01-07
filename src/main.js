@@ -1,13 +1,13 @@
 // src/main.js
-import { initWorld } from './game/world.js';
-import { initEditor } from './logic/editor.js';
-import { setupCodeRunner } from './logic/codeRunner.js';
+import { initWorld } from './game/core/world.js';
+import { initEditor } from './game/features/code/ui/editor.js';
+import { setupCodeRunner } from './game/features/code/systems/codeRunner.js';
 import { UIControls } from './ui/UIControls.js';
-import { state } from './game/state/state.js';
+import { state } from './game/core/state/state.js';
 import { QuestLogUI } from './ui/QuestLogUI.js';
-import { AudioManager } from './game/managers/AudioManager.js';
-import { WorldStateManager } from './game/managers/WorldStateManager.js';
-import { CodeContext } from './logic/CodeContext.js';
+import { AudioManager } from './game/core/systems/AudioManager.js';
+import { WorldStateManager } from './game/core/state/WorldStateManager.js';
+import { CodeContext } from './game/features/code/systems/CodeContext.js';
 
 async function boot() {
   const canvas = document.getElementById('game-world');
@@ -45,7 +45,6 @@ async function boot() {
   // Welt initialisieren (lädt Quests, die dann das UI updaten)
   await initWorld(canvas);
 
-  console.log('[Main] Boot complete');
 }
 
 if (document.readyState === 'loading') {
