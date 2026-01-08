@@ -124,11 +124,21 @@ export default class DialogueManager {
 
   // 5. Typewriter Effekt
   startTypewriter(text) {
+    // Validate text parameter
+    if (typeof text !== 'string' || text.length === 0) {
+      console.error('[DialogueManager] Invalid text for typewriter:', text);
+      this.finishTyping();
+      return;
+    }
+
     this.isTyping = true;
     let index = 0;
-    
+
     // Bestehendes Interval löschen falls vorhanden
-    if (this.typingInterval) clearInterval(this.typingInterval);
+    if (this.typingInterval) {
+      clearInterval(this.typingInterval);
+      this.typingInterval = null;
+    }
 
     this.typingInterval = setInterval(() => {
       this.elements.message.textContent += text.charAt(index);
@@ -146,7 +156,10 @@ export default class DialogueManager {
   // Tippen sofort beenden (Insta-Text)
   finishTyping() {
     this.isTyping = false;
-    clearInterval(this.typingInterval);
+    if (this.typingInterval) {
+      clearInterval(this.typingInterval);
+      this.typingInterval = null;
+    }
     this.elements.message.textContent = this.currentFullText;
   }
 
@@ -190,11 +203,29 @@ export default class DialogueManager {
     this.onCompleteCallback = null;
 
     // Cleanup
-    if (this.typingInterval) clearInterval(this.typingInterval);
+    if (this.typingInterval) {
+      clearInterval(this.typingInterval);
+      this.typingInterval = null;
+    }
 
     // Execute callback AFTER cleanup (so new dialogue can be shown immediately)
     if (callback) {
       callback();
     }
+  }
+
+  dispose() {
+    // Stop any active typing
+    if (this.typingInterval) {
+      clearInterval(this.typingInterval);
+      this.typingInterval = null;
+    }
+
+    // Reset state
+    this.isShowing = false;
+    this.currentDialogue = null;
+    this.onCompleteCallback = null;
+
+    console.log('[DialogueManager] Disposed');
   }
 }

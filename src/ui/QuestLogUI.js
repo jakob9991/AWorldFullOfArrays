@@ -5,8 +5,14 @@ export class QuestLogUI{
         this.questlogCollapseBtn = document.getElementById('questlog-collapse-btn');
         this.container = document.getElementById('questlog-container');
 
-        this.questlogBtn.addEventListener('click', () => this.toggleQuestlog());
-        this.questlogCollapseBtn.addEventListener('click', () => this.closeQuestlog());
+        // Store bound handlers for cleanup
+        this._handlers = {
+            toggleQuestlog: () => this.toggleQuestlog(),
+            closeQuestlog: () => this.closeQuestlog()
+        };
+
+        this.questlogBtn.addEventListener('click', this._handlers.toggleQuestlog);
+        this.questlogCollapseBtn.addEventListener('click', this._handlers.closeQuestlog);
 
         this.questLog = [];
         this.isQuestlogOpen = false;
@@ -292,5 +298,20 @@ export class QuestLogUI{
     // Quest zum Container hinzufügen
     this.container.appendChild(questItem);
 }
+
+    /**
+     * Cleanup all event listeners
+     */
+    dispose() {
+        if (this.questlogBtn) {
+            this.questlogBtn.removeEventListener('click', this._handlers.toggleQuestlog);
+        }
+
+        if (this.questlogCollapseBtn) {
+            this.questlogCollapseBtn.removeEventListener('click', this._handlers.closeQuestlog);
+        }
+
+        console.log('[QuestLogUI] Disposed');
+    }
 
 }

@@ -25,17 +25,41 @@ class CodeEditorManager {
       oneDark
     ];
 
+    this.userCodeMarker = '// === YOUR CODE ===';
+
+    // Store bound handlers for cleanup
+    this._handlers = {
+      focusin: () => setEditorFocused(true),
+      focusout: () => setEditorFocused(false),
+      reset: () => this.resetUserCode()
+    };
+
     this.view = new EditorView({
       state: this.createState(initialCode),
       parent: this.container
     });
 
     // Fokus-Events pausieren die Steuerung im Spiel
-    this.container.addEventListener('focusin', () => setEditorFocused(true));
-    this.container.addEventListener('focusout', () => setEditorFocused(false));
+    this.container.addEventListener('focusin', this._handlers.focusin);
+    this.container.addEventListener('focusout', this._handlers.focusout);
+
+    this.resetBtn = document.getElementById('reset-input');
+    if (this.resetBtn) {
+      this.resetBtn.addEventListener('click', this._handlers.reset);
+    }
 
     // Editor now always visible (replaces scanner UI)
     this.showEditor();
+  }
+
+  getUserCodeStart(doc) {
+    const text = doc.toString();
+    const markerIndex = text.indexOf(this.userCodeMarker);
+    if (markerIndex === -1) return 0;
+    const afterMarker = markerIndex + this.userCodeMarker.length;
+    const nextLine = text.indexOf('\n', afterMarker);
+    if (nextLine === -1) return text.length;
+    return nextLine + 1;
   }
 
   createState(doc) {
@@ -45,6 +69,18 @@ class CodeEditorManager {
       extensions.push(EditorState.readOnly.of(true));
       extensions.push(EditorView.editable.of(false));
     }
+
+    extensions.push(EditorState.transactionFilter.of(tr => {
+      if (!tr.docChanged) return tr;
+      const userStart = this.getUserCodeStart(tr.startState.doc);
+      let blocked = false;
+      tr.changes.iterChanges((fromA, toA) => {
+        if (fromA < userStart || toA < userStart) {
+          blocked = true;
+        }
+      });
+      return blocked ? [] : tr;
+    }));
 
     // Dynamische Höhe basierend auf Zeilen
     const lineCount = doc.split('\n').length;
@@ -132,7 +168,7 @@ class CodeEditorManager {
 
     for (const [varName, value] of Object.entries(context)) {
       if (Array.isArray(value)) {
-        // Array: var inventory = ["Stift", "Papier"]
+        // Array: const inventory = ["Stift", "Papier"]
         const formattedItems = value.map(item => {
           if (typeof item === 'string') {
             return `"${item}"`;
@@ -141,16 +177,16 @@ class CodeEditorManager {
           }
           return JSON.stringify(item);
         }).join(', ');
-        declarations += `var ${varName} = [${formattedItems}];\n`;
+        declarations += `const ${varName} = [${formattedItems}];\n`;
       } else if (typeof value === 'string') {
-        // String: var pasta = "Pasta"
-        declarations += `var ${varName} = "${value}";\n`;
+        // String: const pasta = "Pasta"
+        declarations += `const ${varName} = "${value}";\n`;
       } else if (typeof value === 'number' || typeof value === 'boolean') {
-        // Number/Boolean: var count = 5
-        declarations += `var ${varName} = ${value};\n`;
+        // Number/Boolean: const count = 5
+        declarations += `const ${varName} = ${value};\n`;
       } else {
         // Fallback for objects/other types
-        declarations += `var ${varName} = ${JSON.stringify(value)};\n`;
+        declarations += `const ${varName} = ${JSON.stringify(value)};\n`;
       }
     }
 
@@ -160,6 +196,18 @@ class CodeEditorManager {
     const newCode = declarations + userCode;
 
     // Update editor (preserve cursor position if possible)
+    this.setCode(newCode, { readOnly: this.readOnly });
+  }
+
+  resetUserCode() {
+    const fullCode = this.getValue();
+    const markerIndex = fullCode.indexOf(this.userCodeMarker);
+    if (markerIndex === -1) {
+      this.setCode('', { readOnly: this.readOnly });
+      return;
+    }
+    const header = fullCode.slice(0, markerIndex + this.userCodeMarker.length);
+    const newCode = `${header}\n`;
     this.setCode(newCode, { readOnly: this.readOnly });
   }
 
@@ -267,6 +315,27 @@ class CodeEditorManager {
     if (!box) return;
     box.classList.remove('success', 'error');
     box.textContent = 'Noch nichts ausgefuehrt.';
+  }
+
+  /**
+   * Cleanup all event listeners
+   */
+  dispose() {
+    if (this.container) {
+      this.container.removeEventListener('focusin', this._handlers.focusin);
+      this.container.removeEventListener('focusout', this._handlers.focusout);
+    }
+
+    if (this.resetBtn) {
+      this.resetBtn.removeEventListener('click', this._handlers.reset);
+    }
+
+    if (this.view) {
+      this.view.destroy();
+      this.view = null;
+    }
+
+    console.log('[CodeEditorManager] Disposed');
   }
 }
 

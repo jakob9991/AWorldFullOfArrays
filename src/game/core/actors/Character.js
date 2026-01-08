@@ -24,13 +24,17 @@ export default class Character {
 
     // Warten bis beide Bilder geladen sind
     let imagesLoaded = 0;
-    const onImageLoad = () => {
+    this._imageLoadHandler = () => {
       imagesLoaded++;
-   
+
       if (imagesLoaded === 2) this.loaded = true;
     };
-    this.idleImage.onload = onImageLoad;
-    this.runImage.onload = onImageLoad;
+    this.idleImage.onload = this._imageLoadHandler;
+    this.runImage.onload = this._imageLoadHandler;
+
+    // Error handlers to prevent leaks
+    this.idleImage.onerror = this._imageLoadHandler;
+    this.runImage.onerror = this._imageLoadHandler;
 
     // --- ANIMATION ---
     this.isMoving = false;
@@ -173,5 +177,23 @@ export default class Character {
       this.width,
       this.hitboxHeight
     );
+  }
+
+  dispose() {
+    // Clean up image event handlers
+    if (this.idleImage) {
+      this.idleImage.onload = null;
+      this.idleImage.onerror = null;
+      this.idleImage.src = '';
+    }
+
+    if (this.runImage) {
+      this.runImage.onload = null;
+      this.runImage.onerror = null;
+      this.runImage.src = '';
+    }
+
+    this._imageLoadHandler = null;
+    console.log('[Character] Disposed');
   }
 }

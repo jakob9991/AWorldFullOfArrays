@@ -2,12 +2,19 @@ import { state } from '../../../core/state/state.js';
 import { captureStateBefore, detectChanges, validateChanges } from './CodeStateDiff.js';
 import { moveItem } from '../../items/systems/moveItem.js';
 
+let executeHandler = null;
+let executeButton = null;
+
 export function setupCodeRunner(editorManager, executeButtonId = 'execute-button') {
+  // Clean up existing handler
+  cleanupCodeRunner();
+
   const executeBtn = document.getElementById(executeButtonId);
   const outputBox = document.getElementById('code-output-log');
   if (!executeBtn || !editorManager) return;
 
-  executeBtn.addEventListener('click', () => {
+  executeButton = executeBtn;
+  executeHandler = () => {
     const code = editorManager.getValue();
     const challengeType = editorManager.getChallengeType();
 
@@ -25,7 +32,17 @@ export function setupCodeRunner(editorManager, executeButtonId = 'execute-button
         executeCode(code, editorManager, outputBox);
         break;
     }
-  });
+  };
+
+  executeBtn.addEventListener('click', executeHandler);
+}
+
+export function cleanupCodeRunner() {
+  if (executeHandler && executeButton) {
+    executeButton.removeEventListener('click', executeHandler);
+    executeHandler = null;
+    executeButton = null;
+  }
 }
 
 /**

@@ -10,8 +10,9 @@ import { moveItem } from '../systems/moveItem.js';
  */
 
 function computeDropPosition(objWidth, objHeight) {
-  const tileW = state.mapData.tilewidth || 32;
-  const tileH = state.mapData.tileheight || 32;
+  // Validate tile dimensions to prevent division by zero
+  const tileW = state.mapData?.tilewidth && state.mapData.tilewidth > 0 ? state.mapData.tilewidth : 32;
+  const tileH = state.mapData?.tileheight && state.mapData.tileheight > 0 ? state.mapData.tileheight : 32;
 
   // Zielpunkt vor dem Spieler (Basis: Fußbereich)
   let targetX = state.adam.x;
@@ -36,13 +37,15 @@ function computeDropPosition(objWidth, objHeight) {
       break;
   }
 
-  // Auf das Tile-Raster snappen
+  // Auf das Tile-Raster snappen (safe division)
   let snappedX = Math.floor(targetX / tileW) * tileW;
   let snappedY = Math.floor(targetY / tileH) * tileH;
 
   // In Map-Grenzen halten
-  const maxX = state.mapData.width * tileW - objWidth;
-  const maxY = state.mapData.height * tileH - objHeight;
+  const mapWidth = state.mapData?.width || 100;
+  const mapHeight = state.mapData?.height || 100;
+  const maxX = mapWidth * tileW - objWidth;
+  const maxY = mapHeight * tileH - objHeight;
   snappedX = Math.max(0, Math.min(snappedX, maxX));
   snappedY = Math.max(0, Math.min(snappedY, maxY));
 

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <title>A World Full of Arrays</title>
-    <link  rel="icon" type="image/x-icon" href="./public/images/logo/logo.png"
+    <link  rel="icon" type="image/x-icon" href="./public/images/logo/logo.png">
     <!-- Fonts: Inter (UI), Fira Code (Code), Press Start 2P (Retro/RPG) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,9 +85,14 @@
                 <div class="code-section">
                     <div class="section-header">
                         <span class="section-label">CODE EDITOR</span>
-                        <button id="execute-button" class="execute-btn-inline">
-                            CODE AUSFÜHREN <span class="btn-arrow">▶</span>
-                        </button>
+                        <div class="code-actions">
+                            <button id="reset-input" class="reset-btn-inline">
+                                RESET INPUT
+                            </button>
+                            <button id="execute-button" class="execute-btn-inline">
+                                CODE AUSFÜHREN <span class="btn-arrow">▶</span>
+                            </button>
+                        </div>
                     </div>
                     <div id="code-editor" class="code-editor-area"></div>
                 </div>

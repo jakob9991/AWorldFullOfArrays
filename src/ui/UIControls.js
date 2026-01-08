@@ -19,53 +19,81 @@ export class UIControls {
     // State
     this.isTerminalOpen = false;
     this.isQuestlogOpen = false;
+
+    // Store bound handlers for cleanup
+    this._handlers = {
+      toggleTerminal: () => this.toggleTerminal(),
+      closeTerminal: () => this.closeTerminal(),
+      toggleQuestlog: () => this.toggleQuestlog(),
+      openHints: () => this.openHints(),
+      closeHints: () => this.closeHints(),
+      debugReset: () => this.handleDebugReset(),
+      hintOverlayClick: (e) => {
+        if (e.target === this.hintOverlay) {
+          this.closeHints();
+        }
+      },
+      keydown: (e) => {
+        // ESC - Toggle Terminal
+        if (e.key === 'Escape') {
+          // Close modals first if open
+          if (this.hintOverlay && !this.hintOverlay.classList.contains('hidden')) {
+            this.closeHints();
+            return;
+          }
+
+          // Otherwise toggle terminal
+          this.toggleTerminal();
+        }
+
+        // Q - Toggle Quest Log
+        if (e.key === 'q' || e.key === 'Q') {
+          this.toggleQuestlog();
+        }
+      }
+    };
+
     this.init();
   }
 
   init() {
    // console.log('[UIControls] Initializing UI controls...');
 
-
-
     // Terminal toggle
     if (this.terminalBtn) {
-      this.terminalBtn.addEventListener('click', () => this.toggleTerminal());
+      this.terminalBtn.addEventListener('click', this._handlers.toggleTerminal);
     }
 
     if (this.closeTerminalBtn) {
-      this.closeTerminalBtn.addEventListener('click', () => this.closeTerminal());
+      this.closeTerminalBtn.addEventListener('click', this._handlers.closeTerminal);
     }
 
     // Quest Log toggle
     if (this.questlogBtn) {
-      this.questlogBtn.addEventListener('click', () => this.toggleQuestlog());
+      this.questlogBtn.addEventListener('click', this._handlers.toggleQuestlog);
     }
 
     if (this.questlogCollapseBtn) {
-      this.questlogCollapseBtn.addEventListener('click', () => this.toggleQuestlog());
+      this.questlogCollapseBtn.addEventListener('click', this._handlers.toggleQuestlog);
     }
 
     // Hints modal
     if (this.hintsBtn) {
-      this.hintsBtn.addEventListener('click', () => this.openHints());
+      this.hintsBtn.addEventListener('click', this._handlers.openHints);
     }
 
     if (this.closeHintsBtn) {
-      this.closeHintsBtn.addEventListener('click', () => this.closeHints());
+      this.closeHintsBtn.addEventListener('click', this._handlers.closeHints);
     }
 
     // Click outside to close hints
     if (this.hintOverlay) {
-      this.hintOverlay.addEventListener('click', (e) => {
-        if (e.target === this.hintOverlay) {
-          this.closeHints();
-        }
-      });
+      this.hintOverlay.addEventListener('click', this._handlers.hintOverlayClick);
     }
 
     // Debug reset
     if (this.debugResetBtn) {
-      this.debugResetBtn.addEventListener('click', () => this.handleDebugReset());
+      this.debugResetBtn.addEventListener('click', this._handlers.debugReset);
     }
 
     // Keyboard shortcuts
@@ -170,23 +198,49 @@ export class UIControls {
    * Setup Keyboard Shortcuts
    */
   setupKeyboardShortcuts() {
-    document.addEventListener('keydown', (e) => {
-      // ESC - Toggle Terminal
-      if (e.key === 'Escape') {
-        // Close modals first if open
-        if (!this.hintOverlay.classList.contains('hidden')) {
-          this.closeHints();
-          return;
-        }
+    document.addEventListener('keydown', this._handlers.keydown);
+  }
 
-        // Otherwise toggle terminal
-        this.toggleTerminal();
-      }
+  /**
+   * Cleanup all event listeners
+   */
+  dispose() {
+    // Remove all button listeners
+    if (this.terminalBtn) {
+      this.terminalBtn.removeEventListener('click', this._handlers.toggleTerminal);
+    }
 
-      // Q - Toggle Quest Log
-      if (e.key === 'q' || e.key === 'Q') {
-        this.toggleQuestlog();
-      }
-    });
+    if (this.closeTerminalBtn) {
+      this.closeTerminalBtn.removeEventListener('click', this._handlers.closeTerminal);
+    }
+
+    if (this.questlogBtn) {
+      this.questlogBtn.removeEventListener('click', this._handlers.toggleQuestlog);
+    }
+
+    if (this.questlogCollapseBtn) {
+      this.questlogCollapseBtn.removeEventListener('click', this._handlers.toggleQuestlog);
+    }
+
+    if (this.hintsBtn) {
+      this.hintsBtn.removeEventListener('click', this._handlers.openHints);
+    }
+
+    if (this.closeHintsBtn) {
+      this.closeHintsBtn.removeEventListener('click', this._handlers.closeHints);
+    }
+
+    if (this.hintOverlay) {
+      this.hintOverlay.removeEventListener('click', this._handlers.hintOverlayClick);
+    }
+
+    if (this.debugResetBtn) {
+      this.debugResetBtn.removeEventListener('click', this._handlers.debugReset);
+    }
+
+    // Remove keyboard listener
+    document.removeEventListener('keydown', this._handlers.keydown);
+
+    console.log('[UIControls] Disposed');
   }
 }

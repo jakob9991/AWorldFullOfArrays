@@ -10,6 +10,7 @@ export function getItemsArray(container) {
       try {
         items = JSON.parse(itemsProp.value);
       } catch (e) {
+        console.warn('[itemHelpers] Failed to parse items JSON for container:', container.name || container.objectId, e.message);
         items = [];
       }
     } else if (Array.isArray(itemsProp.value)) {

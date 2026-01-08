@@ -70,8 +70,20 @@ export async function initWorld(canvasElement) {
   const mapId = gameConfig.mapFile.split('/').pop().replace('.tmj', '');
 
   const levelIndex = state.questManager.levelIndex;
-  await state.dialogueManager.loadDialogues(levelIndex);
-  await state.questManager.loadQuests(mapId);
+
+  try {
+    await state.dialogueManager.loadDialogues(levelIndex);
+  } catch (error) {
+    console.error(`[World] Failed to load dialogues for level ${levelIndex}:`, error);
+    throw new Error(`Failed to load dialogues: ${error.message}`);
+  }
+
+  try {
+    await state.questManager.loadQuests(mapId);
+  } catch (error) {
+    console.error(`[World] Failed to load quests for map ${mapId}:`, error);
+    throw new Error(`Failed to load quests: ${error.message}`);
+  }
 
   setupKeyboard();
   setupResize();

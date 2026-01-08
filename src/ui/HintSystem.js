@@ -22,6 +22,7 @@ export class HintSystem {
     // State
     this.hints = {}; // { level1: { text, revealAfter, type, state, timer } }
     this.timers = [];
+    this._clickHandlers = new Map(); // Store click handlers for cleanup
 
   }
 
@@ -111,10 +112,12 @@ export class HintSystem {
 
     card.appendChild(content);
 
-    // Click handler für available hints
+    // Click handler für available hints (use onclick for easier cleanup)
     if (hint.state === 'available') {
       card.style.cursor = 'pointer';
-      card.addEventListener('click', () => this.revealHint(level));
+      const handler = () => this.revealHint(level);
+      card.onclick = handler;
+      this._clickHandlers.set(level, handler);
     }
 
     return card;
@@ -175,7 +178,10 @@ export class HintSystem {
    */
   startTimer(level, delayMs) {
     const timer = setTimeout(() => {
-      this.makeAvailable(level);
+      // Check if hints still exist (not reset) before calling makeAvailable
+      if (this.hints[level]) {
+        this.makeAvailable(level);
+      }
     }, delayMs);
 
     this.timers.push({ level, timer });
@@ -279,10 +285,13 @@ export class HintSystem {
     // Update click handler
     if (hint.state === 'available') {
       card.style.cursor = 'pointer';
-      card.onclick = () => this.revealHint(level);
+      const handler = () => this.revealHint(level);
+      card.onclick = handler;
+      this._clickHandlers.set(level, handler);
     } else {
       card.style.cursor = 'default';
       card.onclick = null;
+      this._clickHandlers.delete(level);
     }
   }
 
@@ -329,6 +338,9 @@ export class HintSystem {
     // Clear all timers
     this.timers.forEach(({ timer }) => clearTimeout(timer));
     this.timers = [];
+
+    // Clear click handlers
+    this._clickHandlers.clear();
 
     // Clear hints
     this.hints = {};

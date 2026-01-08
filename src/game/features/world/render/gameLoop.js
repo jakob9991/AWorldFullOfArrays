@@ -9,9 +9,30 @@ import { SCALE } from '../../../core/constants/scale.js';
  * Game Loop
  * Haupt-Render-Schleife
  */
+let gameLoopRunning = false;
+let animationFrameId = null;
+
 export function startGameLoop() {
+  if (gameLoopRunning) {
+    console.warn('[GameLoop] Already running, skipping duplicate start');
+    return;
+  }
+
+  gameLoopRunning = true;
+  let lastFpsTime = performance.now();
+  let frameCount = 0;
+  let fps = 0;
+
   function loop() {
-    if (!state.mapData || !state.camera) return;
+    if (!gameLoopRunning) {
+      animationFrameId = null;
+      return;
+    }
+
+    if (!state.mapData || !state.camera) {
+      animationFrameId = requestAnimationFrame(loop);
+      return;
+    }
 
     // Background Schwarz
     state.ctx.fillStyle = '#000';
@@ -59,12 +80,43 @@ export function startGameLoop() {
     // Kamera-Transformation zurücksetzen
     state.camera.reset(state.ctx);
 
-    requestAnimationFrame(loop);
+    // FPS anzeigen (Screen Space)
+    frameCount += 1;
+    const now = performance.now();
+    if (now - lastFpsTime >= 1000) {
+      fps = Math.round((frameCount * 1000) / (now - lastFpsTime));
+      frameCount = 0;
+      lastFpsTime = now;
+    }
+    drawFps(state.ctx, fps);
+
+    animationFrameId = requestAnimationFrame(loop);
   }
 
   loop();
 }
 
+export function stopGameLoop() {
+  gameLoopRunning = false;
+  if (animationFrameId !== null) {
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = null;
+  }
+}
+
+export function isGameLoopRunning() {
+  return gameLoopRunning;
+}
+
+function drawFps(ctx, fps) {
+  ctx.save();
+  ctx.font = '12px sans-serif';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+  ctx.fillRect(10, 10, 70, 20);
+  ctx.fillStyle = '#00ff7f';
+  ctx.fillText(`FPS: ${fps}`, 16, 24);
+  ctx.restore();
+}
 
 function drawScanRadius(scanRadius) {
   const ctx = state.ctx;

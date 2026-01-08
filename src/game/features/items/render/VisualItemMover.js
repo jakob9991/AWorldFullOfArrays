@@ -2,6 +2,9 @@ import gsap from 'gsap';
 import { state } from '../../../core/state/state.js';
 import { moveItem } from '../systems/moveItem.js';
 
+// Track items currently being animated to prevent race conditions
+const animatingItems = new Set();
+
 export async function applyVisualChanges(itemMoves, codeContext) {
   if (!itemMoves || itemMoves.length === 0) {
     return;
@@ -41,6 +44,15 @@ async function executeItemMove(move, codeContext) {
     console.error(`[VisualItemMover] Item not found: ${move.item}`);
     return;
   }
+
+  // Prevent race condition: don't animate if already animating
+  if (animatingItems.has(itemObject.objectId)) {
+    console.warn(`[VisualItemMover] Item ${itemObject.objectId} is already animating, skipping`);
+    return;
+  }
+
+  // Mark as animating
+  animatingItems.add(itemObject.objectId);
 
   // Determine START position (from source container)
   if (move.from && move.from !== 'inventory') {
@@ -140,7 +152,14 @@ async function executeItemMove(move, codeContext) {
           // Remove item NAME from CodeContext inventory (already done by code)
         }
 
+        // Animation complete - remove from tracking set
+        animatingItems.delete(itemObject.objectId);
+
         resolve();
+      },
+      onInterrupt: () => {
+        // If animation is interrupted, also clean up
+        animatingItems.delete(itemObject.objectId);
       }
     });
   });

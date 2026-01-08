@@ -17,6 +17,7 @@ export class AudioManager {
 
     // Sound Effects
     this.soundEffects = new Map();
+    this.brokenSounds = new Set();
     this.sfxVolume = 0.5; // 50% Lautstärke für Sound-Effekte
 
     // Master Volume
@@ -24,6 +25,8 @@ export class AudioManager {
     this.isMuted = false;
 
     this._audioUnlockHandler = null;
+    this._fadeAnimationFrameId = null;
+    this._activeClones = new Set();
 
   }
 
@@ -36,6 +39,10 @@ export class AudioManager {
     const audio = new Audio(path);
     audio.volume = this.sfxVolume * this.masterVolume;
     audio.preload = 'auto';
+    audio.addEventListener('error', () => {
+      this.brokenSounds.add(name);
+      console.warn(`[AudioManager] Sound effect failed to load: ${name}`);
+    });
     this.soundEffects.set(name, audio);
   }
 
@@ -45,13 +52,32 @@ export class AudioManager {
    */
   playSoundEffect(name) {
     if (this.isMuted) return;
+    if (this.brokenSounds.has(name)) return;
 
     const sound = this.soundEffects.get(name);
     if (sound) {
       // Klone das Audio-Element, damit es mehrfach gleichzeitig abgespielt werden kann
       const soundClone = sound.cloneNode();
       soundClone.volume = this.sfxVolume * this.masterVolume;
+
+      // Track the clone
+      this._activeClones.add(soundClone);
+
+      // Clean up when finished
+      soundClone.addEventListener('ended', () => {
+        this._activeClones.delete(soundClone);
+      });
+
+      soundClone.addEventListener('error', () => {
+        this._activeClones.delete(soundClone);
+      });
+
       soundClone.play().catch(err => {
+        this._activeClones.delete(soundClone);
+        if (!this.brokenSounds.has(name)) {
+          this.brokenSounds.add(name);
+          console.warn(`[AudioManager] Sound effect disabled (playback failed): ${name}`);
+        }
         console.warn(`[AudioManager] Failed to play sound effect ${name}:`, err);
       });
     } else {
@@ -123,6 +149,12 @@ export class AudioManager {
       this.removeAudioUnlock();
       if (!this.backgroundMusic) return;
 
+      // Cancel any existing fade animation
+      if (this._fadeAnimationFrameId !== null) {
+        cancelAnimationFrame(this._fadeAnimationFrameId);
+        this._fadeAnimationFrameId = null;
+      }
+
       // Fade-in auf Ziel-Lautstärke
       const targetVolume = this.musicVolume * this.masterVolume;
       this.backgroundMusic.muted = false;
@@ -134,12 +166,19 @@ export class AudioManager {
       const durationMs = 1200;
       const start = performance.now();
       const tick = (now) => {
-        if (!this.backgroundMusic) return;
+        if (!this.backgroundMusic) {
+          this._fadeAnimationFrameId = null;
+          return;
+        }
         const t = Math.min(1, (now - start) / durationMs);
         this.backgroundMusic.volume = targetVolume * t;
-        if (t < 1) requestAnimationFrame(tick);
+        if (t < 1) {
+          this._fadeAnimationFrameId = requestAnimationFrame(tick);
+        } else {
+          this._fadeAnimationFrameId = null;
+        }
       };
-      requestAnimationFrame(tick);
+      this._fadeAnimationFrameId = requestAnimationFrame(tick);
     };
 
     this._audioUnlockHandler = handler;
@@ -263,6 +302,19 @@ export class AudioManager {
    */
   dispose() {
     this.removeAudioUnlock();
+
+    // Cancel any active fade animation
+    if (this._fadeAnimationFrameId !== null) {
+      cancelAnimationFrame(this._fadeAnimationFrameId);
+      this._fadeAnimationFrameId = null;
+    }
+
+    // Stop and cleanup all active sound clones
+    this._activeClones.forEach(clone => {
+      clone.pause();
+      clone.src = '';
+    });
+    this._activeClones.clear();
 
     if (this.backgroundMusic) {
       this.stopBackgroundMusic();

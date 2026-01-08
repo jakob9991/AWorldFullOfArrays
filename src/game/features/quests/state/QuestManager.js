@@ -13,6 +13,9 @@ export default class QuestManager {
 
     // Tracking für scan_objects Phase
     this.scannedObjects = new Set(); // IDs der gescannten Objekte
+
+    // Track pending timers for cleanup
+    this._pendingTimers = [];
   }
 
   getProgressFromStorage() {
@@ -40,7 +43,16 @@ export default class QuestManager {
     };
 
     const key = `questProgress_level${this.levelIndex}_${this.mapId}`;
-    localStorage.setItem(key, JSON.stringify(progressData));
+
+    try {
+      localStorage.setItem(key, JSON.stringify(progressData));
+    } catch (error) {
+      if (error.name === 'QuotaExceededError') {
+        console.warn('[QuestManager] localStorage quota exceeded');
+      } else {
+        console.error('[QuestManager] Failed to save progress:', error);
+      }
+    }
   }
 
   // Lädt den Quest-Fortschritt
@@ -242,12 +254,18 @@ export default class QuestManager {
 
   // Phase-Typen
   executeDialoguePhase(phase) {
+    if (!phase.dialogueId) {
+      console.error('[QuestManager] Dialogue phase missing dialogueId', phase);
+      this.completeCurrentPhase();
+      return;
+    }
+
     if (state.dialogueManager) {
       state.dialogueManager.show(phase.dialogueId, () => {
         // Auto-complete dialogue phase when dialogue ends
         if (phase.autoComplete !== false) {
           this.completeCurrentPhase();
-          
+
         }
       });
     } else {
@@ -495,14 +513,26 @@ export default class QuestManager {
 
   // Findet den Objective-Index für eine bestimmte Phase
   getObjectiveIndexForPhase(phaseIndex) {
+    // Bounds checking
+    if (!this.currentQuest || !this.currentQuest.phases) {
+      console.error('[QuestManager] No current quest or phases');
+      return -1;
+    }
+
+    if (phaseIndex < 0 || phaseIndex >= this.currentQuest.phases.length) {
+      console.error(`[QuestManager] Phase index ${phaseIndex} out of bounds (0-${this.currentQuest.phases.length - 1})`);
+      return -1;
+    }
+
     let objectiveIndex = 0;
     for (let i = 0; i < phaseIndex; i++) {
-      if (this.currentQuest.phases[i].objective) {
+      if (this.currentQuest.phases[i]?.objective) {
         objectiveIndex++;
       }
     }
+
     // Prüfe ob die aktuelle Phase ein Objective hat
-    if (this.currentQuest.phases[phaseIndex].objective) {
+    if (this.currentQuest.phases[phaseIndex]?.objective) {
       return objectiveIndex;
     }
     return -1;
@@ -552,9 +582,17 @@ export default class QuestManager {
 
     if (nextQuestId) {
       // Auto-start next quest after a delay
-      setTimeout(() => {
-        this.startQuest(nextQuestId);
+      const timer = setTimeout(() => {
+        // Remove from pending timers
+        const index = this._pendingTimers.indexOf(timer);
+        if (index > -1) this._pendingTimers.splice(index, 1);
+
+        // Check if quests still exist before starting
+        if (this.quests) {
+          this.startQuest(nextQuestId);
+        }
       }, 1000);
+      this._pendingTimers.push(timer);
     }
   }
 
@@ -632,5 +670,19 @@ export default class QuestManager {
   // Debug: Skip current phase
   skipPhase() {
     this.completeCurrentPhase();
+  }
+
+  dispose() {
+    // Clear all pending timers
+    this._pendingTimers.forEach(timer => clearTimeout(timer));
+    this._pendingTimers = [];
+
+    // Reset state
+    this.quests = null;
+    this.currentQuest = null;
+    this.questTriggers.clear();
+    this.scannedObjects.clear();
+
+    console.log('[QuestManager] Disposed');
   }
 }
