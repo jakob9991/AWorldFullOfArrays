@@ -72,7 +72,7 @@ export function getObjectInFront(playerX, playerY, playerWidth, playerHeight, di
   return objects;
 }
 
-export function getNearbyObjects(playerX, playerY, playerWidth, playerHeight, radius = 40) {
+export function getNearbyObjects(playerX, playerY, playerWidth, playerHeight, radius = 40, direction = 3, directionalBonus = 20) {
   const nearbyObjects = [];
   const playerCenterX = playerX + playerWidth / 2;
   const playerCenterY = playerY + playerHeight / 2;
@@ -86,11 +86,36 @@ export function getNearbyObjects(playerX, playerY, playerWidth, playerHeight, ra
     const objCenterY = obj.y + obj.height / 2;
 
     // Berechne Distanz zwischen Spieler und Objekt
-    const dx = playerCenterX - objCenterX;
-    const dy = playerCenterY - objCenterY;
+    const dx = objCenterX - playerCenterX;
+    const dy = objCenterY - playerCenterY;
     const distance = Math.sqrt(dx * dx + dy * dy);
 
-    if (distance <= radius) {
+    // Base radius check
+    let effectiveRadius = radius;
+
+    // DIRECTIONAL BONUS: Extend range in looking direction
+    let isInLookingDirection = false;
+
+    switch (direction) {
+      case 0: // Looking right
+        isInLookingDirection = dx > 0;
+        break;
+      case 1: // Looking up
+        isInLookingDirection = dy < 0;
+        break;
+      case 2: // Looking left
+        isInLookingDirection = dx < 0;
+        break;
+      case 3: // Looking down
+        isInLookingDirection = dy > 0;
+        break;
+    }
+
+    if (isInLookingDirection) {
+      effectiveRadius = radius + directionalBonus;
+    }
+
+    if (distance <= effectiveRadius) {
       nearbyObjects.push(obj);
     }
   }
@@ -100,14 +125,17 @@ export function getNearbyObjects(playerX, playerY, playerWidth, playerHeight, ra
 
 /**
  * Get all objects with arrays in radius around player (for scanner/code context)
+ * NOW WITH DIRECTIONAL BIAS: Extended range in looking direction
  * @param {number} playerX - Player X position
  * @param {number} playerY - Player Y position
  * @param {number} playerWidth - Player width
  * @param {number} playerHeight - Player height
- * @param {number} radius - Scan radius in pixels (default: 100)
+ * @param {number} radius - Base scan radius in pixels (default: 100)
+ * @param {number} direction - Player direction (0=right, 1=up, 2=left, 3=down)
+ * @param {number} directionalBonus - Extra range in looking direction (default: 20)
  * @returns {Array} Array of objects with 'items' property
  */
-export function getObjectsWithArraysInRadius(playerX, playerY, playerWidth, playerHeight, radius = 100) {
+export function getObjectsWithArraysInRadius(playerX, playerY, playerWidth, playerHeight, radius = 100, direction = 3, directionalBonus = 20) {
   const objectsWithArrays = [];
   const playerCenterX = playerX + playerWidth / 2;
   const playerCenterY = playerY + playerHeight / 2;
@@ -124,11 +152,38 @@ export function getObjectsWithArraysInRadius(playerX, playerY, playerWidth, play
     const objCenterY = obj.y + obj.height / 2;
 
     // Calculate distance between player and object
-    const dx = playerCenterX - objCenterX;
-    const dy = playerCenterY - objCenterY;
+    const dx = objCenterX - playerCenterX;
+    const dy = objCenterY - playerCenterY;
     const distance = Math.sqrt(dx * dx + dy * dy);
 
-    if (distance <= radius) {
+    // Base radius check
+    let effectiveRadius = radius;
+
+    // DIRECTIONAL BONUS: Extend range in looking direction
+    // Check if object is in the direction the player is facing
+    let isInLookingDirection = false;
+
+    switch (direction) {
+      case 0: // Looking right
+        isInLookingDirection = dx > 0; // Object is to the right
+        break;
+      case 1: // Looking up
+        isInLookingDirection = dy < 0; // Object is above
+        break;
+      case 2: // Looking left
+        isInLookingDirection = dx < 0; // Object is to the left
+        break;
+      case 3: // Looking down
+        isInLookingDirection = dy > 0; // Object is below
+        break;
+    }
+
+    // If object is in looking direction, extend effective radius
+    if (isInLookingDirection) {
+      effectiveRadius = radius + directionalBonus;
+    }
+
+    if (distance <= effectiveRadius) {
       objectsWithArrays.push(obj);
     }
   }
@@ -138,7 +193,9 @@ export function getObjectsWithArraysInRadius(playerX, playerY, playerWidth, play
     state.scanRadius = {
       x: playerCenterX,
       y: playerCenterY,
-      radius: radius
+      radius: radius,
+      direction: direction,
+      directionalBonus: directionalBonus
     };
   }
 

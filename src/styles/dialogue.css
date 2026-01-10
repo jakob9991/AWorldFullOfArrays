@@ -1,25 +1,37 @@
 /* =========================================
-   DIALOGUE PANEL
-   Center bottom dialogue box
+   DIALOGUE PANEL - Compact Bottom-Center
    ========================================= */
 .dialogue-panel {
     position: absolute;
     bottom: 20px;
     left: 50%;
     transform: translateX(-50%);
-    width: 90%;
-    max-width: 700px;
-    background: var(--glass-bg);
-    border: 2px solid var(--glass-border);
-    border-radius: 12px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
-    z-index: 60;
+    width: 600px;
+    max-width: calc(100vw - 400px);
+    background: rgba(13, 17, 23, 0.94);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(100, 116, 139, 0.5);
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+    z-index: 200;
+    animation: slideInUp 0.3s ease;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .dialogue-content {
     display: flex;
-    gap: 16px;
-    padding: 20px;
+    gap: 12px;
+    padding: 14px 16px;
     position: relative;
 }
 
@@ -28,38 +40,41 @@
 }
 
 .avatar-placeholder {
-    width: 60px;
-    height: 60px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 24px;
+    font-size: 18px;
     font-weight: bold;
     color: white;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
 }
 
 .text-container {
     flex: 1;
+    min-width: 0;
 }
 
 .dialogue-speaker {
-    font-size: 12px;
+    font-size: 10px;
     font-weight: 700;
     color: var(--accent-primary);
-    margin-bottom: 8px;
-    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
 }
 
 .dialogue-message {
-    font-size: 14px;
-    line-height: 1.6;
+    font-size: 13px;
+    line-height: 1.5;
     color: var(--text-main);
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .dialogue-buttons {
     display: flex;
-    gap: 8px;
+    gap: 6px;
 }

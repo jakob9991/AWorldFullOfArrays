@@ -11,11 +11,13 @@ export class CodeContext {
     this.availableVariables = new Map();
 
     // Variables that are always available
-    this.alwaysAvailable = ['inventory'];
+    // NOTE: Inventory is now a visual UI element, not a code variable
+    this.alwaysAvailable = [];
 
     // Name resolution maps (for visual feedback)
     this.itemNameToObjectMap = new Map(); // "pasta" -> full item object
     this.furnitureNameToObjectMap = new Map(); // "bedroom01_wardrobe_01" -> furniture object
+    this.dropZoneNameToObjectMap = new Map(); // "bedroom01_wardrobe_02_dropzone" -> DropZoneArray instance
 
   }
 
@@ -35,6 +37,7 @@ export class CodeContext {
 
   /**
    * Register a single item as a variable (e.g., pasta, stift)
+   * Items on the floor are treated as 1-element arrays for consistency
    * @param {Object} item - The item object with name, objectId, etc.
    */
   registerItem(item) {
@@ -43,8 +46,9 @@ export class CodeContext {
     // Use the item name as variable name (e.g., "pasta" -> var pasta)
     const varName = this.sanitizeVarName(item.name);
 
-    // Store item as simple string (the name itself)
-    this.availableVariables.set(varName, item.name);
+    // Store item as 1-element array: ["pasta"]
+    // This allows consistent syntax: box.pop() works for both single items and furniture arrays
+    this.availableVariables.set(varName, [item.name]);
 
   }
 
@@ -157,6 +161,7 @@ export class CodeContext {
     this.availableVariables.clear();
     this.itemNameToObjectMap.clear();
     this.furnitureNameToObjectMap.clear();
+    this.dropZoneNameToObjectMap.clear();
   }
 
   /**
@@ -193,5 +198,61 @@ export class CodeContext {
    */
   registerFurnitureObject(furnitureName, furnitureObject) {
     this.furnitureNameToObjectMap.set(furnitureName, furnitureObject);
+  }
+
+  /**
+   * Register a drop zone as an available variable
+   * @param {Object} dropZone - DropZoneArray instance
+   */
+  registerDropZone(dropZone) {
+    if (!dropZone || !dropZone.furnitureId) {
+      console.warn('[CodeContext] Invalid drop zone - missing furnitureId');
+      return;
+    }
+
+    const varName = this.sanitizeVarName(dropZone.furnitureId) + '_dropzone';
+
+    // IMPORTANT: Register the dropZone.items array BY REFERENCE
+    // This allows code to mutate it directly (push/pop/shift/unshift)
+    this.availableVariables.set(varName, dropZone.items);
+
+    // Store drop zone instance for resolution
+    this.dropZoneNameToObjectMap.set(varName, dropZone);
+
+    console.log(`[CodeContext] Registered drop zone: ${varName} (capacity: ${dropZone.capacity})`);
+  }
+
+  /**
+   * Unregister a drop zone
+   * @param {string} furnitureId - Furniture object ID
+   */
+  unregisterDropZone(furnitureId) {
+    const varName = this.sanitizeVarName(furnitureId) + '_dropzone';
+
+    if (this.availableVariables.has(varName)) {
+      this.availableVariables.delete(varName);
+    }
+
+    if (this.dropZoneNameToObjectMap.has(varName)) {
+      this.dropZoneNameToObjectMap.delete(varName);
+    }
+  }
+
+  /**
+   * Resolve drop zone variable name to DropZoneArray instance
+   * @param {string} dropZoneName - Drop zone variable name (e.g., "bedroom01_wardrobe_02_dropzone")
+   * @returns {Object|null} DropZoneArray instance or null if not found
+   */
+  resolveDropZoneToObject(dropZoneName) {
+    return this.dropZoneNameToObjectMap.get(dropZoneName) || null;
+  }
+
+  /**
+   * Check if a variable name represents a drop zone
+   * @param {string} varName - Variable name
+   * @returns {boolean} True if variable is a drop zone
+   */
+  isDropZone(varName) {
+    return varName.endsWith('_dropzone') && this.dropZoneNameToObjectMap.has(varName);
   }
 }

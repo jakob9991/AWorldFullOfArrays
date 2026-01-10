@@ -58,8 +58,8 @@
           "type": "code_challenge",
           "challengeType": "fill-blank",
           "objective": "Greife auf das erste Array-Element zu",
-          "codeTemplate": "// Erinnerungsfragment: Kindheitsfrühstück\nlet fruehstueckstisch = [\"Kuchen\", \"Stift\"];\n\n// Zugriff auf deine erste Erinnerung\n// Das erste Element in einem Array hat Index 0\n\nconsole.log(fruehstueckstisch[_]);",
-          "expectedOutput": "Kuchen",
+          "codeTemplate": "// Zugriff auf deine erste Erinnerung\n// Das erste Element in einem Array hat Index 0\n\nconsole.log(tisch[_]);",
+          "expectedOutput": "cake",
           "hints": {
             "level1": {
               "text": "Arrays nutzen Null-basierte Indizierung. Das erste Element ist nicht #1, sondern #0!",
@@ -67,12 +67,12 @@
               "type": "conceptual"
             },
             "level2": {
-              "text": "Nutze eckige Klammern mit dem Index: arrayName[0]",
+              "text": "Nutze eckige Klammern mit dem Index: arrayName[0]. Der gescannte Tisch heißt 'tisch'.",
               "revealAfter": 30000,
               "type": "syntax"
             },
             "level3": {
-              "text": "Schreibe: fruehstueckstisch[0]",
+              "text": "Tipp: Das erste Element hat Index 0. Ersetze _ mit 0.",
               "revealAfter": 45000,
               "type": "example"
             }
@@ -114,21 +114,21 @@
           "type": "code_challenge",
           "challengeType": "predict-output",
           "objective": "Bestimme die Array-Länge",
-          "codeTemplate": "// Erinnerungsfragment-Behälter\nlet leseecke = [\"Buecher\", \"Bowl\", \"Schuessel\"];\n\n// Vorhersage: Was wird ausgegeben?\nconsole.log(leseecke.length);\n\n// Schreibe deine Vorhersage als Kommentar:\n// Prediction: ",
-          "expectedOutput": "3",
+          "codeTemplate": "// Vorhersage: Was wird ausgegeben?\nconsole.log(tisch.length);\n\n// Schreibe deine Vorhersage als Kommentar:\n// Prediction: ",
+          "expectedOutput": "2",
           "hints": {
             "level1": {
-              "text": "Die .length Eigenschaft gibt die Anzahl der Elemente in einem Array zurück.",
+              "text": "Die .length Eigenschaft gibt die Anzahl der Elemente in einem Array zurück. Schau dir den Tisch im Scanner an!",
               "revealAfter": 15000,
               "type": "conceptual"
             },
             "level2": {
-              "text": "Zähle die Elemente im Array: ['Buecher', 'Schuessel'] hat 2 Elemente.",
+              "text": "Zähle die Elemente im gescannten Array. Wie viele Items siehst du?",
               "revealAfter": 30000,
               "type": "syntax"
             },
             "level3": {
-              "text": "Die Antwort ist: 2",
+              "text": "Tipp: Nutze den Code Editor - wie viele Items sind im tisch-Array?",
               "revealAfter": 45000,
               "type": "example"
             }
@@ -150,7 +150,7 @@
     {
       "id": "quest_04_building_collection",
       "name": "Erinnerungssammlungen erstellen",
-      "description": "Lerne, neue Erinnerungen im Kleiderschrank zu speichern.",
+      "description": "Lerne, neue Erinnerungen mit Code zum Kleiderschrank hinzuzufügen.",
       "triggerObjectId": "bedroom01_wardrobe_02",
       "phases": [
         {
@@ -171,36 +171,29 @@
           "hintDialogueId": "aria_hint_collect_box"
         },
         {
-          "type": "place_item",
-          "objectId": "bedroom01_box_01",
-          "targetFurniture": "bedroom01_wardrobe_02",
-          "objective": "Platziere die Box beim Kleiderschrank",
-          "hintDialogueId": "aria_hint_place_box"
-        },
-        {
           "type": "dialogue",
           "dialogueId": "aria_explain_push_method",
           "autoComplete": true
         },
         {
-          "type": "code_challenge",
-          "challengeType": "guided-code",
-          "objective": "Füge die Box mit .push() hinzu",
-          "codeTemplate": "// Leerer Erinnerungsspeicher\nlet erinnerungsspeicher = [];\nlet neueErinnerung = \"Box\";\n\n// Füge die neue Erinnerung hinzu\n// Nutze .push() um Elemente ans Ende anzuhängen\n\nerinnerungsspeicher.___(neueErinnerung);\nconsole.log(erinnerungsspeicher);",
-          "expectedOutput": "[\"Box\"]",
+          "type": "array_manipulation",
+          "objective": "Füge die Box zum Schrank mit .push() hinzu",
+          "targetContainer": "schrank",
+          "targetItem": "box",
+          "operation": "push",
           "hints": {
             "level1": {
-              "text": ".push() ist eine Array-Methode, die ein Element am Ende hinzufügt. Das Array wächst dabei.",
+              "text": ".push() fügt ein Element ans Ende eines Arrays hinzu. Schau dir den Schrank im Scanner an - er ist ein Array!",
               "revealAfter": 15000,
               "type": "conceptual"
             },
             "level2": {
-              "text": "Die Syntax ist: arrayName.push(element)",
+              "text": "Die Syntax ist: arrayName.push(\"ItemName\") - Laufe zum Schrank und schau dir den Namen im Code Editor an.",
               "revealAfter": 30000,
               "type": "syntax"
             },
             "level3": {
-              "text": "Schreibe: erinnerungsspeicher.push(neueErinnerung)",
+              "text": "Tipp: Das Item in deinem Inventar heißt genau so wie im Scanner angezeigt. Nutze den gleichen Namen mit .push()",
               "revealAfter": 45000,
               "type": "example"
             }
@@ -240,21 +233,21 @@
           "type": "code_challenge",
           "challengeType": "fill-blank",
           "objective": "Entferne korrupte Daten mit .pop()",
-          "codeTemplate": "// Kommoden-Erinnerungsbehälter\nlet kommode = [\"Socken\", \"Pasta\"];\n\n// Entferne das letzte (korrupte) Element\n// .pop() entfernt und gibt das letzte Element zurück\n\nlet entfernt = kommode.___();\nconsole.log(\"Entfernt: \" + entfernt);",
-          "expectedOutput": "Entfernt: Pasta",
+          "codeTemplate": "// Entferne das letzte (korrupte) Element aus der Kommode\n// .pop() entfernt und gibt das letzte Element zurück\n\nlet entfernt = kommode.___();\nconsole.log(\"Entfernt: \" + entfernt);",
+          "expectedOutput": "Entfernt: pasta",
           "hints": {
             "level1": {
-              "text": ".pop() entfernt das letzte Element aus einem Array und gibt es zurück. Das Array wird dabei kürzer.",
+              "text": ".pop() entfernt das letzte Element aus einem Array und gibt es zurück. Schau dir die Kommode im Scanner an!",
               "revealAfter": 15000,
               "type": "conceptual"
             },
             "level2": {
-              "text": "Die Syntax ist: arrayName.pop() - ohne Parameter!",
+              "text": "Die Syntax ist: arrayName.pop() - ohne Parameter! Das gescannte Array heißt 'kommode'.",
               "revealAfter": 30000,
               "type": "syntax"
             },
             "level3": {
-              "text": "Schreibe: kommode.pop()",
+              "text": "Tipp: Ersetze ___ mit 'pop' - die Methode heißt genau so!",
               "revealAfter": 45000,
               "type": "example"
             }
@@ -269,14 +262,121 @@
           "autoComplete": true
         }
       ],
-      "nextQuestId": "quest_06_memory_validation",
+      "nextQuestId": "quest_06_priority_memories",
       "reward": {
         "item": "clean_memory_fragment"
       },
       "completionDialogueId": "aria_quest_05_complete"
     },
     {
-      "id": "quest_06_memory_validation",
+      "id": "quest_06_priority_memories",
+      "name": "Prioritäts-Erinnerungen",
+      "description": "Lerne .unshift() - füge wichtige Erinnerungen an den ANFANG hinzu.",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_intro_priority",
+          "autoComplete": true
+        },
+        {
+          "type": "collect_item",
+          "objectId": "bedroom01_paper_01",
+          "objective": "Sammle das Papier ein",
+          "hintDialogueId": "aria_hint_collect_paper"
+        },
+        {
+          "type": "code_challenge",
+          "challengeType": "full-code",
+          "objective": "Nutze .unshift() um das Papier an den ANFANG zu setzen",
+          "codeTemplate": "// Die Box ist bereits in der Schrank: [\"Box\"]\n// Papier ist im Inventar\n// Nutze .unshift() statt .push() um es an Index [0] zu setzen\n\n// Schreibe: schrank.unshift(\"Papier\")\n\n",
+          "expectedOutput": "",
+          "successCondition": {
+            "type": "array_starts_with",
+            "arrayName": "schrank",
+            "expectedItem": "Papier"
+          },
+          "hints": {
+            "level1": {
+              "text": ".unshift() fügt ein Element am ANFANG (Index 0) hinzu. Alle anderen rutschen nach rechts.",
+              "revealAfter": 15000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Syntax: arrayName.unshift(element) - genau wie push, aber am Anfang!",
+              "revealAfter": 30000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Schreibe: schrank.unshift(\"Papier\")",
+              "revealAfter": 45000,
+              "type": "example"
+            }
+          },
+          "teachingMoment": {
+            "dialogueId": "aria_teach_unshift"
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_success_priority",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_07_processing_queue",
+      "reward": null,
+      "completionDialogueId": "aria_quest_06_complete"
+    },
+    {
+      "id": "quest_07_processing_queue",
+      "name": "Warteschlangen-Verarbeitung",
+      "description": "Lerne .shift() - verarbeite Erinnerungen in der Reihenfolge (FIFO).",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_intro_queue",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "challengeType": "full-code",
+          "objective": "Nutze .shift() um die erste Erinnerung zu verarbeiten",
+          "codeTemplate": "// Schrank aktuell: [\"Papier\", \"Box\"]\n// .shift() entfernt und GIBT das ERSTE Element zurück\n\n// Schreibe:\n// let processed = schrank.shift();\n// console.log(\"Verarbeitet: \" + processed);\n\n",
+          "expectedOutput": "Verarbeitet: Papier",
+          "hints": {
+            "level1": {
+              "text": ".shift() ist das Gegenteil von .unshift(). Es entfernt das ERSTE Element und gibt es zurück.",
+              "revealAfter": 15000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Syntax: let removed = arrayName.shift() - keine Parameter!",
+              "revealAfter": 30000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "let processed = schrank.shift();",
+              "revealAfter": 45000,
+              "type": "example"
+            }
+          },
+          "teachingMoment": {
+            "dialogueId": "aria_teach_shift"
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_success_queue",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_08_memory_validation",
+      "reward": null,
+      "completionDialogueId": "aria_quest_07_complete"
+    },
+    {
+      "id": "quest_08_memory_validation",
       "name": "Erinnerungs-Validierungsprotokoll",
       "description": "Sammle alle verstreuten Gegenstände ein und validiere das Inventar.",
       "triggerObjectId": null,

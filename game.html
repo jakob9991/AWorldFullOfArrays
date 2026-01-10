@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="./src/styles/questlog.css">
     <link rel="stylesheet" href="./src/styles/modals.css">
     <link rel="stylesheet" href="./src/styles/dialogue.css">
+    <link rel="stylesheet" href="./src/styles/inventory.css">
     <link rel="stylesheet" href="./src/styles/responsive.css">
 </head>
 <body>
@@ -32,16 +33,18 @@
     <!-- LAYER 1: UI OVERLAY -->
     <div id="ui-layer">
 
-        <!-- TOP LEFT: Debug Reset Button -->
-        <button id="debug-reset" class="icon-btn-floating top-left" title="Fortschritt zurücksetzen (Debug)">
-            <span class="btn-icon">🔄</span>
-        </button>
-
-        <!-- TOP RIGHT: Icon Bar -->
-        <div class="icon-bar top-right">
+        <!-- TOP LEFT: Debug Reset + Quest Log Button -->
+        <div class="top-left-bar">
+            <button id="debug-reset" class="icon-btn-floating" title="Fortschritt zurücksetzen (Debug)">
+                <span class="btn-icon">🔄</span>
+            </button>
             <button id="questlog-btn" class="icon-btn-floating" title="Quest-Log [Q]">
                 <span class="btn-icon">📋</span>
             </button>
+        </div>
+
+        <!-- TOP RIGHT: Hints + Terminal Icons -->
+        <div class="icon-bar top-right">
             <button id="hints-btn" class="icon-btn-floating" title="Hints öffnen [H]">
                 <span class="btn-icon">💡</span>
                 <span id="hints-badge" class="notification-badge hidden">!</span>
@@ -50,6 +53,21 @@
                 <span class="btn-icon">⚡</span>
             </button>
         </div>
+
+        <!-- LEFT FLOATING: Inventory Panel -->
+        <aside id="inventory-panel" class="inventory-panel">
+            <div class="panel-header-compact">
+                <span class="panel-label">INVENTORY</span>
+            </div>
+            <div class="inventory-content">
+                <div id="inventory-grid" class="inventory-grid">
+                    <!-- Items will be dynamically added here -->
+                </div>
+                <div class="inventory-count">
+                    <span id="inventory-count-text">0 items</span>
+                </div>
+            </div>
+        </aside>
 
         <!-- LEFT FLOATING: Quest Log -->
         <aside id="questlog-panel" class="questlog-panel closed">

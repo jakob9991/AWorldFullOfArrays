@@ -119,7 +119,23 @@ class CodeEditorManager {
       onSuccess
     };
 
-    this.setCode(code, { readOnly });
+    // IMPORTANT: Preserve scanned variable declarations!
+    // Extract current scanned variables from editor (if any)
+    const fullCode = this.getValue();
+    const lines = fullCode.split('\n');
+    const scanMarkerIndex = lines.findIndex(line => line.trim() === '// === SCANNED VARIABLES (AUTO-GENERATED) ===');
+    const codeMarkerIndex = lines.findIndex(line => line.trim() === '// === YOUR CODE ===');
+
+    let declarations = '';
+    if (scanMarkerIndex !== -1 && codeMarkerIndex !== -1) {
+      // Extract the scanned variables section
+      declarations = lines.slice(scanMarkerIndex, codeMarkerIndex + 1).join('\n') + '\n';
+    }
+
+    // Combine: scanned variables + challenge template code
+    const finalCode = declarations ? declarations + code : code;
+
+    this.setCode(finalCode, { readOnly });
     this.resetOutput();
 
     // Initialize hint system if hints are provided
@@ -154,6 +170,32 @@ class CodeEditorManager {
     }
 
     return fullCode;
+  }
+
+  /**
+   * Set user code (preserving auto-injected variable declarations)
+   * @param {string} userCode - User's code to set
+   */
+  setUserCode(userCode) {
+    const fullCode = this.getValue();
+
+    // Extract existing variable declarations
+    const lines = fullCode.split('\n');
+    const scanMarkerIndex = lines.findIndex(line => line.trim() === '// === SCANNED VARIABLES (AUTO-GENERATED) ===');
+    const codeMarkerIndex = lines.findIndex(line => line.trim() === '// === YOUR CODE ===');
+
+    let declarations = '';
+    if (scanMarkerIndex !== -1 && codeMarkerIndex !== -1) {
+      // Preserve the scanned variables section
+      declarations = lines.slice(scanMarkerIndex, codeMarkerIndex + 1).join('\n') + '\n';
+    } else {
+      // No declarations section - create one
+      declarations = '// === SCANNED VARIABLES (AUTO-GENERATED) ===\n\n// === YOUR CODE ===\n';
+    }
+
+    // Combine declarations + new user code
+    const newCode = declarations + userCode;
+    this.setCode(newCode, { readOnly: this.readOnly });
   }
 
   /**

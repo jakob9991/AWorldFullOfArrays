@@ -3,24 +3,30 @@
    Quest items, objectives, and styling
    ========================================= */
 
-/* Quest Log Panel Positioning (Left Side) */
+/* Quest Log Panel Positioning (Left Side) - Compact */
 .questlog-panel {
     position: absolute;
-    top: 90px;
-    left: 20px;
-    width: 320px;
-    max-height: calc(100vh - 120px);
-    background: rgba(13, 17, 23, 0.92);
-    backdrop-filter: blur(12px);
-    border: 1px solid var(--glass-border);
-    border-radius: 12px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
-    transition: transform 0.3s ease;
+    top: 12px;
+    left: 12px;
+    width: 280px;
+    max-height: calc(50vh - 20px);
+    background: rgba(13, 17, 23, 0.90);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(100, 116, 139, 0.4);
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    transition: transform 0.25s ease, opacity 0.25s ease;
     z-index: 50;
 }
 
 .questlog-panel.closed {
-    transform: translateX(calc(-100% - 20px));
+    transform: translateX(calc(-100% - 12px));
+    opacity: 0.3;
+}
+
+.questlog-panel.closed:hover {
+    transform: translateX(-260px);
+    opacity: 1;
 }
 
 .questlog-panel.closed .collapse-btn {
@@ -28,11 +34,24 @@
 }
 
 .questlog-content {
-    padding: 16px;
-    max-height: calc(100vh - 200px);
+    padding: 12px;
+    max-height: calc(50vh - 80px);
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: var(--accent-primary) transparent;
+    scrollbar-color: rgba(99, 102, 241, 0.5) transparent;
+}
+
+.questlog-content::-webkit-scrollbar {
+    width: 4px;
+}
+
+.questlog-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.questlog-content::-webkit-scrollbar-thumb {
+    background: rgba(99, 102, 241, 0.5);
+    border-radius: 2px;
 }
 
 .questlog-container {

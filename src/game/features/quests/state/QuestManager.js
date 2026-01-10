@@ -247,6 +247,10 @@ export default class QuestManager {
         this.executeScanObjectsPhase(phase);
         break;
 
+      case 'array_manipulation':
+        this.executeArrayManipulationPhase(phase);
+        break;
+
       default:
         console.error(`[QuestManager] Unknown phase type: ${phase.type}`);
     }
@@ -287,6 +291,14 @@ export default class QuestManager {
     }
 
     if (state.codeEditor) {
+      // IMPORTANT: Determine which furniture this code belongs to
+      // Look at the previous phase to find the target objectId
+      const targetFurnitureId = this.findTargetFurnitureForQuest();
+
+      // IMPORTANT: Save current furniture code before loading quest challenge
+      // This prevents quest templates from overwriting user's furniture-specific code
+      const savedFurnitureCode = state.codeEditor.getUserCode();
+
       state.codeEditor.loadChallenge({
         code: phase.codeTemplate,
         expectedOutput: phase.expectedOutput,
@@ -294,7 +306,22 @@ export default class QuestManager {
         challengeType: phase.challengeType || 'fill-blank',  // NEW: Challenge type
         readOnly: phase.readOnly || false,
         onSuccess: () => {
-          state.codeEditor.setCode('');
+          // IMPORTANT: Save quest code to the CORRECT furniture, not current active one
+          if (targetFurnitureId && state.furnitureCodeManager && state.codeEditor) {
+            const questCode = state.codeEditor.getUserCode();
+            // Extract variable name from code to get context
+            const context = state.codeContext ? state.codeContext.getExecutionContext() : {};
+            state.furnitureCodeManager.saveCodeForFurniture(targetFurnitureId, questCode, context);
+            console.log(`[QuestManager] Saved quest code to furniture: ${targetFurnitureId}`);
+          }
+
+          // IMPORTANT: Restore previous furniture code (from CURRENT active furniture)
+          if (savedFurnitureCode) {
+            state.codeEditor.setUserCode(savedFurnitureCode);
+          } else {
+            state.codeEditor.setCode('');
+          }
+
           // Auto-close terminal after successful code challenge
           if (state.uiControls) {
             state.uiControls.closeTerminal();
@@ -307,6 +334,28 @@ export default class QuestManager {
       // Fallback: auto-complete
       this.completeCurrentPhase();
     }
+  }
+
+  /**
+   * Find the target furniture ID for the current quest by looking at previous phases
+   * Usually the wait_for_interaction phase will specify the objectId
+   */
+  findTargetFurnitureForQuest() {
+    if (!this.activeQuest) return null;
+
+    const currentPhaseIndex = this.activeQuest.currentPhaseIndex;
+    const phases = this.activeQuest.phases;
+
+    // Look backwards from current phase to find wait_for_interaction
+    for (let i = currentPhaseIndex - 1; i >= 0; i--) {
+      const phase = phases[i];
+      if (phase.type === 'wait_for_interaction' && phase.objectId) {
+        console.log(`[QuestManager] Found target furniture: ${phase.objectId}`);
+        return phase.objectId;
+      }
+    }
+
+    return null;
   }
 
   executeCollectItemPhase(phase) {
@@ -401,6 +450,37 @@ export default class QuestManager {
     // Phase wird durch onObjectScanned() abgeschlossen
   }
 
+  executeArrayManipulationPhase(phase) {
+    // Array Manipulation Phase: Spieler muss ein Item via Code zu/von einem Array bewegen
+    // WICHTIG: Diese Phase nutzt die ECHTEN Namen aus der Map, keine hardcoded Namen!
+    //
+    // Beispiel:
+    // {
+    //   "type": "array_manipulation",
+    //   "targetContainer": "schrank",    // Name des Möbels aus der Map
+    //   "targetItem": "box",             // Name des Items (lowercase)
+    //   "operation": "push",             // push, pop, shift, unshift
+    //   "objective": "Füge die Box zum Schrank hinzu"
+    // }
+
+    // Open the code editor
+    if (state.uiControls) {
+      state.uiControls.openTerminal();
+    }
+
+    // Show teaching moment dialogue if present
+    if (phase.teachingMoment && phase.teachingMoment.dialogueId && state.dialogueManager) {
+      state.dialogueManager.show(phase.teachingMoment.dialogueId);
+    }
+
+    // Show hint dialog if present
+    if (phase.hintDialogueId && state.dialogueManager) {
+      state.dialogueManager.show(phase.hintDialogueId);
+    }
+
+    // Phase wird durch onArrayChange() abgeschlossen wenn die richtige Operation erkannt wird
+  }
+
   // Wird aufgerufen wenn Spieler mit einem Objekt interagiert
   onInteractWithObject(objectId) {
  
@@ -440,6 +520,85 @@ export default class QuestManager {
         this.completeCurrentPhase();
       }
     }
+  }
+
+  // NEW: Wird aufgerufen wenn ein Array via Code geändert wird (push/pop/etc.)
+  // Ersetzt place_item für das neue direkte Möbel-Array System
+  onArrayChange(furnitureName, itemName, operation) {
+    if (!this.currentQuest) return;
+
+    const currentPhase = this.currentQuest.phases[this.currentPhaseIndex];
+
+    // Check if current phase is waiting for array manipulation
+    if (currentPhase && currentPhase.type === 'array_manipulation') {
+      const expectedFurniture = currentPhase.targetContainer;
+      const expectedItem = currentPhase.targetItem;
+      const expectedOperation = currentPhase.operation; // 'push', 'pop', 'shift', 'unshift'
+
+      // IMPORTANT: Only validate if player is actually at the target furniture
+      // Check if the manipulated furniture is one of the currently active furniture
+      const isAtTargetFurniture = this.isPlayerAtFurniture(expectedFurniture);
+
+      if (!isAtTargetFurniture) {
+        // Player is at a different furniture, don't validate this quest
+        return;
+      }
+
+      // Validate the manipulation matches quest requirements
+      // IMPORTANT: Use case-insensitive comparison for item names
+      let matches = true;
+
+      if (expectedFurniture && furnitureName.toLowerCase() !== expectedFurniture.toLowerCase()) {
+        matches = false;
+      }
+
+      if (expectedItem && itemName.toLowerCase() !== expectedItem.toLowerCase()) {
+        matches = false;
+      }
+
+      if (expectedOperation && operation !== expectedOperation) {
+        matches = false;
+      }
+
+      if (matches) {
+        console.log(`[QuestManager] Array manipulation completed: ${furnitureName}.${operation}("${itemName}")`);
+        this.completeCurrentPhase();
+      }
+    }
+  }
+
+  /**
+   * Check if player is currently at the specified furniture
+   * @param {string} furnitureName - Name of the furniture to check
+   * @returns {boolean} - True if player is at this furniture
+   */
+  isPlayerAtFurniture(furnitureName) {
+    if (!state.activeFurniture) return false;
+
+    // Get the furniture name(s) from activeFurniture
+    if (state.activeFurniture.furnitureId) {
+      // Single furniture - get its name from the object
+      const furniture = state.interactiveObjects.find(obj => {
+        const id = obj.properties?.find(p => p.name === 'id')?.value;
+        return id === state.activeFurniture.furnitureId;
+      });
+
+      if (furniture) {
+        return furniture.name.toLowerCase() === furnitureName.toLowerCase();
+      }
+    } else if (Array.isArray(state.activeFurniture.furnitureIds)) {
+      // Multiple furniture - check if any matches
+      return state.activeFurniture.furnitureIds.some(furnitureId => {
+        const furniture = state.interactiveObjects.find(obj => {
+          const id = obj.properties?.find(p => p.name === 'id')?.value;
+          return id === furnitureId;
+        });
+
+        return furniture && furniture.name.toLowerCase() === furnitureName.toLowerCase();
+      });
+    }
+
+    return false;
   }
 
   // Wird aufgerufen wenn ein Objekt im Scanner angezeigt wird

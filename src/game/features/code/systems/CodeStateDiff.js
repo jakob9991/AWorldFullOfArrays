@@ -27,9 +27,10 @@ export function captureStateBefore(context) {
  * Detect changes between before/after snapshots
  * @param {Object} before - State before execution
  * @param {Object} after - State after execution
+ * @param {Object} gameState - Optional game state (for inventory access)
  * @returns {Object} Detected changes: { itemMoves: [...], errors: [...] }
  */
-export function detectChanges(before, after) {
+export function detectChanges(before, after, gameState = null) {
   const itemMoves = [];
   const errors = [];
 
@@ -49,6 +50,34 @@ export function detectChanges(before, after) {
     // Find removals (items in before, not in after)
     const removals = beforeItems.filter(item => !afterItems.includes(item));
 
+    // NEW: Detect operation type by analyzing index positions
+    // This helps distinguish between push/pop/shift/unshift
+    let operationType = 'unknown';
+
+    if (additions.length === 1 && removals.length === 0) {
+      const addedItem = additions[0];
+      const addedIndex = afterItems.indexOf(addedItem);
+
+      if (addedIndex === afterItems.length - 1) {
+        operationType = 'push'; // Added at end
+      } else if (addedIndex === 0) {
+        operationType = 'unshift'; // Added at beginning
+      } else {
+        operationType = 'add'; // Added at arbitrary position
+      }
+    } else if (removals.length === 1 && additions.length === 0) {
+      const removedItem = removals[0];
+      const removedIndex = beforeItems.indexOf(removedItem);
+
+      if (removedIndex === beforeItems.length - 1) {
+        operationType = 'pop'; // Removed from end
+      } else if (removedIndex === 0) {
+        operationType = 'shift'; // Removed from beginning
+      } else {
+        operationType = 'remove'; // Removed from arbitrary position
+      }
+    }
+
     // Record locations
     afterItems.forEach(item => {
       if (!itemLocations.has(item)) {
@@ -58,22 +87,24 @@ export function detectChanges(before, after) {
     });
 
     // Process additions
-    additions.forEach(item => {
+    additions.forEach((item, idx) => {
       itemMoves.push({
         item,
         to: containerName,
         from: null, // Will be resolved by matching removals
-        operation: 'add'
+        operation: (additions.length === 1 && removals.length === 0) ? operationType : 'add',
+        toIndex: afterItems.indexOf(item) // Track index for animations
       });
     });
 
     // Process removals
-    removals.forEach(item => {
+    removals.forEach((item, idx) => {
       itemMoves.push({
         item,
         from: containerName,
         to: null, // Will be resolved by matching additions
-        operation: 'remove'
+        operation: (removals.length === 1 && additions.length === 0) ? operationType : 'remove',
+        fromIndex: beforeItems.indexOf(item) // Track index for animations
       });
     });
   }
@@ -111,7 +142,18 @@ export function detectChanges(before, after) {
 
   // If item is added to a container and was already in inventory before execution,
   // treat it as a move from inventory even if the user didn't remove it there.
-  const inventoryBefore = before.inventory || [];
+  // NOTE: Inventory is no longer in code context, so we check gameState.inventory directly
+  let inventoryBefore = [];
+
+  if (gameState && gameState.inventory && gameState.itemCatalog) {
+    // Build inventory names from state.inventory (objectIds)
+    inventoryBefore = gameState.inventory.map(itemId => {
+      return gameState.itemCatalog?.[itemId]?.name ||
+             gameState.interactiveObjects?.find(o => o.objectId === itemId)?.name ||
+             itemId;
+    }).filter(name => name);
+  }
+
   finalMoves.forEach(move => {
     if (
       move.operation === 'add' &&
@@ -126,8 +168,9 @@ export function detectChanges(before, after) {
   });
 
   // Handle unmatched removes: if item is removed but not added anywhere else, it goes to inventory
+  // This includes pop(), shift(), and manual removals
   finalMoves.forEach(move => {
-    if (move.operation === 'remove' && !move.to) {
+    if ((move.operation === 'remove' || move.operation === 'pop' || move.operation === 'shift') && !move.to) {
       move.to = 'inventory';
       move.operation = 'move';
     }
@@ -193,19 +236,50 @@ export function validateChanges(itemMoves, codeContext) {
       }
     }
 
+    // NEW: Check if target is a drop zone and validate capacity
+    if (move.to && codeContext.isDropZone && codeContext.isDropZone(move.to)) {
+      const dropZone = codeContext.resolveDropZoneToObject(move.to);
+
+      if (dropZone) {
+        // Check if drop zone is full
+        if (dropZone.isFull()) {
+          validation.errors.push(`Drop zone '${move.to}' is full! (capacity: ${dropZone.capacity})`);
+        }
+      } else {
+        validation.errors.push(`Drop zone '${move.to}' not found`);
+      }
+    }
     // Validate target container exists (if moving to)
-    if (move.to && move.to !== 'inventory') {
+    else if (move.to && move.to !== 'inventory') {
       const targetObject = codeContext.resolveFurnitureToObject(move.to);
       if (!targetObject) {
         validation.errors.push(`Container '${move.to}' not found in game state`);
       }
     }
 
+    // NEW: Check if source is a drop zone
+    if (move.from && codeContext.isDropZone && codeContext.isDropZone(move.from)) {
+      const dropZone = codeContext.resolveDropZoneToObject(move.from);
+
+      if (!dropZone) {
+        validation.errors.push(`Drop zone '${move.from}' not found`);
+      }
+    }
     // Validate source container exists (if moving from)
-    if (move.from && move.from !== 'inventory' && move.from !== 'world') {
-      const sourceObject = codeContext.resolveFurnitureToObject(move.from);
-      if (!sourceObject) {
-        validation.errors.push(`Container '${move.from}' not found in game state`);
+    else if (move.from && move.from !== 'inventory' && move.from !== 'world') {
+      // SPECIAL CASE: Single-item arrays (items on floor)
+      // If move.from === move.item, this is a single-item array like const box = ["box"]
+      // In this case, treat as picking up from world, not a container
+      const isSingleItemArray = move.from === move.item;
+
+      if (!isSingleItemArray) {
+        const sourceObject = codeContext.resolveFurnitureToObject(move.from);
+        if (!sourceObject) {
+          validation.errors.push(`Container '${move.from}' not found in game state`);
+        }
+      } else {
+        // Single-item array: treat as world pickup
+        move.from = 'world';
       }
     }
 

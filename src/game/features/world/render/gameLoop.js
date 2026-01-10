@@ -51,7 +51,7 @@ export function startGameLoop() {
     // Quest-Objekt Highlighting (VOR dem Spieler, damit es hinter ihm ist)
     drawQuestHighlights(state.camera);
 
-    // Drop-Zone Highlighting (für place_item Phasen)
+    // Drop-Zone Highlighting (für place_item Phasen - LEGACY collision-based)
     if (state.currentDropZones) {
       drawDropZoneHighlights(state.currentDropZones, state.camera);
     }

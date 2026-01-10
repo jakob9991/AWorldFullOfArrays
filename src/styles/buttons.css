@@ -3,60 +3,77 @@
    Floating icon buttons and action buttons
    ========================================= */
 
-/* Floating Icon Buttons (Top Corners) */
+/* Floating Icon Buttons - Compact Top Bar */
 .icon-btn-floating {
-    background: rgba(15, 23, 42, 0.9);
-    border: 1px solid var(--glass-border);
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(100, 116, 139, 0.4);
     color: var(--text-main);
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
+    font-size: 16px;
     transition: all 0.2s ease;
     position: relative;
 }
 
 .icon-btn-floating:hover {
+    background: rgba(15, 23, 42, 0.98);
     border-color: var(--accent-primary);
-    box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
-    transform: translateY(-2px);
+    box-shadow: 0 0 12px rgba(99, 102, 241, 0.3);
+    transform: scale(1.05);
+}
+
+.icon-btn-floating:active {
+    transform: scale(0.95);
 }
 
 .icon-btn-floating .btn-icon {
     display: block;
 }
 
-/* Top Left - Debug Reset */
+/* Top Left - Debug Reset + Quest Log */
 .top-left {
     position: absolute;
-    top: 20px;
-    left: 20px;
+    top: 12px;
+    left: 12px;
+    z-index: 160;
 }
 
-/* Top Right - Icon Bar */
+.top-left-bar {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    gap: 6px;
+    z-index: 160;
+}
+
+/* Top Right - Hints + Terminal icons */
 .icon-bar {
     position: absolute;
-    top: 20px;
-    right: 20px;
+    top: 12px;
+    right: 12px;
     display: flex;
-    gap: 10px;
+    gap: 6px;
+    z-index: 160;
 }
 
 /* Notification Badge (for hints) */
 .notification-badge {
     position: absolute;
-    top: -4px;
-    right: -4px;
+    top: -3px;
+    right: -3px;
     background: var(--accent-error);
     color: white;
-    font-size: 10px;
+    font-size: 9px;
     font-weight: bold;
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
     display: flex;
     align-items: center;

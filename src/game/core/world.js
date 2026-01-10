@@ -12,6 +12,8 @@ import { setupKeyboard } from './input/setupKeyboard.js';
 import { setupResize } from './utils/resize.js';
 import { startGameLoop } from '../features/world/render/gameLoop.js';
 import { gameConfig } from './config/gameConfig.js';
+import { InventoryUI } from '../../ui/InventoryUI.js';
+import { FurnitureCodeManager } from '../features/code/systems/FurnitureCodeManager.js';
 
 export async function initWorld(canvasElement) {
   state.canvas = canvasElement;
@@ -67,6 +69,12 @@ export async function initWorld(canvasElement) {
 
   state.questManager = new QuestManager();
 
+  // Initialize inventory UI
+  state.inventoryUI = new InventoryUI('inventory-panel');
+
+  // Initialize furniture code manager
+  state.furnitureCodeManager = new FurnitureCodeManager(state);
+
   const mapId = gameConfig.mapFile.split('/').pop().replace('.tmj', '');
 
   const levelIndex = state.questManager.levelIndex;
@@ -88,6 +96,12 @@ export async function initWorld(canvasElement) {
   setupKeyboard();
   setupResize();
   updateArrayPanelIfNeeded(true);
+
+  // Update inventory UI with initial items
+  if (state.inventoryUI) {
+    state.inventoryUI.updateItems(state.inventory || [], state.itemCatalog || {});
+  }
+
   startGameLoop();
 }
 

@@ -359,16 +359,16 @@
                                  "name":"id",
                                  "type":"string",
                                  "value":"bedroom01_pasta_01"
-                                }, 
+                                },
                                 {
                                  "name":"removable",
                                  "type":"bool",
                                  "value":true
-                                }, 
+                                },
                                 {
                                  "name":"type",
                                  "type":"string",
-                                 "value":"kitchen_freezer_01"
+                                 "value":"bedroom01_wardrobe_01"
                                 }],
                          "rotation":0,
                          "type":"",
@@ -376,7 +376,35 @@
                          "width":32,
                          "x":137.833,
                          "y":93.8335
-                        }, 
+                        },
+                        {
+                         "gid":1256,
+                         "height":32,
+                         "id":582,
+                         "name":"socken",
+                         "properties":[
+                                {
+                                 "name":"id",
+                                 "type":"string",
+                                 "value":"bedroom01_socken_01"
+                                },
+                                {
+                                 "name":"removable",
+                                 "type":"bool",
+                                 "value":true
+                                },
+                                {
+                                 "name":"type",
+                                 "type":"string",
+                                 "value":"bedroom01_wardrobe_01"
+                                }],
+                         "rotation":0,
+                         "type":"",
+                         "visible":true,
+                         "width":32,
+                         "x":169.833,
+                         "y":93.8335
+                        },
                         {
                          "gid":1065,
                          "height":32,
@@ -572,7 +600,7 @@
                                 {
                                  "name":"items",
                                  "type":"string",
-                                 "value":"[\"bedroom01_pasta_01\"]"
+                                 "value":"[\"bedroom01_socken_01\", \"bedroom01_pasta_01\"]"
                                 }, 
                                 {
                                  "name":"removable",

@@ -1,6 +1,7 @@
 import { state } from '../../../core/state/state.js';
 import { captureStateBefore, detectChanges, validateChanges } from './CodeStateDiff.js';
 import { moveItem } from '../../items/systems/moveItem.js';
+import { applyVisualChanges } from '../../items/render/VisualItemMover.js';
 
 let executeHandler = null;
 let executeButton = null;
@@ -103,7 +104,7 @@ function executeCode(code, editorManager, outputBox) {
     // After execution, context arrays have been modified (they're passed by reference!)
     if (state.codeContext) {
       // Context arrays were modified during execution, compare before/after
-      const diff = detectChanges(stateBefore, context);
+      const diff = detectChanges(stateBefore, context, state);
 
       if (diff.errors.length > 0) {
         // Show validation errors
@@ -143,15 +144,20 @@ function executeCode(code, editorManager, outputBox) {
             }
           };
 
-          // Apply the changes to actual game state
+          // Apply the changes to actual game state WITH ANIMATIONS
           valid.forEach(move => {
             const itemObject = state.codeContext.resolveItemToObject(move.item);
             if (!itemObject) return;
 
-            const targetContainer = move.to && move.to !== 'inventory'
+            // SPECIAL CASE: Single-item arrays (items on floor)
+            // If the container name matches the item name, it's a single-item array
+            // Example: const box = ["box"]; box.pop() → move.from = "box", move.item = "box"
+            const isSingleItemArray = move.from === move.item || move.to === move.item;
+
+            const targetContainer = move.to && move.to !== 'inventory' && !isSingleItemArray
               ? state.codeContext.resolveFurnitureToObject(move.to)
               : null;
-            const sourceContainer = move.from && move.from !== 'inventory' && move.from !== 'world'
+            const sourceContainer = move.from && move.from !== 'inventory' && move.from !== 'world' && !isSingleItemArray
               ? state.codeContext.resolveFurnitureToObject(move.from)
               : null;
 
@@ -162,18 +168,66 @@ function executeCode(code, editorManager, outputBox) {
                 state.inventory.splice(invIndex, 1);
               }
               removeFromInventoryContext(move.item);
+
+              // IMPORTANT: Set item start position at player BEFORE animation
+              // This ensures push() animations start from player, not old position
+              if (state.adam) {
+                itemObject.x = state.adam.x + state.adam.width / 2;
+                itemObject.y = state.adam.y + state.adam.height / 2;
+                itemObject.visible = true; // Make visible for animation
+              }
             }
+
+            // For single-item arrays, treat as picking up from world
+            const actualFrom = isSingleItemArray && move.from === move.item ? 'world' : move.from;
+            const actualTo = isSingleItemArray && move.to === null ? 'inventory' : move.to;
 
             const moved = moveItem({
               itemId: itemObject.objectId,
-              from: move.from,
-              to: move.to,
+              from: actualFrom,
+              to: actualTo,
               fromContainer: sourceContainer || null,
               toContainer: targetContainer || null
             });
 
-            if (moved && move.to === 'inventory') {
+            // Add to inventory if moving to inventory OR if single-item array was popped
+            if (moved && (actualTo === 'inventory' || move.to === 'inventory')) {
+              // Add to actual game inventory
+              if (!state.inventory.includes(itemObject.objectId)) {
+                state.inventory.push(itemObject.objectId);
+              }
               addToInventoryContext(move.item);
+            }
+
+            // QUEST SYSTEM: Notify QuestManager about array manipulation
+            if (moved && state.questManager) {
+              // Determine which container was affected (from or to)
+              const affectedContainer = move.to !== 'inventory' ? move.to : move.from;
+
+              // Only notify if manipulation affected a furniture array (not inventory->inventory)
+              if (affectedContainer && affectedContainer !== 'inventory' && affectedContainer !== 'world') {
+                state.questManager.onArrayChange(affectedContainer, move.item, move.operation);
+              }
+            }
+          });
+
+          // VISUAL ANIMATION: Trigger item movement animations
+          // This will animate items flying between furniture/inventory
+          console.log('[CodeRunner] Triggering visual animations for', valid.length, 'moves');
+          applyVisualChanges(valid, state.codeContext).then(() => {
+            console.log('[CodeRunner] All animations complete');
+
+            // IMPORTANT: Update inventory UI AFTER animations complete
+            // This ensures UI updates when animation finishes, not before
+            if (state.inventoryUI) {
+              state.inventoryUI.updateItems(state.inventory, state.itemCatalog);
+            }
+          }).catch(err => {
+            console.error('[CodeRunner] Animation error:', err);
+
+            // Even on error, update inventory UI
+            if (state.inventoryUI) {
+              state.inventoryUI.updateItems(state.inventory, state.itemCatalog);
             }
           });
 
@@ -211,6 +265,10 @@ function executeCode(code, editorManager, outputBox) {
       setOutput(outputBox, outputLog, 'success');
       editorManager.markSuccess();
     } else {
+      // IMPORTANT: Only show error feedback if player is at the quest target furniture
+      // This prevents error sounds when coding at other furniture during an active quest
+      const shouldShowError = isPlayerAtQuestTargetFurniture();
+
       setOutput(
         outputBox,
         [
@@ -220,7 +278,11 @@ function executeCode(code, editorManager, outputBox) {
         ],
         'error'
       );
-      state.audioManager?.playSoundEffect('error');
+
+      // Only play error sound if player is at the correct furniture for this quest
+      if (shouldShowError) {
+        state.audioManager?.playSoundEffect('error');
+      }
     }
   }
 }
@@ -266,6 +328,9 @@ function validatePrediction(code, editorManager, outputBox) {
     );
     editorManager.markSuccess();
   } else {
+    // IMPORTANT: Only show error feedback if player is at the quest target furniture
+    const shouldShowError = isPlayerAtQuestTargetFurniture();
+
     setOutput(
       outputBox,
       [
@@ -277,6 +342,10 @@ function validatePrediction(code, editorManager, outputBox) {
       'error'
     );
 
+    // Only play error sound if player is at the correct furniture for this quest
+    if (shouldShowError) {
+      state.audioManager?.playSoundEffect('error');
+    }
   }
 }
 
@@ -326,4 +395,60 @@ function isCodeSafe(code) {
   ];
 
   return !forbidden.some((re) => re.test(code));
+}
+
+/**
+ * Check if player is currently at the quest's target furniture
+ * Used to prevent error feedback when coding at non-quest furniture during an active quest
+ * @returns {boolean} - True if player should receive quest validation feedback
+ */
+function isPlayerAtQuestTargetFurniture() {
+  // If no active quest, always allow feedback
+  if (!state.questManager || !state.questManager.currentQuest) {
+    return true;
+  }
+
+  const currentQuest = state.questManager.currentQuest;
+  const currentPhase = currentQuest.phases[state.questManager.currentPhaseIndex];
+
+  // Only restrict feedback for code_challenge phases
+  if (!currentPhase || currentPhase.type !== 'code_challenge') {
+    return true;
+  }
+
+  // Find the target furniture for this quest
+  const targetFurnitureId = state.questManager.findTargetFurnitureForQuest();
+
+  if (!targetFurnitureId) {
+    // No target furniture specified, always allow feedback
+    return true;
+  }
+
+  // Check if player is at the target furniture
+  if (!state.activeFurniture) {
+    console.log('[CodeRunner] No active furniture, blocking quest feedback');
+    return false;
+  }
+
+  // Check if current active furniture matches the quest target
+  const currentFurnitureId = state.activeFurniture.furnitureId;
+  const currentFurnitureIds = state.activeFurniture.furnitureIds;
+
+  console.log('[CodeRunner] Quest validation check:', {
+    targetFurnitureId,
+    currentFurnitureId,
+    currentFurnitureIds,
+    matches: currentFurnitureId === targetFurnitureId ||
+      (Array.isArray(currentFurnitureIds) && currentFurnitureIds.includes(targetFurnitureId))
+  });
+
+  if (currentFurnitureId === targetFurnitureId) {
+    return true;
+  }
+
+  if (Array.isArray(currentFurnitureIds)) {
+    return currentFurnitureIds.includes(targetFurnitureId);
+  }
+
+  return false;
 }

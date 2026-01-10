@@ -120,9 +120,10 @@
     "aria_intro_empty_storage": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Dieser Kleiderschrank ist ein leeres Array: []", "emotion": "concerned" },
-        { "text": "Er hat Potenzial, aber hält noch nichts.", "emotion": "neutral" },
-        { "text": "Lass uns das ändern. Finde die Box in diesem Raum.", "emotion": "encouraging" }
+        { "text": "Dieser Kleiderschrank ist ein leeres Array!", "emotion": "excited" },
+        { "text": "Im Code heißt er: schrank = []", "emotion": "teaching" },
+        { "text": "Der Schrank SELBST ist das Array - du kannst ihn direkt manipulieren!", "emotion": "neutral" },
+        { "text": "Momentan leer. Lass uns das ändern! Finde die Box in diesem Raum.", "emotion": "encouraging" }
       ]
     },
     "aria_hint_collect_box": {
@@ -131,19 +132,14 @@
         { "text": "Sammle die Box (box_01) ein - sie sollte in der Nähe der rechten Seite des Raums sein.", "emotion": "neutral" }
       ]
     },
-    "aria_hint_place_box": {
-      "speaker": "ARIA",
-      "messages": [
-        { "text": "Laufe auf eine der GRÜN markierten Zonen neben dem Kleiderschrank.", "emotion": "teaching" },
-        { "text": "Dies sind Ablagezonen - der Gegenstand wird automatisch platziert.", "emotion": "neutral" }
-      ]
-    },
     "aria_explain_push_method": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Großartig! Die Box ist physisch neben dem Kleiderschrank platziert.", "emotion": "happy" },
-        { "text": "Aber sie ist noch nicht IM Array des Kleiderschranks.", "emotion": "teaching" },
-        { "text": "Um sie programmatisch hinzuzufügen, verwenden wir die .push()-Methode!", "emotion": "excited" }
+        { "text": "Perfekt! Die Box ist jetzt in deinem Inventar.", "emotion": "happy" },
+        { "text": "Jetzt kommt der wichtige Teil: Wir bewegen sie MIT CODE!", "emotion": "excited" },
+        { "text": "Siehst du im Code-Editor die Schrank? schrank = []", "emotion": "teaching" },
+        { "text": "Um die Box dort zu speichern, verwenden wir .push() - NICHT physisches Laufen!", "emotion": "very_happy" },
+        { "text": "Das ist der Kern von Arrays: Daten per Code manipulieren!", "emotion": "neutral" }
       ]
     },
     "aria_teach_push": {
@@ -158,9 +154,10 @@
     "aria_success_building": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Perfekt! Du hast .push() verwendet, um die Box zum Array hinzuzufügen.", "emotion": "very_happy" },
-        { "text": "Das leere Array [] wurde zu ['Box']. Der Erinnerungsspeicher wächst!", "emotion": "excited" },
-        { "text": "Du stellst nicht nur Erinnerungen wieder her - du lernst, sie zu ERSCHAFFEN.", "emotion": "proud" }
+        { "text": "AUSGEZEICHNET! Siehst du? Die Box ist in Slot [0] der Schrank erschienen!", "emotion": "very_happy" },
+        { "text": "Du hast sie NICHT dort hingetragen - du hast CODE verwendet!", "emotion": "excited" },
+        { "text": "schrank.push(\"Box\") → Das Array wurde zu [\"Box\"]", "emotion": "teaching" },
+        { "text": "Das ist echte Programmierung: Daten mit Code bewegen!", "emotion": "proud" }
       ]
     },
     "aria_quest_04_complete": {
@@ -265,6 +262,78 @@
         { "text": "✓ Elemente entfernen .pop()", "emotion": "neutral" },
         { "text": "✓ Vergleichsoperator ===", "emotion": "neutral" },
         { "text": "Die Schlafzimmer-Erinnerung ist vollständig wiederhergestellt!", "emotion": "excited" }
+      ]
+    },
+    "aria_intro_priority": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Gut gemacht mit .push() und .pop()!", "emotion": "happy" },
+        { "text": "Aber manchmal müssen Erinnerungen am ANFANG stehen, nicht am Ende.", "emotion": "teaching" },
+        { "text": "Prioritäts-Erinnerungen. Wichtige Momente, die zuerst verarbeitet werden müssen.", "emotion": "serious" },
+        { "text": "Dafür gibt es .unshift() - das Gegenstück zu .push()!", "emotion": "excited" }
+      ]
+    },
+    "aria_teach_unshift": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": ".unshift() fügt ein Element am ANFANG des Arrays hinzu (Index 0).", "emotion": "teaching" },
+        { "text": "Alle anderen Elemente rutschen einen Platz nach RECHTS.", "emotion": "neutral" },
+        { "text": "Sieh es als Vordrängen in der Warteschlange - höchste Priorität!", "emotion": "excited" },
+        { "text": "Syntax: arrayName.unshift(element)", "emotion": "teaching" }
+      ]
+    },
+    "aria_success_priority": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "PERFEKT! Siehst du wie das Papier nach LINKS geschoben ist?", "emotion": "very_happy" },
+        { "text": "Die Box rutschte von [0] nach [1] - .unshift() hat alle verschoben!", "emotion": "excited" },
+        { "text": "Jetzt ist: [\"Papier\", \"Box\"] - Papier hat Priorität!", "emotion": "teaching" },
+        { "text": "Das ist mächtig für Warteschlangen und Prioritätssysteme.", "emotion": "proud" }
+      ]
+    },
+    "aria_quest_06_complete": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Du verstehst jetzt push UND unshift - Hinzufügen am Ende und Anfang!", "emotion": "happy" },
+        { "text": "Aber wie verarbeiten wir Erinnerungen in der richtigen Reihenfolge?", "emotion": "curious" }
+      ]
+    },
+    "aria_intro_queue": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Erinnerungen müssen manchmal in REIHENFOLGE verarbeitet werden.", "emotion": "teaching" },
+        { "text": "First In, First Out - FIFO. Wie eine Warteschlange im Supermarkt.", "emotion": "neutral" },
+        { "text": "Was zuerst kommt, wird zuerst verarbeitet.", "emotion": "excited" },
+        { "text": "Dafür gibt es .shift() - das Gegenstück zu .unshift()!", "emotion": "happy" }
+      ]
+    },
+    "aria_teach_shift": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": ".shift() ENTFERNT das ERSTE Element (Index 0) und GIBT es zurück.", "emotion": "teaching" },
+        { "text": "Alle anderen Elemente rutschen einen Platz nach LINKS.", "emotion": "neutral" },
+        { "text": "Es ist wie .pop(), aber vom Anfang statt vom Ende!", "emotion": "excited" },
+        { "text": "Syntax: let removed = arrayName.shift() - keine Parameter!", "emotion": "teaching" }
+      ]
+    },
+    "aria_success_queue": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "EXZELLENT! Das Papier wurde verarbeitet und entfernt!", "emotion": "very_happy" },
+        { "text": "Die Box rutschte von [1] zurück nach [0] - Alle nach links!", "emotion": "excited" },
+        { "text": "Du hast gerade eine FIFO-Warteschlange implementiert!", "emotion": "proud" },
+        { "text": "Das ist fundamental für Algorithmen und Datenverarbeitung.", "emotion": "teaching" }
+      ]
+    },
+    "aria_quest_07_complete": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Du beherrschst jetzt alle 4 Basis-Operationen!", "emotion": "very_happy" },
+        { "text": "✓ push() - Hinzufügen am Ende", "emotion": "neutral" },
+        { "text": "✓ pop() - Entfernen vom Ende", "emotion": "neutral" },
+        { "text": "✓ unshift() - Hinzufügen am Anfang", "emotion": "neutral" },
+        { "text": "✓ shift() - Entfernen vom Anfang", "emotion": "neutral" },
+        { "text": "Das ist die Grundlage für komplexe Datenstrukturen!", "emotion": "proud" }
       ]
     },
     "aria_bedroom_finished": {

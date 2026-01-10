@@ -1,103 +1,97 @@
 /* =========================================
-   RIGHT SIDEBAR
-   Code Editor Container (Scanner removed)
+   RIGHT SIDEBAR - Compact Code Editor
    ========================================= */
 .right-sidebar {
     position: absolute;
-    top: 90px;
+    bottom: 20px;
     right: 20px;
-    width: 500px;
-    max-height: calc(100vh - 120px);
+    width: 520px;
+    max-width: calc(100vw - 480px);
+    max-height: 70vh;
     display: flex;
     flex-direction: column;
-    transition: transform 0.3s ease;
-    z-index: 50;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    z-index: 100;
 }
 
 .right-sidebar.closed {
-    transform: translateX(calc(100% + 20px));
+    transform: translateY(calc(100% + 16px));
+    opacity: 0;
+    pointer-events: none;
 }
 
-/* Code Editor Panel in Sidebar */
+/* Code Editor Panel - Compact Bottom-Right */
 .code-panel {
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    border-radius: 12px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    background: rgba(13, 17, 23, 0.94);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(100, 116, 139, 0.5);
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
     display: flex;
     flex-direction: column;
-    height: calc(100vh - 120px); /* Full height */
-    min-height: 0;
-    transition: transform 0.3s ease;
+    height: 100%;
+    max-height: 70vh;
+    min-height: 420px;
+    transition: all 0.25s ease;
 }
 
 .code-panel.closed {
-    transform: translateX(calc(100% + 36px));
+    transform: translateY(20px);
+    opacity: 0;
 }
 
-/* Header */
+/* Header - Hidden (removed for space) */
 .code-panel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(0, 0, 0, 0.3);
-    border-radius: 12px 12px 0 0;
+    display: none;
 }
 
 .header-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    display: none;
 }
 
 .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent-success);
-    animation: pulse 2s infinite;
+    display: none;
 }
 
 .panel-title {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--text-main);
-    letter-spacing: 0.5px;
+    display: none;
 }
 
-/* Code Section */
+/* Code Section - Take all available space */
 .code-section {
-    flex: 0 0 70%;
+    flex: 1;
     display: flex;
     flex-direction: column;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(100, 116, 139, 0.3);
     min-height: 0;
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
 }
 
-/* Output Section */
+/* Output Section - Fixed small height */
 .output-section {
-    flex: 0 0 30%;
+    flex: 0 0 auto;
     display: flex;
     flex-direction: column;
-    background: rgba(0, 0, 0, 0.4);
-    min-height: 0;
+    background: rgba(0, 0, 0, 0.3);
+    min-height: 80px;
+    max-height: 120px;
 }
 
 .section-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 8px 16px;
-    background: rgba(0, 0, 0, 0.3);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 4px 10px;
+    background: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+    min-height: 24px;
 }
 
 .code-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
 }
 
 .section-label {
@@ -117,34 +111,56 @@
 /* Code Editor Area */
 .code-editor-area {
     flex: 1;
-    overflow: auto;
-    padding: 8px;
+    overflow: hidden;
+    padding: 0;
     min-height: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 /* CodeMirror Specific */
 .cm-editor {
-    height: 100%;
+    height: 100% !important;
+    flex: 1 !important;
     font-family: var(--font-code) !important;
     font-size: 13px;
+    overflow: hidden !important;
 }
 
 .cm-scroller {
-    overflow: auto;
+    overflow: auto !important;
+    height: 100% !important;
+}
+
+/* Fix line number gutter width jumping */
+.cm-gutters {
+    min-width: 36px !important; /* Fixed width for up to 99 lines */
+    width: 36px !important;
+}
+
+.cm-lineNumbers {
+    min-width: 36px !important;
+}
+
+.cm-lineNumbers .cm-gutterElement {
+    min-width: 36px !important;
+    text-align: right;
+    padding-right: 8px;
 }
 
 /* Output Console */
 .output-console {
     flex: 1;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: 11px;
     color: var(--text-code);
-    padding: 16px;
+    padding: 8px 12px;
     margin: 0;
     overflow-y: auto;
-    line-height: 1.6;
+    line-height: 1.3;
     white-space: pre-wrap;
     min-height: 0;
+    max-height: 96px;
 
     /* Custom Scrollbar */
     scrollbar-width: thin;
