@@ -9,12 +9,7 @@ export class FurnitureCodeManager {
     this.RETENTION_TIME = 30 * 60 * 1000; // 30 minutes in milliseconds
   }
 
-  /**
-   * Save code for a specific furniture
-   * @param {string} furnitureId - Furniture object ID
-   * @param {string} code - User's code for this furniture
-   * @param {Object} variables - Snapshot of furniture's arrays at save time
-   */
+ 
   saveCodeForFurniture(furnitureId, code, variables = {}) {
     if (!furnitureId || !code) return;
 
@@ -54,13 +49,6 @@ export class FurnitureCodeManager {
     return entry;
   }
 
-  /**
-   * Get active code based on nearby furniture
-   * If single furniture: return its code
-   * If multiple furniture: return code if all share same code, else return empty
-   * @param {Array<string>} nearbyFurnitureIds - Array of furniture IDs within scan radius
-   * @returns {string} - Code to display
-   */
   getActiveCode(nearbyFurnitureIds) {
     if (!nearbyFurnitureIds || nearbyFurnitureIds.length === 0) {
       return '';
@@ -93,12 +81,7 @@ export class FurnitureCodeManager {
     return '';
   }
 
-  /**
-   * Save code for multiple furniture (when standing between them)
-   * @param {Array<string>} furnitureIds - Array of furniture IDs
-   * @param {string} code - User's code
-   * @param {Object} mergedVariables - Merged variables from all furniture
-   */
+ 
   saveCodeForMultipleFurniture(furnitureIds, code, mergedVariables = {}) {
     if (!furnitureIds || furnitureIds.length === 0) return;
 
@@ -111,12 +94,7 @@ export class FurnitureCodeManager {
     console.log(`[FurnitureCodeManager] Saved code for ${furnitureIds.length} furniture: ${furnitureIds.join(', ')}`);
   }
 
-  /**
-   * Extract individual furniture's variables from merged variables
-   * @param {string} furnitureId - Furniture ID
-   * @param {Object} mergedVariables - All variables
-   * @returns {Object} - Only this furniture's variables
-   */
+  
   extractIndividualVariables(furnitureId, mergedVariables) {
     // For now, just return all merged variables
     // In the future, we could track which variable belongs to which furniture

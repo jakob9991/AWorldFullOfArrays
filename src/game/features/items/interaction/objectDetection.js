@@ -123,18 +123,7 @@ export function getNearbyObjects(playerX, playerY, playerWidth, playerHeight, ra
   return nearbyObjects;
 }
 
-/**
- * Get all objects with arrays in radius around player (for scanner/code context)
- * NOW WITH DIRECTIONAL BIAS: Extended range in looking direction
- * @param {number} playerX - Player X position
- * @param {number} playerY - Player Y position
- * @param {number} playerWidth - Player width
- * @param {number} playerHeight - Player height
- * @param {number} radius - Base scan radius in pixels (default: 100)
- * @param {number} direction - Player direction (0=right, 1=up, 2=left, 3=down)
- * @param {number} directionalBonus - Extra range in looking direction (default: 20)
- * @returns {Array} Array of objects with 'items' property
- */
+
 export function getObjectsWithArraysInRadius(playerX, playerY, playerWidth, playerHeight, radius = 100, direction = 3, directionalBonus = 20) {
   const objectsWithArrays = [];
   const playerCenterX = playerX + playerWidth / 2;
