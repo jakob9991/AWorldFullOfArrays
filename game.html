@@ -14,8 +14,8 @@
     <!-- Component-based CSS -->
     <link rel="stylesheet" href="./src/styles/base.css">
     <link rel="stylesheet" href="./src/styles/game-canvas.css">
+    <link rel="stylesheet" href="./src/styles/top-nav.css">
     <link rel="stylesheet" href="./src/styles/buttons.css">
-    <link rel="stylesheet" href="./src/styles/scanner-panel.css">
     <link rel="stylesheet" href="./src/styles/right-sidebar.css">
     <link rel="stylesheet" href="./src/styles/questlog.css">
     <link rel="stylesheet" href="./src/styles/modals.css">
@@ -33,26 +33,43 @@
     <!-- LAYER 1: UI OVERLAY -->
     <div id="ui-layer">
 
-        <!-- TOP LEFT: Debug Reset + Quest Log Button -->
-        <div class="top-left-bar">
-            <button id="debug-reset" class="icon-btn-floating" title="Fortschritt zurücksetzen (Debug)">
-                <span class="btn-icon">🔄</span>
-            </button>
-            <button id="questlog-btn" class="icon-btn-floating" title="Quest-Log [Q]">
-                <span class="btn-icon">📋</span>
-            </button>
-        </div>
+        <!-- TOP NAVIGATION BAR -->
+        <nav class="top-nav-bar">
+            <div class="top-nav-container">
+                <!-- Left: Status Indicator -->
+                <div class="top-nav-left">
+                    <div class="status-indicator">
+                        <div class="status-dot"></div>
+                        <span class="status-text">ARCH_RECOVERY_v2.1</span>
+                    </div>
+                </div>
 
-        <!-- TOP RIGHT: Hints + Terminal Icons -->
-        <div class="icon-bar top-right">
-            <button id="hints-btn" class="icon-btn-floating" title="Hints öffnen [H]">
-                <span class="btn-icon">💡</span>
-                <span id="hints-badge" class="notification-badge hidden">!</span>
-            </button>
-            <button id="terminal-btn" class="icon-btn-floating" title="Terminal öffnen/schließen [ESC]">
-                <span class="btn-icon">⚡</span>
-            </button>
-        </div>
+                <!-- Right: Action Buttons -->
+                <div class="top-nav-right">
+                    <button id="debug-reset" class="pixel-btn" title="Fortschritt zurücksetzen (Debug)">
+                        <span class="btn-emoji">🔄</span>
+                        <span class="btn-text">RESET</span>
+                    </button>
+                    <button id="questlog-btn" class="pixel-btn" title="Quest-Log [Q]">
+                        <span class="btn-emoji">📜</span>
+                        <span class="btn-text">MISS</span>
+                    </button>
+                    <button id="inventory-toggle-btn-nav" class="pixel-btn" title="Inventory [I]">
+                        <span class="btn-emoji">🎒</span>
+                        <span class="btn-text">INV</span>
+                    </button>
+                    <button id="hints-btn" class="pixel-btn" title="Hints öffnen [H]">
+                        <span class="btn-emoji">💡</span>
+                        <span class="btn-text">TIPS</span>
+                        <span id="hints-badge" class="notification-badge hidden">!</span>
+                    </button>
+                    <button id="terminal-btn" class="pixel-btn" title="Terminal öffnen/schließen [ESC]">
+                        <span class="btn-emoji">⚡</span>
+                        <span class="btn-text">TERM</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
 
         <!-- LEFT FLOATING: Inventory Panel -->
         <aside id="inventory-panel" class="inventory-panel">

@@ -1,25 +1,178 @@
 /* =========================================
-   RESPONSIVE DESIGN
-   Mobile and tablet adjustments
+   RESPONSIVE BREAKPOINTS
+   Desktop / Tablet / Mobile Landscape / Portrait
    ========================================= */
-@media (max-width: 768px) {
-    .left-panel {
-        width: 220px;
+
+/* Tablet (768px - 1023px) */
+@media (max-width: 1023px) {
+    .pixel-border {
+        border-width: 3px;
+        box-shadow:
+            -3px 0 0 0 var(--retro-black),
+            3px 0 0 0 var(--retro-black),
+            0 -3px 0 0 var(--retro-black),
+            0 3px 0 0 var(--retro-black);
     }
 
-    .right-sidebar {
-        width: 320px;
+    .pixel-btn {
+        padding: 6px;
+        border-width: 3px;
     }
 
-    .code-section {
-        flex: 0 0 40%;
+    /* Code Editor */
+    .code-editor-panel {
+        width: 90%;
+        max-height: 300px;
     }
 
-    .dialogue-panel {
+    .code-editor-console {
+        height: 60px;
+    }
+
+    /* Quest Log */
+    .quest-log-panel {
+        width: 250px;
+    }
+
+    /* Inventory */
+    .inventory-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+    }
+
+    .inventory-item-slot {
+        width: 48px;
+        height: 48px;
+    }
+}
+
+/* Mobile Landscape (480px - 767px) */
+@media (max-width: 767px) {
+    .pixel-border {
+        border-width: 2px;
+        box-shadow:
+            -2px 0 0 0 var(--retro-black),
+            2px 0 0 0 var(--retro-black),
+            0 -2px 0 0 var(--retro-black),
+            0 2px 0 0 var(--retro-black);
+    }
+
+    .pixel-btn {
+        padding: 4px;
+        font-size: 6px;
+        border-width: 2px;
+    }
+
+    /* Code Editor */
+    .code-editor-panel {
         width: 95%;
+        max-height: 250px;
     }
 
-    .avatar-container {
+    .code-editor-header {
+        padding: 4px 6px;
+    }
+
+    .code-editor-console {
+        height: 50px;
+    }
+
+    /* Dialogue */
+    .dialogue-panel {
+        width: 90%;
+        bottom: 10px;
+    }
+
+    .dialogue-emoji-avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 20px;
+    }
+
+    /* Quest Log */
+    .quest-log-panel {
+        width: 200px;
+        font-size: 6px;
+    }
+
+    /* Inventory */
+    .inventory-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+    }
+
+    .inventory-item-slot {
+        width: 40px;
+        height: 40px;
+    }
+
+    /* Hint Panel */
+    .hint-panel {
+        max-height: 40vh;
+    }
+}
+
+/* Mobile Portrait (≤479px) */
+@media (max-width: 479px) {
+    /* Show rotation hint */
+    body::after {
+        content: "↻ Rotate device for better experience";
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--retro-yellow);
+        color: var(--retro-black);
+        text-align: center;
+        padding: 4px;
+        font-size: 8px;
+        font-family: var(--font-code);
+        z-index: 9999;
+        animation: pulse 2s infinite;
+    }
+
+    /* Ultra compact layout */
+    .dialogue-emoji-avatar {
         display: none;
+    }
+
+    .inventory-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+    }
+
+    .inventory-item-slot {
+        width: 36px;
+        height: 36px;
+    }
+
+    .quest-log-panel {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        max-height: 30vh;
+    }
+}
+
+/* Landscape orientation check (short viewports) */
+@media (max-height: 500px) and (orientation: landscape) {
+    /* Compact vertical spacing for landscape */
+    .dialogue-panel {
+        bottom: 5px;
+        padding: 8px 12px;
+    }
+
+    .code-editor-panel {
+        max-height: 200px;
+    }
+
+    .code-editor-console {
+        height: 40px;
+    }
+
+    .hint-panel {
+        max-height: 35vh;
     }
 }

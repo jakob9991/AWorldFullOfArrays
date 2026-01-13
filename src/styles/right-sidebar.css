@@ -1,5 +1,5 @@
 /* =========================================
-   RIGHT SIDEBAR - Compact Code Editor
+   RIGHT SIDEBAR - Retro Code Editor
    ========================================= */
 .right-sidebar {
     position: absolute;
@@ -20,13 +20,16 @@
     pointer-events: none;
 }
 
-/* Code Editor Panel - Compact Bottom-Right */
+/* Code Editor Panel - Retro Style */
 .code-panel {
-    background: rgba(13, 17, 23, 0.94);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(100, 116, 139, 0.5);
-    border-radius: 8px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+    background: var(--retro-bg-panel);
+    border: 4px solid var(--retro-white);
+    box-shadow:
+        -4px 0 0 0 var(--retro-black),
+        4px 0 0 0 var(--retro-black),
+        0 -4px 0 0 var(--retro-black),
+        0 4px 0 0 var(--retro-black),
+        0 12px 48px rgba(0, 0, 0, 0.9);
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -40,40 +43,66 @@
     opacity: 0;
 }
 
-/* Header - Hidden (removed for space) */
+/* Header */
 .code-panel-header {
-    display: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px;
+    border-bottom: 4px solid var(--retro-white);
+    background: var(--retro-bg-lighter);
 }
 
 .header-left {
-    display: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
 }
 
 .status-dot {
-    display: none;
+    width: 8px;
+    height: 8px;
+    background: var(--retro-green);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--retro-green);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
 }
 
 .panel-title {
-    display: none;
+    font-size: 8px;
+    color: var(--retro-green);
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-family: var(--font-retro);
 }
 
-/* Code Section - Take all available space */
+/* Code Section */
 .code-section {
     flex: 1;
     display: flex;
     flex-direction: column;
-    border-bottom: 1px solid rgba(100, 116, 139, 0.3);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
     min-height: 0;
-    border-radius: 8px 8px 0 0;
     overflow: hidden;
 }
 
-/* Output Section - Fixed small height */
+/* Output Section */
 .output-section {
     flex: 0 0 auto;
     display: flex;
     flex-direction: column;
-    background: rgba(0, 0, 0, 0.3);
+    background: var(--retro-black);
     min-height: 80px;
     max-height: 120px;
 }
@@ -83,8 +112,8 @@
     justify-content: space-between;
     align-items: center;
     padding: 4px 10px;
-    background: rgba(0, 0, 0, 0.2);
-    border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+    background: var(--retro-bg-lighter);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
     min-height: 24px;
 }
 
@@ -95,17 +124,20 @@
 }
 
 .section-label {
-    font-size: 9px;
-    font-weight: 800;
-    color: #64748b;
-    letter-spacing: 0.5px;
+    font-size: 7px;
+    font-weight: bold;
+    color: var(--retro-gray-light);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-family: var(--font-retro);
 }
 
 .status-light {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: var(--accent-success);
+    background: var(--retro-green);
+    box-shadow: 0 0 8px var(--retro-green);
 }
 
 /* Code Editor Area */
@@ -116,15 +148,17 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
+    background: var(--retro-black);
 }
 
-/* CodeMirror Specific */
+/* CodeMirror Specific - Retro Style */
 .cm-editor {
     height: 100% !important;
     flex: 1 !important;
     font-family: var(--font-code) !important;
     font-size: 13px;
     overflow: hidden !important;
+    background: var(--retro-black) !important;
 }
 
 .cm-scroller {
@@ -132,14 +166,20 @@
     height: 100% !important;
 }
 
-/* Fix line number gutter width jumping */
+.cm-content {
+    color: var(--retro-green) !important;
+}
+
 .cm-gutters {
-    min-width: 36px !important; /* Fixed width for up to 99 lines */
+    min-width: 36px !important;
     width: 36px !important;
+    background: var(--retro-gray-dark) !important;
+    border-right: 2px solid var(--retro-white) !important;
 }
 
 .cm-lineNumbers {
     min-width: 36px !important;
+    color: var(--retro-gray-light) !important;
 }
 
 .cm-lineNumbers .cm-gutterElement {
@@ -148,29 +188,100 @@
     padding-right: 8px;
 }
 
-/* Output Console */
+.cm-activeLine {
+    background: rgba(0, 255, 65, 0.05) !important;
+}
+
+.cm-activeLineGutter {
+    background: rgba(0, 255, 65, 0.1) !important;
+}
+
+/* Output Console - Retro Terminal Style */
 .output-console {
     flex: 1;
     font-family: var(--font-code);
     font-size: 11px;
-    color: var(--text-code);
+    color: var(--retro-green);
     padding: 8px 12px;
     margin: 0;
     overflow-y: auto;
-    line-height: 1.3;
+    line-height: 1.4;
     white-space: pre-wrap;
     min-height: 0;
     max-height: 96px;
-
-    /* Custom Scrollbar */
     scrollbar-width: thin;
-    scrollbar-color: var(--accent-primary) transparent;
+    scrollbar-color: var(--retro-gray-light) var(--retro-black);
 }
 
 .output-console.success {
-    color: var(--accent-success);
+    color: var(--retro-green);
 }
 
 .output-console.error {
-    color: var(--accent-error);
+    color: var(--retro-red);
+}
+
+/* Responsive */
+@media (max-width: 1023px) {
+    .right-sidebar {
+        width: 90%;
+        max-width: 500px;
+    }
+
+    .code-panel {
+        border-width: 3px;
+        box-shadow:
+            -3px 0 0 0 var(--retro-black),
+            3px 0 0 0 var(--retro-black),
+            0 -3px 0 0 var(--retro-black),
+            0 3px 0 0 var(--retro-black),
+            0 8px 32px rgba(0, 0, 0, 0.8);
+        max-height: 300px;
+    }
+
+    .output-section {
+        min-height: 60px;
+        max-height: 80px;
+    }
+}
+
+@media (max-width: 767px) {
+    .right-sidebar {
+        width: 95%;
+        max-width: none;
+        right: 2.5%;
+    }
+
+    .code-panel {
+        border-width: 2px;
+        box-shadow:
+            -2px 0 0 0 var(--retro-black),
+            2px 0 0 0 var(--retro-black),
+            0 -2px 0 0 var(--retro-black),
+            0 2px 0 0 var(--retro-black),
+            0 4px 16px rgba(0, 0, 0, 0.8);
+        max-height: 250px;
+        min-height: 300px;
+    }
+
+    .code-panel-header {
+        padding: 4px 6px;
+    }
+
+    .panel-title {
+        font-size: 6px;
+    }
+
+    .section-label {
+        font-size: 6px;
+    }
+
+    .output-section {
+        min-height: 50px;
+        max-height: 60px;
+    }
+
+    .output-console {
+        font-size: 9px;
+    }
 }

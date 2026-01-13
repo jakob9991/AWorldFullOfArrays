@@ -1,0 +1,184 @@
+/* =========================================
+   HINT PANEL - System Tips & Hints
+   ========================================= */
+
+.hint-panel {
+    height: auto;
+    max-height: 50vh;
+    background: var(--retro-bg-panel);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+    border-color: rgba(34, 197, 94, 0.3);
+}
+
+/* Header */
+.hint-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 4px solid var(--retro-white);
+    background: var(--retro-bg-lighter);
+}
+
+.hint-panel-title {
+    display: flex;
+    flex-direction: column;
+}
+
+.hint-panel-title-main {
+    font-size: 8px;
+    color: var(--retro-green);
+    font-weight: bold;
+    font-family: var(--font-retro);
+}
+
+.hint-panel-title-sub {
+    font-size: 6px;
+    color: var(--retro-gray-light);
+    font-family: var(--font-code);
+}
+
+.hint-panel-close {
+    height: 32px;
+    width: 32px;
+    font-size: 10px;
+    color: var(--retro-white);
+}
+
+.hint-panel-close:hover {
+    color: var(--retro-red);
+}
+
+/* Content Area */
+.hint-panel-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    background-image: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+    background-color: var(--retro-black);
+}
+
+/* Hint Entry */
+.hint-entry {
+    padding: 12px;
+    border: 2px solid;
+    margin-bottom: 16px;
+    transition: all 0.2s;
+}
+
+.hint-entry:last-child {
+    margin-bottom: 0;
+}
+
+/* Locked State */
+.hint-entry--locked {
+    border-color: var(--retro-gray-med);
+    opacity: 0.4;
+    filter: grayscale(100%);
+}
+
+/* Available State */
+.hint-entry--available {
+    border-color: var(--retro-green);
+    cursor: pointer;
+    animation: hint-pulse 2s infinite;
+    background: rgba(34, 197, 94, 0.1);
+    box-shadow: inset 0 0 10px rgba(34, 197, 94, 0.2);
+}
+
+@keyframes hint-pulse {
+    0%, 100% {
+        border-color: var(--retro-green);
+        opacity: 1;
+    }
+    50% {
+        border-color: rgba(34, 197, 94, 0.5);
+        opacity: 0.8;
+    }
+}
+
+/* Revealed State */
+.hint-entry--revealed {
+    border-color: rgba(0, 255, 65, 0.4);
+    background: var(--retro-gray-dark);
+}
+
+/* Hint Header */
+.hint-entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.hint-entry-label {
+    font-size: 7px;
+    color: var(--retro-yellow);
+    font-weight: bold;
+    text-transform: uppercase;
+    font-family: var(--font-retro);
+}
+
+.hint-entry-status {
+    display: flex;
+    gap: 4px;
+}
+
+.hint-entry-status-text {
+    font-size: 6px;
+    font-family: var(--font-code);
+}
+
+.hint-entry-status--revealed {
+    color: var(--retro-green);
+}
+
+.hint-entry-status--locked {
+    color: var(--retro-gray);
+}
+
+/* Hint Content */
+.hint-entry-content {
+    font-size: 9px;
+    font-family: var(--font-code);
+    line-height: 1.6;
+}
+
+.hint-entry-content--revealed {
+    color: var(--retro-white);
+    border-left: 2px solid var(--retro-green);
+    padding-left: 8px;
+}
+
+.hint-entry-content--available {
+    color: var(--retro-green);
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 4px 0;
+}
+
+.hint-entry-content--locked {
+    color: var(--retro-gray);
+    font-style: italic;
+    text-align: center;
+    font-size: 7px;
+    padding: 4px 0;
+    letter-spacing: 2px;
+}
+
+/* Footer */
+.hint-panel-footer {
+    padding: 8px;
+    background: var(--retro-black);
+    border-top: 2px solid rgba(255, 255, 255, 0.1);
+    text-align: center;
+    font-size: 6px;
+    color: var(--retro-gray);
+    font-family: var(--font-code);
+}

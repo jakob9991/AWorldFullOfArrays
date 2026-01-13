@@ -92,6 +92,17 @@ export default class DialogueManager {
     this.onCompleteCallback = onComplete;
     this.isShowing = true;
 
+    // Hide inventory when dialogue appears
+    const inventoryPanel = document.getElementById('inventory-panel');
+    const inventoryToggleBtn = document.getElementById('inventory-toggle-btn-nav');
+    if (inventoryPanel && !inventoryPanel.classList.contains('hidden')) {
+      this.wasInventoryOpen = true;
+      inventoryPanel.classList.add('hidden');
+      if (inventoryToggleBtn) inventoryToggleBtn.classList.remove('active');
+    } else {
+      this.wasInventoryOpen = false;
+    }
+
     // Erste Nachricht rendern (BEVOR die Box sichtbar wird)
     this.renderCurrentMessage();
 
@@ -211,6 +222,17 @@ export default class DialogueManager {
       clearInterval(this.typingInterval);
       this.typingInterval = null;
     }
+
+    // Restore inventory if it was open before dialogue
+    if (this.wasInventoryOpen) {
+      const inventoryPanel = document.getElementById('inventory-panel');
+      const inventoryToggleBtn = document.getElementById('inventory-toggle-btn-nav');
+      if (inventoryPanel) {
+        inventoryPanel.classList.remove('hidden');
+        if (inventoryToggleBtn) inventoryToggleBtn.classList.add('active');
+      }
+    }
+    this.wasInventoryOpen = false;
 
     // Execute callback AFTER cleanup (so new dialogue can be shown immediately)
     if (callback) {

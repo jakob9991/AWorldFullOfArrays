@@ -51,6 +51,7 @@ export class InventoryUI {
 
   /**
    * Render inventory items to the grid
+   * Always shows 5 slots (empty slots if needed)
    */
   render() {
     if (!this.gridContainer) return;
@@ -58,17 +59,46 @@ export class InventoryUI {
     // Clear existing items
     this.gridContainer.innerHTML = '';
 
-    // Render each item
-    this.items.forEach(item => {
-      const itemElement = this.createItemElement(item);
+    const MAX_SLOTS = 5;
+
+    // Render filled slots
+    for (let i = 0; i < MAX_SLOTS; i++) {
+      let itemElement;
+
+      if (i < this.items.length) {
+        // Render actual item
+        itemElement = this.createItemElement(this.items[i]);
+      } else {
+        // Render empty slot
+        itemElement = this.createEmptySlot(i);
+      }
+
       this.gridContainer.appendChild(itemElement);
-    });
+    }
 
     // Update count
     if (this.countText) {
       const count = this.items.length;
       this.countText.textContent = `${count} ${count === 1 ? 'item' : 'items'}`;
     }
+  }
+
+  /**
+   * Create an empty inventory slot
+   * @param {number} index - Slot index
+   * @returns {HTMLElement} Empty slot element
+   */
+  createEmptySlot(index) {
+    const itemDiv = document.createElement('div');
+    itemDiv.className = 'inventory-item';
+    itemDiv.setAttribute('data-slot-index', index);
+
+    const slotDiv = document.createElement('div');
+    slotDiv.className = 'inventory-item-slot inventory-item-slot--empty';
+    slotDiv.innerHTML = '<span class="inventory-item-icon">?</span>';
+
+    itemDiv.appendChild(slotDiv);
+    return itemDiv;
   }
 
   /**
@@ -81,36 +111,36 @@ export class InventoryUI {
     itemDiv.className = 'inventory-item';
     itemDiv.setAttribute('data-item-id', item.objectId);
 
-    // Icon container
-    const iconDiv = document.createElement('div');
-    iconDiv.className = 'inventory-item-icon';
+    // Slot container
+    const slotDiv = document.createElement('div');
+    slotDiv.className = 'inventory-item-slot';
+
+    // Icon inside slot
+    const iconSpan = document.createElement('span');
+    iconSpan.className = 'inventory-item-icon';
 
     // Try to use texture/gid if available
     if (item.texture) {
-      iconDiv.style.backgroundImage = `url(${item.texture})`;
+      slotDiv.style.backgroundImage = `url(${item.texture})`;
+      slotDiv.style.backgroundSize = 'contain';
+      slotDiv.style.backgroundRepeat = 'no-repeat';
+      slotDiv.style.backgroundPosition = 'center';
     } else if (item.gid) {
-      // If we have a GID, we'd need to calculate the background position
-      // from the tileset - for now just show placeholder
-      iconDiv.textContent = '📦';
-      iconDiv.style.fontSize = '24px';
-      iconDiv.style.display = 'flex';
-      iconDiv.style.alignItems = 'center';
-      iconDiv.style.justifyContent = 'center';
+      // If we have a GID, show placeholder for now
+      iconSpan.textContent = '📦';
     } else {
       // Fallback: show emoji placeholder
-      iconDiv.textContent = this.getItemEmoji(item.name);
-      iconDiv.style.fontSize = '24px';
-      iconDiv.style.display = 'flex';
-      iconDiv.style.alignItems = 'center';
-      iconDiv.style.justifyContent = 'center';
+      iconSpan.textContent = this.getItemEmoji(item.name);
     }
 
-    // Name label
+    slotDiv.appendChild(iconSpan);
+
+    // Name label (hidden in horizontal layout via CSS)
     const nameDiv = document.createElement('div');
-    nameDiv.className = 'inventory-item-name';
+    nameDiv.className = 'inventory-item-label';
     nameDiv.textContent = item.name;
 
-    itemDiv.appendChild(iconDiv);
+    itemDiv.appendChild(slotDiv);
     itemDiv.appendChild(nameDiv);
 
     return itemDiv;

@@ -12,7 +12,7 @@ export default class Character {
     this.height = 50; // Visuelle Höhe (für Rendering)
     this.hitboxHeight = 15; // Nur die Füße für Kollision
     this.hitboxOffsetY = 35; // Verschiebung der Hitbox nach unten
-    this.speed = 2;
+    this.speed = 120; // Pixels per second (previously 2 pixels per frame @ 60fps = 120px/s)
     this.direction = 3;
 
     // --- BILDER LADEN ---
@@ -40,21 +40,21 @@ export default class Character {
     this.isMoving = false;
     this.currentFrame = 0;
     this.frameTimer = 0;
-    this.frameSpeed = 7;
+    this.frameSpeed = 0.12; // Seconds per frame (previously 7 frames @ 60fps ≈ 0.12s)
     this.framesPerDirection = 6;
   }
 
-  update(keys) {
+  update(keys, deltaTime = 1/60) {
     this.isMoving = false;
-    
-    // Velocity berechnen basierend auf Tasteneingabe
+
+    // Velocity berechnen basierend auf Tasteneingabe (deltaTime-basiert)
     let velocityX = 0;
     let velocityY = 0;
 
-    if (keys['w']) { velocityY = -this.speed; this.direction = 1; this.isMoving = true; }
-    if (keys['s']) { velocityY = this.speed; this.direction = 3; this.isMoving = true; }
-    if (keys['a']) { velocityX = -this.speed; this.direction = 2; this.isMoving = true; }
-    if (keys['d']) { velocityX = this.speed; this.direction = 0; this.isMoving = true; }
+    if (keys['w']) { velocityY = -this.speed * deltaTime; this.direction = 1; this.isMoving = true; }
+    if (keys['s']) { velocityY = this.speed * deltaTime; this.direction = 3; this.isMoving = true; }
+    if (keys['a']) { velocityX = -this.speed * deltaTime; this.direction = 2; this.isMoving = true; }
+    if (keys['d']) { velocityX = this.speed * deltaTime; this.direction = 0; this.isMoving = true; }
 
     // Neue Position berechnen
     const newX = this.x + velocityX;
@@ -69,11 +69,11 @@ export default class Character {
       this.y = newY;
     }
 
-    // Animation berechnen
+    // Animation berechnen (deltaTime-basiert)
     if (this.isMoving) {
-      this.frameTimer++;
-      if (this.frameTimer > this.frameSpeed) {
-        this.frameTimer = 0;
+      this.frameTimer += deltaTime;
+      if (this.frameTimer >= this.frameSpeed) {
+        this.frameTimer -= this.frameSpeed; // Subtract instead of reset to maintain accuracy
         this.currentFrame++;
         if (this.currentFrame >= this.framesPerDirection) {
           this.currentFrame = 0;

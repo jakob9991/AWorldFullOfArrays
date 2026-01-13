@@ -45,8 +45,8 @@ export function startGameLoop() {
       return;
     }
 
-    // Adjust for overshoot to maintain consistent frame rate
-    lastFrameTime = currentTime - (deltaTime % FRAME_TIME);
+    // Update last frame time for next iteration
+    lastFrameTime = currentTime;
 
     if (!state.mapData || !state.camera) {
       animationFrameId = requestAnimationFrame(loop);
@@ -77,7 +77,10 @@ export function startGameLoop() {
 
     if (state.adam) {
       if (!state.isEditorFocused) {
-        state.adam.update(state.keys);
+        // Pass deltaTime in seconds for frame-independent movement
+        // deltaTime is in milliseconds, convert to seconds
+        const deltaSeconds = deltaTime / 1000;
+        state.adam.update(state.keys, deltaSeconds);
       }
       state.adam.draw(state.ctx);
 

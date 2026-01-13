@@ -1,35 +1,39 @@
 /* =========================================
-   BUTTONS
-   Floating icon buttons and action buttons
+   BUTTONS - Retro Pixel Style
    ========================================= */
 
-/* Floating Icon Buttons - Compact Top Bar */
+/* Floating Icon Buttons - Retro Style */
 .icon-btn-floating {
-    background: rgba(15, 23, 42, 0.88);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(100, 116, 139, 0.4);
-    color: var(--text-main);
+    background: var(--retro-gray);
+    border: 4px solid var(--retro-white);
+    box-shadow:
+        inset -4px -4px 0 0 var(--retro-bg-lighter),
+        inset 4px 4px 0 0 var(--retro-gray-light);
+    color: var(--retro-white);
     width: 36px;
     height: 36px;
-    border-radius: 6px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 16px;
-    transition: all 0.2s ease;
+    transition: all 0.1s;
     position: relative;
 }
 
 .icon-btn-floating:hover {
-    background: rgba(15, 23, 42, 0.98);
-    border-color: var(--accent-primary);
-    box-shadow: 0 0 12px rgba(99, 102, 241, 0.3);
-    transform: scale(1.05);
+    border-color: var(--retro-green);
+    box-shadow:
+        inset -4px -4px 0 0 var(--retro-bg-lighter),
+        inset 4px 4px 0 0 var(--retro-gray-light),
+        0 0 12px rgba(0, 255, 65, 0.3);
 }
 
 .icon-btn-floating:active {
-    transform: scale(0.95);
+    box-shadow:
+        inset 4px 4px 0 0 var(--retro-bg-lighter),
+        inset -4px -4px 0 0 var(--retro-gray-light);
+    transform: translateY(2px);
 }
 
 .icon-btn-floating .btn-icon {
@@ -63,22 +67,33 @@
     z-index: 160;
 }
 
-/* Notification Badge (for hints) */
+.top-right {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 6px;
+    z-index: 160;
+}
+
+/* Notification Badge */
 .notification-badge {
     position: absolute;
     top: -3px;
     right: -3px;
-    background: var(--accent-error);
-    color: white;
+    background: var(--retro-red);
+    color: var(--retro-black);
     font-size: 9px;
     font-weight: bold;
+    font-family: var(--font-retro);
     width: 16px;
     height: 16px;
-    border-radius: 50%;
+    border-radius: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     animation: pulse 2s infinite;
+    border: 2px solid var(--retro-white);
 }
 
 @keyframes pulse {
@@ -90,7 +105,7 @@
 .icon-btn-small {
     background: none;
     border: none;
-    color: #64748b;
+    color: var(--retro-gray-light);
     font-size: 18px;
     cursor: pointer;
     padding: 4px;
@@ -98,102 +113,199 @@
 }
 
 .icon-btn-small:hover {
-    color: var(--text-main);
+    color: var(--retro-red);
 }
 
 /* Collapse Button */
 .collapse-btn {
     background: none;
     border: none;
-    color: var(--text-muted);
+    color: var(--retro-gray-light);
     font-size: 14px;
     cursor: pointer;
     padding: 4px;
     transition: color 0.2s ease;
+    font-family: var(--font-retro);
 }
 
 .collapse-btn:hover {
-    color: var(--text-main);
+    color: var(--retro-white);
 }
 
-/* Inline Execute Button */
+/* Inline Execute Button - Retro Style */
 .execute-btn-inline {
-    background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
-    border: none;
-    color: white;
+    background: var(--retro-gray);
+    border: 4px solid var(--retro-white);
+    box-shadow:
+        inset -4px -4px 0 0 var(--retro-bg-lighter),
+        inset 4px 4px 0 0 var(--retro-gray-light);
+    color: var(--retro-green);
     padding: 6px 12px;
-    border-radius: 6px;
-    font-family: var(--font-ui);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
+    font-family: var(--font-retro);
+    font-size: 7px;
+    font-weight: bold;
+    letter-spacing: 1px;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 6px;
-    transition: all 0.2s ease;
+    transition: all 0.1s;
 }
 
 .execute-btn-inline:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    border-color: var(--retro-green);
+    box-shadow:
+        inset -4px -4px 0 0 var(--retro-bg-lighter),
+        inset 4px 4px 0 0 var(--retro-gray-light),
+        0 0 12px rgba(0, 255, 65, 0.3);
+}
+
+.execute-btn-inline:active {
+    box-shadow:
+        inset 4px 4px 0 0 var(--retro-bg-lighter),
+        inset -4px -4px 0 0 var(--retro-gray-light);
+    transform: translateY(2px);
 }
 
 .btn-arrow {
     display: inline-block;
 }
 
-/* Inline Reset Button */
+/* Inline Reset Button - Retro Style */
 .reset-btn-inline {
-    background: rgba(15, 23, 42, 0.8);
-    border: 1px solid var(--glass-border);
-    color: var(--text-main);
+    background: var(--retro-gray-dark);
+    border: 4px solid var(--retro-gray-med);
+    box-shadow:
+        inset -4px -4px 0 0 var(--retro-black),
+        inset 4px 4px 0 0 var(--retro-gray);
+    color: var(--retro-gray-light);
     padding: 6px 12px;
-    border-radius: 6px;
-    font-family: var(--font-ui);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
+    font-family: var(--font-retro);
+    font-size: 7px;
+    font-weight: bold;
+    letter-spacing: 1px;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 6px;
-    transition: all 0.2s ease;
+    transition: all 0.1s;
 }
 
 .reset-btn-inline:hover {
-    border-color: var(--accent-primary);
-    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.2);
-    transform: translateY(-2px);
+    border-color: var(--retro-white);
+    color: var(--retro-white);
+    box-shadow:
+        inset -4px -4px 0 0 var(--retro-black),
+        inset 4px 4px 0 0 var(--retro-gray),
+        0 0 8px rgba(255, 255, 255, 0.2);
 }
 
-/* Dialogue Buttons */
+.reset-btn-inline:active {
+    box-shadow:
+        inset 4px 4px 0 0 var(--retro-black),
+        inset -4px -4px 0 0 var(--retro-gray);
+    transform: translateY(2px);
+}
+
+/* Dialogue Buttons - Retro Style */
 .dialogue-button {
-    background: rgba(99, 102, 241, 0.2);
-    border: 1px solid var(--accent-primary);
-    color: var(--text-main);
+    background: var(--retro-gray);
+    border: 4px solid var(--retro-white);
+    box-shadow:
+        inset -4px -4px 0 0 var(--retro-bg-lighter),
+        inset 4px 4px 0 0 var(--retro-gray-light);
+    color: var(--retro-white);
     padding: 8px 16px;
-    border-radius: 6px;
-    font-family: var(--font-ui);
-    font-size: 12px;
+    font-family: var(--font-retro);
+    font-size: 7px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.1s;
 }
 
 .dialogue-button:hover {
-    background: rgba(99, 102, 241, 0.3);
-    border-color: var(--accent-hover);
+    border-color: var(--retro-green);
+    color: var(--retro-green);
+    box-shadow:
+        inset -4px -4px 0 0 var(--retro-bg-lighter),
+        inset 4px 4px 0 0 var(--retro-gray-light),
+        0 0 12px rgba(0, 255, 65, 0.3);
+}
+
+.dialogue-button:active {
+    box-shadow:
+        inset 4px 4px 0 0 var(--retro-bg-lighter),
+        inset -4px -4px 0 0 var(--retro-gray-light);
+    transform: translateY(2px);
 }
 
 .close-dialogue-btn {
     position: absolute;
-    top: 10px; right: 10px;
-    background: none; border: none;
-    color: #475569;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    color: var(--retro-gray-light);
     font-size: 16px;
     cursor: pointer;
+    font-family: var(--font-retro);
+    padding: 0;
 }
 
 .close-dialogue-btn:hover {
-    color: var(--accent-error);
+    color: var(--retro-red);
+}
+
+
+/* Responsive */
+@media (max-width: 1023px) {
+    .icon-btn-floating {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+        border-width: 3px;
+    }
+
+    .execute-btn-inline,
+    .reset-btn-inline {
+        border-width: 3px;
+        padding: 5px 10px;
+        font-size: 6px;
+    }
+
+}
+
+@media (max-width: 767px) {
+    .icon-btn-floating {
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+        border-width: 2px;
+        box-shadow: none;
+    }
+
+    .icon-btn-floating:active {
+        box-shadow: none;
+    }
+
+    .notification-badge {
+        width: 14px;
+        height: 14px;
+        font-size: 8px;
+        border-width: 1px;
+    }
+
+    .execute-btn-inline,
+    .reset-btn-inline {
+        border-width: 2px;
+        padding: 4px 8px;
+        font-size: 6px;
+        box-shadow: none;
+    }
+
+    .dialogue-button {
+        border-width: 2px;
+        padding: 6px 12px;
+        font-size: 6px;
+    }
+
 }

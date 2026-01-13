@@ -109,7 +109,42 @@ export async function initWorld(canvasElement) {
     state.inventoryUI.updateItems(state.inventory || [], state.itemCatalog || {});
   }
 
+  // Setup inventory toggle button
+  setupInventoryToggle();
+
   startGameLoop();
+}
+
+/**
+ * Setup inventory toggle button
+ */
+function setupInventoryToggle() {
+  const toggleBtn = document.getElementById('inventory-toggle-btn-nav');
+  const inventoryPanel = document.getElementById('inventory-panel');
+
+  if (!toggleBtn || !inventoryPanel) {
+    console.warn('[World] Inventory toggle button or panel not found');
+    return;
+  }
+
+  // Toggle inventory visibility
+  toggleBtn.addEventListener('click', () => {
+    inventoryPanel.classList.toggle('hidden');
+    toggleBtn.classList.toggle('active');
+  });
+
+  // Keyboard shortcut: I key
+  document.addEventListener('keydown', (e) => {
+    if (state.isEditorFocused) return; // Don't toggle if editor is focused
+
+    if (e.key === 'i' || e.key === 'I') {
+      e.preventDefault();
+      inventoryPanel.classList.toggle('hidden');
+      toggleBtn.classList.toggle('active');
+    }
+  });
+
+  console.log('[World] Inventory toggle setup complete');
 }
 
 export function setEditorFocused(value) {

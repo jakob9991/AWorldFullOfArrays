@@ -1,0 +1,180 @@
+/* =========================================
+   TOP NAVIGATION BAR - Modern Style
+   ========================================= */
+
+.top-nav-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 200;
+    padding: 12px;
+    pointer-events: none;
+}
+
+.top-nav-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(12px);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+    padding: 8px 12px;
+    pointer-events: auto;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* Left Side - Status Indicator */
+.top-nav-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-dot {
+    width: 12px;
+    height: 12px;
+    background: var(--retro-green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+}
+
+.status-text {
+    font-size: 10px;
+    font-family: var(--font-code);
+    color: var(--retro-green);
+    letter-spacing: -0.5px;
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .status-text {
+        display: inline;
+    }
+}
+
+/* Right Side - Action Buttons */
+.top-nav-right {
+    display: flex;
+    gap: 8px;
+}
+
+.pixel-btn {
+    background: transparent;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    color: var(--retro-white);
+    padding: 8px 12px;
+    height: 40px;
+    min-width: 40px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-retro);
+    font-size: 8px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+}
+
+.pixel-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.pixel-btn.active {
+    background: rgba(0, 255, 65, 0.15);
+    border-color: var(--retro-green);
+    color: var(--retro-green);
+}
+
+.pixel-btn .btn-emoji {
+    font-size: 14px;
+}
+
+.pixel-btn .btn-text {
+    display: none;
+}
+
+@media (min-width: 640px) {
+    .pixel-btn .btn-text {
+        display: inline;
+    }
+}
+
+/* Notification Badge on Buttons */
+.pixel-btn {
+    position: relative;
+}
+
+.pixel-btn .notification-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 16px;
+    height: 16px;
+    background: var(--retro-red);
+    color: var(--retro-white);
+    font-size: 9px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 2px solid rgba(0, 0, 0, 0.7);
+    animation: pulse 2s infinite;
+}
+
+/* Responsive */
+@media (max-width: 767px) {
+    .top-nav-bar {
+        padding: 8px;
+    }
+
+    .top-nav-container {
+        padding: 6px 10px;
+    }
+
+    .pixel-btn {
+        height: 36px;
+        min-width: 36px;
+        padding: 6px 10px;
+        font-size: 7px;
+    }
+
+    .pixel-btn .btn-emoji {
+        font-size: 12px;
+    }
+
+    .status-dot {
+        width: 10px;
+        height: 10px;
+    }
+}
+
+@media (max-width: 479px) {
+    .top-nav-container {
+        padding: 4px 8px;
+    }
+
+    .pixel-btn {
+        height: 32px;
+        min-width: 32px;
+        padding: 4px 8px;
+        gap: 4px;
+    }
+
+    .top-nav-right {
+        gap: 4px;
+    }
+}
