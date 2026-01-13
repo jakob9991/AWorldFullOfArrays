@@ -14,6 +14,8 @@ import { startGameLoop } from '../features/world/render/gameLoop.js';
 import { gameConfig } from './config/gameConfig.js';
 import { InventoryUI } from '../../ui/InventoryUI.js';
 import { FurnitureCodeManager } from '../features/code/systems/FurnitureCodeManager.js';
+import { loadWorldState, applyWorldState } from './state/worldStateStorage.js';
+import { ObjectIndex } from './state/objectIndexing.js';
 
 export async function initWorld(canvasElement) {
   state.canvas = canvasElement;
@@ -52,9 +54,14 @@ export async function initWorld(canvasElement) {
 
   loadInteractiveObjects();
 
-  if (state.worldStateManager) {
-    const worldState = state.worldStateManager.loadWorldState(mapIdForState);
-    state.worldStateManager.applyWorldState(state, worldState);
+  // Initialize object index for fast O(1) lookups
+  state.objectIndex = new ObjectIndex();
+  state.objectIndex.rebuild(state.interactiveObjects);
+
+  // Load and apply saved world state (inventory, collected items, etc.)
+  const savedWorldState = loadWorldState();
+  if (savedWorldState) {
+    applyWorldState(savedWorldState);
   }
 
   state.doorSystem = new DoorSystem(state.roomManager);

@@ -188,6 +188,60 @@ function applyMovesToGameState(validMoves, context, outputLog) {
     }
   });
 
+  // Check collect_item quests: validate if target item is now in inventory
+  if (state.questManager) {
+    validMoves.forEach(move => {
+      const itemObject = state.codeContext.resolveItemToObject(move.item);
+      if (itemObject && state.inventory.includes(itemObject.objectId)) {
+        state.questManager.onCollectObject(itemObject.objectId);
+      }
+    });
+  }
+
+  // Check array_manipulation quests: validate if target item is now in target container
+  if (state.questManager) {
+    const currentPhase = state.questManager.getCurrentPhase();
+    if (currentPhase && currentPhase.type === 'array_manipulation' && currentPhase.objectId) {
+      // OPTIMIZED: Fast O(1) lookup by furniture ID instead of O(n²) nested find
+      const targetFurniture = state.objectIndex?.getByObjectId(currentPhase.objectId);
+
+      if (targetFurniture) {
+        // Get items property from furniture
+        const itemsProperty = targetFurniture.properties?.find(p => p.name === 'items');
+        if (itemsProperty) {
+          let itemsArray = [];
+          try {
+            itemsArray = JSON.parse(itemsProperty.value || '[]');
+          } catch (e) {
+            console.error('[codeRunner] Failed to parse items array:', e);
+          }
+
+          const targetItemId = currentPhase.targetItem; // e.g., "box"
+          const targetItemObject = state.codeContext.resolveItemToObject(targetItemId);
+
+          if (targetItemObject) {
+            const isInContainer = itemsArray.includes(targetItemObject.objectId);
+            const operation = currentPhase.operation; // 'push', 'pop', 'shift', 'unshift'
+
+            // For 'push'/'unshift': item should BE in container
+            // For 'pop'/'shift': item should NOT BE in container anymore
+            let validationPassed = false;
+
+            if (operation === 'push' || operation === 'unshift') {
+              validationPassed = isInContainer;
+            } else if (operation === 'pop' || operation === 'shift') {
+              validationPassed = !isInContainer;
+            }
+
+            if (validationPassed) {
+              state.questManager.onArrayManipulationValidated(currentPhase.objectId, targetItemId, operation);
+            }
+          }
+        }
+      }
+    }
+  }
+
   // Visual animations + inventory UI after
   applyVisualChanges(validMoves, state.codeContext)
     .then(() => state.inventoryUI?.updateItems(state.inventory, state.itemCatalog))
@@ -212,7 +266,10 @@ function finishOutput(editorManager, outputBox, outputLog) {
   const expected = editorManager.getExpectedOutput();
   if (!expected) return;
 
-  const hasMatch = outputLog.some((line) => outputsMatch(line, expected));
+  // Check if expected output appears ANYWHERE in the combined output
+  const combinedOutput = outputLog.join('\n');
+  const hasMatch = outputContainsExpected(combinedOutput, expected);
+
   if (hasMatch) {
     setOutput(outputBox, outputLog, 'success');
     editorManager.markSuccess();
@@ -282,6 +339,11 @@ function outputsMatch(actual, expected) {
   return normalize(actual) === normalize(expected);
 }
 
+function outputContainsExpected(actual, expected) {
+  const normalize = (str) => String(str).replace(/\s+/g, '').trim();
+  return normalize(actual).includes(normalize(expected));
+}
+
 function setOutput(box, lines, status = 'default') {
   if (!box) return;
 
@@ -332,12 +394,7 @@ function isPlayerAtQuestTargetFurniture() {
 
   // Wenn Spieler an keinem Möbel "aktiv" ist -> blocken
   const af = state.activeFurniture;
-  if (!af) return false;
+  if (!af || !af.furnitureId) return false;
 
-  const { furnitureId, furnitureIds } = af;
-
-  if (furnitureId === targetId) return true;
-  if (Array.isArray(furnitureIds) && furnitureIds.includes(targetId)) return true;
-
-  return false;
+  return af.furnitureId === targetId;
 }

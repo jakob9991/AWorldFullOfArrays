@@ -44,11 +44,15 @@ export function detectChanges(before, after, gameState = null) {
 
     if (!Array.isArray(afterItems)) continue;
 
+    // PERFORMANCE OPTIMIZATION: Use Sets for O(1) lookup instead of O(n) includes
+    const beforeSet = new Set(beforeItems);
+    const afterSet = new Set(afterItems);
+
     // Find additions (items in after, not in before)
-    const additions = afterItems.filter(item => !beforeItems.includes(item));
+    const additions = afterItems.filter(item => !beforeSet.has(item));
 
     // Find removals (items in before, not in after)
-    const removals = beforeItems.filter(item => !afterItems.includes(item));
+    const removals = beforeItems.filter(item => !afterSet.has(item));
 
     // NEW: Detect operation type by analyzing index positions
     // This helps distinguish between push/pop/shift/unshift
@@ -109,28 +113,40 @@ export function detectChanges(before, after, gameState = null) {
     });
   }
 
-  // Match removals with additions (same item name)
+  // PERFORMANCE OPTIMIZATION: Match removals with additions using Map instead of nested loop
+  // O(n²) → O(n)
   const matched = new Set();
+  const additionsByItem = new Map(); // item → array of {index, move}
 
-  for (let i = 0; i < itemMoves.length; i++) {
-    const move = itemMoves[i];
+  // Build index of additions
+  itemMoves.forEach((move, index) => {
+    if (move.operation === 'add') {
+      if (!additionsByItem.has(move.item)) {
+        additionsByItem.set(move.item, []);
+      }
+      additionsByItem.get(move.item).push({ index, move });
+    }
+  });
 
+  // Match removals with additions in O(n) time
+  itemMoves.forEach((move, i) => {
     if (move.operation === 'remove' && !matched.has(i)) {
-      // Find matching addition
-      for (let j = 0; j < itemMoves.length; j++) {
-        const other = itemMoves[j];
+      const additions = additionsByItem.get(move.item);
 
-        if (other.operation === 'add' && other.item === move.item && !matched.has(j)) {
+      if (additions && additions.length > 0) {
+        // Find first unmatched addition
+        const match = additions.find(a => !matched.has(a.index));
+
+        if (match) {
           // Match found! This is a move from -> to
-          move.to = other.to;
+          move.to = match.move.to;
           move.operation = 'move';
           matched.add(i);
-          matched.add(j);
-          break;
+          matched.add(match.index);
         }
       }
     }
-  }
+  });
 
   // Filter out matched additions (they're merged into moves)
   const finalMoves = itemMoves.filter((move, index) => {
@@ -155,15 +171,18 @@ export function detectChanges(before, after, gameState = null) {
   }
 
   finalMoves.forEach(move => {
+    // Check if item was added to a container (push/unshift/add) and came from inventory
+    const isAddOperation = move.operation === 'add' || move.operation === 'push' || move.operation === 'unshift';
+
     if (
-      move.operation === 'add' &&
+      isAddOperation &&
       move.to &&
       move.to !== 'inventory' &&
       !move.from &&
       inventoryBefore.includes(move.item)
     ) {
       move.from = 'inventory';
-      move.operation = 'move';
+      // Keep the original operation type (push/unshift/add) for quest validation
     }
   });
 

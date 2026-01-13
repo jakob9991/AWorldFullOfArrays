@@ -22,6 +22,7 @@ export class HintSystem {
     // State
     this.hints = {}; // { level1: { text, revealAfter, type, state, timer } }
     this.timers = [];
+    this.animationTimers = []; // MEMORY LEAK FIX: Track animation timeouts
     this._clickHandlers = new Map(); // Store click handlers for cleanup
 
   }
@@ -306,10 +307,11 @@ export class HintSystem {
     // Add pulsing class
     card.classList.add('hint-pulse');
 
-    // Remove after 3 seconds
-    setTimeout(() => {
+    // MEMORY LEAK FIX: Track animation timeout
+    const timer = setTimeout(() => {
       card.classList.remove('hint-pulse');
     }, 3000);
+    this.animationTimers.push(timer);
   }
 
   /**

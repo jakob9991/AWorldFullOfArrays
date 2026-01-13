@@ -5,6 +5,126 @@ import { state } from '../../../core/state/state.js';
  * Erkennt Objekte vor dem Spieler
  */
 
+/**
+ * PERFORMANCE OPTIMIZATION: Single-pass object detection
+ * Consolidates 3 separate scans into 1 pass through interactive objects
+ * Returns all three detection results at once
+ */
+export function scanNearbyObjects(playerX, playerY, playerWidth, playerHeight, direction, nearbyRadius = 40, arrayRadius = 100, directionalBonus = 20) {
+  const results = {
+    inFront: [],
+    nearbyItems: [],
+    objectsWithArrays: []
+  };
+
+  const playerCenterX = playerX + playerWidth / 2;
+  const playerCenterY = playerY + playerHeight / 2;
+
+  // Setup check rectangle for "in front" detection
+  const checkDistance = 50;
+  const hitboxHeight = 15;
+  const hitboxOffsetY = 35;
+  const feetY = playerY + hitboxOffsetY;
+  const feetWidth = playerWidth;
+
+  let checkRect = { x: playerX, y: feetY, width: feetWidth, height: hitboxHeight };
+
+  switch (direction) {
+    case 0: // rechts
+      checkRect.x = playerX + playerWidth;
+      checkRect.y = feetY;
+      checkRect.width = checkDistance;
+      checkRect.height = hitboxHeight;
+      break;
+    case 1: // oben
+      checkRect.x = playerX;
+      checkRect.y = feetY - checkDistance;
+      checkRect.width = feetWidth;
+      checkRect.height = checkDistance;
+      break;
+    case 2: // links
+      checkRect.x = playerX - checkDistance;
+      checkRect.y = feetY;
+      checkRect.width = checkDistance;
+      checkRect.height = hitboxHeight;
+      break;
+    case 3: // unten
+      checkRect.x = playerX;
+      checkRect.y = feetY + hitboxHeight;
+      checkRect.width = feetWidth;
+      checkRect.height = checkDistance;
+      break;
+  }
+
+  // PERFORMANCE: Single pass through all objects, checking all conditions
+  for (const obj of state.interactiveObjects) {
+    if (obj.visible === false) continue;
+
+    // Calculate once for all distance-based checks
+    const objCenterX = obj.x + obj.width / 2;
+    const objCenterY = obj.y + obj.height / 2;
+    const dx = objCenterX - playerCenterX;
+    const dy = objCenterY - playerCenterY;
+    const distanceSquared = dx * dx + dy * dy; // Avoid Math.sqrt for now
+
+    // Check directional bonus once
+    let isInLookingDirection = false;
+    switch (direction) {
+      case 0: isInLookingDirection = dx > 0; break;
+      case 1: isInLookingDirection = dy < 0; break;
+      case 2: isInLookingDirection = dx < 0; break;
+      case 3: isInLookingDirection = dy > 0; break;
+    }
+
+    // CHECK 1: Object in front (AABB collision)
+    const collides = checkRect.x < obj.x + obj.width &&
+                     checkRect.x + checkRect.width > obj.x &&
+                     checkRect.y < obj.y + obj.height &&
+                     checkRect.y + checkRect.height > obj.y;
+
+    if (collides) {
+      results.inFront.push(obj);
+    }
+
+    // CHECK 2: Nearby removable items (radius check)
+    if (obj.removable) {
+      const effectiveNearbyRadius = nearbyRadius + (isInLookingDirection ? directionalBonus : 0);
+      const effectiveRadiusSquared = effectiveNearbyRadius * effectiveNearbyRadius;
+
+      if (distanceSquared <= effectiveRadiusSquared) {
+        results.nearbyItems.push(obj);
+      }
+    }
+
+    // CHECK 3: Objects with arrays (furniture with items)
+    // Use cached flag from ObjectIndex rebuild
+    if (obj._hasArrays) {
+      const effectiveArrayRadius = arrayRadius + (isInLookingDirection ? directionalBonus : 0);
+      const effectiveRadiusSquared = effectiveArrayRadius * effectiveArrayRadius;
+
+      if (distanceSquared <= effectiveRadiusSquared) {
+        results.objectsWithArrays.push(obj);
+      }
+    }
+  }
+
+  // Store scan radius for debug rendering
+  if (state.adam) {
+    state.scanRadius = {
+      x: playerCenterX,
+      y: playerCenterY,
+      radius: arrayRadius,
+      direction: direction,
+      directionalBonus: directionalBonus
+    };
+  }
+
+  // Store checkRect for debug rendering
+  window.debugCheckRect = checkRect;
+
+  return results;
+}
+
 export function getObjectInFront(playerX, playerY, playerWidth, playerHeight, direction) {
   // direction: 0=rechts, 1=oben, 2=links, 3=unten
   const checkDistance = 50; // Wie weit vor dem Spieler prüfen

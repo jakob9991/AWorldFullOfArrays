@@ -57,9 +57,10 @@
         {
           "type": "code_challenge",
           "challengeType": "fill-blank",
+         "objectId": "bedroom01_table_02",
           "objective": "Greife auf das erste Array-Element zu",
           "codeTemplate": "// Zugriff auf deine erste Erinnerung\n// Das erste Element in einem Array hat Index 0\n\nconsole.log(tisch[_]);",
-          "expectedOutput": "cake",
+          "expectedOutput": "kuchen",
           "hints": {
             "level1": {
               "text": "Arrays nutzen Null-basierte Indizierung. Das erste Element ist nicht #1, sondern #0!",
@@ -178,6 +179,7 @@
         {
           "type": "array_manipulation",
           "objective": "Füge die Box zum Schrank mit .push() hinzu",
+          "objectId": "bedroom01_wardrobe_02",
           "targetContainer": "schrank",
           "targetItem": "box",
           "operation": "push",
@@ -232,6 +234,7 @@
         {
           "type": "code_challenge",
           "challengeType": "fill-blank",
+          "objectId": "bedroom01_wardrobe_01",
           "objective": "Entferne korrupte Daten mit .pop()",
           "codeTemplate": "// Entferne das letzte (korrupte) Element aus der Kommode\n// .pop() entfernt und gibt das letzte Element zurück\n\nlet entfernt = kommode.___();\nconsole.log(\"Entfernt: \" + entfernt);",
           "expectedOutput": "Entfernt: pasta",
@@ -254,6 +257,31 @@
           },
           "teachingMoment": {
             "dialogueId": "aria_teach_pop"
+          }
+        },
+        {
+          "type": "array_manipulation",
+          "objective": "Entferne die Pasta aus der Kommode",
+          "objectId": "bedroom01_wardrobe_01",
+          "targetContainer": "kommode",
+          "targetItem": "pasta",
+          "operation": "pop",
+          "hints": {
+            "level1": {
+              "text": "Nutze .pop() um das letzte Element aus dem Array zu entfernen. Die Pasta sollte verschwinden!",
+              "revealAfter": 15000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: kommode.pop() - das entfernt die Pasta aus der Kommode.",
+              "revealAfter": 30000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Führe den Code aus und prüfe ob die Pasta wirklich aus der Kommode entfernt wurde.",
+              "revealAfter": 45000,
+              "type": "example"
+            }
           }
         },
         {

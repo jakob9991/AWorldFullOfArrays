@@ -67,28 +67,48 @@ function drawTileLayer(layer, tileW, tileH, camera) {
     // Culling: Nur rendern wenn im Sichtbereich
     if (!camera.isInView(destX, destY, tileW, tileH)) return;
 
-    state.ctx.save();
-    state.ctx.translate(destX + tileW / 2, destY + tileH / 2);
+    // PERFORMANCE: Only save/restore if transformation needed
+    const needsTransform = flipH || flipV || flipD;
 
-    if (flipH) state.ctx.scale(-1, 1);
-    if (flipV) state.ctx.scale(1, -1);
-    if (flipD) {
-      state.ctx.rotate(Math.PI / 2);
-      state.ctx.scale(1, -1);
+    if (needsTransform) {
+      state.ctx.save();
+      state.ctx.translate(destX + tileW / 2, destY + tileH / 2);
+
+      if (flipH) state.ctx.scale(-1, 1);
+      if (flipV) state.ctx.scale(1, -1);
+      if (flipD) {
+        state.ctx.rotate(Math.PI / 2);
+        state.ctx.scale(1, -1);
+      }
     }
 
     try {
-      state.ctx.drawImage(
-        tileset.image,
-        srcCol * tileW,
-        srcRow * tileH,
-        tileW,
-        tileH,
-        -tileW / 2,
-        -tileH / 2,
-        tileW,
-        tileH
-      );
+      if (needsTransform) {
+        state.ctx.drawImage(
+          tileset.image,
+          srcCol * tileW,
+          srcRow * tileH,
+          tileW,
+          tileH,
+          -tileW / 2,
+          -tileH / 2,
+          tileW,
+          tileH
+        );
+      } else {
+        // Direct draw without transformation
+        state.ctx.drawImage(
+          tileset.image,
+          srcCol * tileW,
+          srcRow * tileH,
+          tileW,
+          tileH,
+          destX,
+          destY,
+          tileW,
+          tileH
+        );
+      }
     } catch (e) {
       // Bild ist kaputt - zeige Fehler nur einmal pro Image
       if (e.name === 'InvalidStateError') {
@@ -99,26 +119,31 @@ function drawTileLayer(layer, tileW, tileH, camera) {
         }
         // Zeichne Platzhalter (rosa Rechteck für fehlende Tiles)
         state.ctx.fillStyle = '#ff00ff';
-        state.ctx.fillRect(-tileW / 2, -tileH / 2, tileW, tileH);
+        if (needsTransform) {
+          state.ctx.fillRect(-tileW / 2, -tileH / 2, tileW, tileH);
+        } else {
+          state.ctx.fillRect(destX, destY, tileW, tileH);
+        }
       } else {
         throw e; // Andere Fehler weiterwerfen
       }
     }
 
-    state.ctx.restore();
+    if (needsTransform) {
+      state.ctx.restore();
+    }
   });
 }
 
 function drawObjectLayer(layer, tileW, tileH, camera) {
   layer.objects.forEach((obj) => {
     if (!obj.gid) return;
-   
-    // Find object in interactiveObjects
-    const interactiveObj = state.interactiveObjects.find(io => io.id === obj.id);
+
+    // OPTIMIZED: Fast O(1) lookup instead of O(n) find
+    const interactiveObj = state.objectIndex?.getByInternalId(obj.id);
 
     // If not found in state, skip (was removed/collected)
     if (!interactiveObj) {
-      console.log(`[Rendering] Object id=${obj.id} not found in interactiveObjects`);
       return;
     }
 

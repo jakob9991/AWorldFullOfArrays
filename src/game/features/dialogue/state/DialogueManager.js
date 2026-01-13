@@ -22,6 +22,16 @@ export default class DialogueManager {
       skipBtn: null
     };
 
+    // MEMORY LEAK FIX: Store handler reference for cleanup
+    this.keydownHandler = (e) => {
+      if (!this.isShowing) return;
+      if (['Enter', ' ', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        this.handleInteract();
+      }
+      if (e.key === 'Escape') this.skip();
+    };
+
     this.initUI();
   }
 
@@ -62,15 +72,9 @@ export default class DialogueManager {
     }
     
     // Globaler Key Listener (verhindern, dass er mehrfach registriert wird)
+    // MEMORY LEAK FIX: Use stored handler reference
     if (!this.hasKeyListener) {
-        document.addEventListener('keydown', (e) => {
-            if (!this.isShowing) return;
-            if (['Enter', ' ', 'ArrowRight'].includes(e.key)) {
-                e.preventDefault();
-                this.handleInteract();
-            }
-            if (e.key === 'Escape') this.skip();
-        });
+        document.addEventListener('keydown', this.keydownHandler);
         this.hasKeyListener = true;
     }
   }
@@ -219,6 +223,12 @@ export default class DialogueManager {
     if (this.typingInterval) {
       clearInterval(this.typingInterval);
       this.typingInterval = null;
+    }
+
+    // MEMORY LEAK FIX: Remove event listener
+    if (this.hasKeyListener) {
+      document.removeEventListener('keydown', this.keydownHandler);
+      this.hasKeyListener = false;
     }
 
     // Reset state

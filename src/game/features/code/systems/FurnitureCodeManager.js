@@ -1,15 +1,52 @@
 /**
  * FurnitureCodeManager
  * Manages per-furniture code storage, allowing each furniture to "remember" its own code
+ * Persists to localStorage for cross-session storage
  */
 
 export class FurnitureCodeManager {
   constructor(state) {
     this.state = state;
     this.RETENTION_TIME = 30 * 60 * 1000; // 30 minutes in milliseconds
+    this.STORAGE_KEY = 'furnitureCodeStorage';
+
+    // Load from localStorage on init
+    this.loadFromLocalStorage();
   }
 
- 
+  loadFromLocalStorage() {
+    try {
+      const stored = localStorage.getItem(this.STORAGE_KEY);
+      if (stored) {
+        const data = JSON.parse(stored);
+        // Convert plain object back to Map
+        for (const [furnitureId, entry] of Object.entries(data)) {
+          this.state.furnitureCodeStorage.set(furnitureId, entry);
+        }
+        console.log(`[FurnitureCodeManager] Loaded ${Object.keys(data).length} furniture codes from localStorage`);
+      }
+    } catch (error) {
+      console.error('[FurnitureCodeManager] Failed to load from localStorage:', error);
+    }
+  }
+
+  saveToLocalStorage() {
+    try {
+      // Convert Map to plain object for JSON serialization
+      const data = {};
+      for (const [furnitureId, entry] of this.state.furnitureCodeStorage.entries()) {
+        data[furnitureId] = entry;
+      }
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
+    } catch (error) {
+      if (error.name === 'QuotaExceededError') {
+        console.warn('[FurnitureCodeManager] localStorage quota exceeded');
+      } else {
+        console.error('[FurnitureCodeManager] Failed to save to localStorage:', error);
+      }
+    }
+  }
+
   saveCodeForFurniture(furnitureId, code, variables = {}) {
     if (!furnitureId || !code) return;
 
@@ -20,13 +57,11 @@ export class FurnitureCodeManager {
     });
 
     console.log(`[FurnitureCodeManager] Saved code for ${furnitureId}`, { code, variables });
+
+    // Persist to localStorage
+    this.saveToLocalStorage();
   }
 
-  /**
-   * Load code for a specific furniture
-   * @param {string} furnitureId - Furniture object ID
-   * @returns {Object|null} - {code, variables, timestamp} or null if not found
-   */
   loadCodeForFurniture(furnitureId) {
     if (!furnitureId) return null;
 
@@ -42,63 +77,12 @@ export class FurnitureCodeManager {
     if (age > this.RETENTION_TIME) {
       console.log(`[FurnitureCodeManager] Code for ${furnitureId} is stale (${Math.round(age / 60000)} minutes old), removing`);
       this.state.furnitureCodeStorage.delete(furnitureId);
+      this.saveToLocalStorage(); // Update localStorage after deletion
       return null;
     }
 
     console.log(`[FurnitureCodeManager] Loaded code for ${furnitureId}`, entry);
     return entry;
-  }
-
-  getActiveCode(nearbyFurnitureIds) {
-    if (!nearbyFurnitureIds || nearbyFurnitureIds.length === 0) {
-      return '';
-    }
-
-    if (nearbyFurnitureIds.length === 1) {
-      // Single furniture: return its code
-      const entry = this.loadCodeForFurniture(nearbyFurnitureIds[0]);
-      return entry ? entry.code : '';
-    }
-
-    // Multiple furniture: check if they all have the same code
-    const codes = nearbyFurnitureIds
-      .map(id => this.loadCodeForFurniture(id))
-      .filter(entry => entry !== null)
-      .map(entry => entry.code);
-
-    if (codes.length === 0) {
-      return '';
-    }
-
-    // Check if all codes are identical
-    const allSame = codes.every(code => code === codes[0]);
-    if (allSame) {
-      return codes[0];
-    }
-
-    // Different codes for different furniture - return empty
-    console.log('[FurnitureCodeManager] Multiple furniture with different codes, returning empty');
-    return '';
-  }
-
- 
-  saveCodeForMultipleFurniture(furnitureIds, code, mergedVariables = {}) {
-    if (!furnitureIds || furnitureIds.length === 0) return;
-
-    furnitureIds.forEach(furnitureId => {
-      // Save same code for all furniture, but preserve individual variable snapshots
-      const individualVariables = this.extractIndividualVariables(furnitureId, mergedVariables);
-      this.saveCodeForFurniture(furnitureId, code, individualVariables);
-    });
-
-    console.log(`[FurnitureCodeManager] Saved code for ${furnitureIds.length} furniture: ${furnitureIds.join(', ')}`);
-  }
-
-  
-  extractIndividualVariables(furnitureId, mergedVariables) {
-    // For now, just return all merged variables
-    // In the future, we could track which variable belongs to which furniture
-    return mergedVariables;
   }
 
   /**
@@ -122,6 +106,7 @@ export class FurnitureCodeManager {
 
     if (toDelete.length > 0) {
       console.log(`[FurnitureCodeManager] Cleared ${toDelete.length} stale entries`);
+      this.saveToLocalStorage(); // Update localStorage after cleanup
     }
   }
 
@@ -130,6 +115,7 @@ export class FurnitureCodeManager {
    */
   clearAll() {
     this.state.furnitureCodeStorage.clear();
+    localStorage.removeItem(this.STORAGE_KEY);
     console.log('[FurnitureCodeManager] Cleared all furniture code storage');
   }
 

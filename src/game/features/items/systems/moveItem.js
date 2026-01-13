@@ -1,5 +1,6 @@
 import { state } from '../../../core/state/state.js';
 import { addItemToContainer, removeItemFromContainer } from './itemHelpers.js';
+import { saveWorldState } from '../../../core/state/worldStateStorage.js';
 
 function ensureItemObject(itemId) {
   if (!itemId) return null;
@@ -103,6 +104,7 @@ export function moveItem({ itemId, from, to, fromContainer, toContainer, positio
     const invIndex = state.inventory.indexOf(itemId);
     if (invIndex !== -1) {
       state.inventory.splice(invIndex, 1);
+      saveWorldState(); // Persist inventory change
     }
   }
 
@@ -112,6 +114,7 @@ export function moveItem({ itemId, from, to, fromContainer, toContainer, positio
     if (!state.inventory.includes(itemId)) {
       state.inventory.push(itemId);
     }
+    saveWorldState(); // Persist inventory change
     return itemObject;
   }
 

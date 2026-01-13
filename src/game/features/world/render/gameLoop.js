@@ -12,6 +12,12 @@ import { SCALE } from '../../../core/constants/scale.js';
 let gameLoopRunning = false;
 let animationFrameId = null;
 
+// PERFORMANCE OPTIMIZATION: Frame rate limiting
+const TARGET_FPS = 60;
+const FRAME_TIME = 1000 / TARGET_FPS; // ~16.67ms per frame
+let lastFrameTime = 0;
+let deltaTime = 0;
+
 export function startGameLoop() {
   if (gameLoopRunning) {
     console.warn('[GameLoop] Already running, skipping duplicate start');
@@ -22,12 +28,25 @@ export function startGameLoop() {
   let lastFpsTime = performance.now();
   let frameCount = 0;
   let fps = 0;
+  lastFrameTime = performance.now(); // Initialize
 
-  function loop() {
+  function loop(currentTime) {
     if (!gameLoopRunning) {
       animationFrameId = null;
       return;
     }
+
+    // PERFORMANCE: Frame rate limiting - only render if enough time has passed
+    deltaTime = currentTime - lastFrameTime;
+
+    if (deltaTime < FRAME_TIME) {
+      // Not enough time passed, skip this frame
+      animationFrameId = requestAnimationFrame(loop);
+      return;
+    }
+
+    // Adjust for overshoot to maintain consistent frame rate
+    lastFrameTime = currentTime - (deltaTime % FRAME_TIME);
 
     if (!state.mapData || !state.camera) {
       animationFrameId = requestAnimationFrame(loop);

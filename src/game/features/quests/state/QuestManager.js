@@ -290,36 +290,47 @@ export default class QuestManager {
       state.dialogueManager.show(phase.teachingMoment.dialogueId);
     }
 
-    if (state.codeEditor) {
-      // IMPORTANT: Determine which furniture this code belongs to
-      // Look at the previous phase to find the target objectId
-      const targetFurnitureId = this.findTargetFurnitureForQuest();
+    if (state.codeEditor && state.furnitureCodeManager) {
+      // Get target furniture ID - prefer phase.objectId, fallback to previous logic
+      const targetFurnitureId = phase.objectId || this.findTargetFurnitureForQuest();
 
-      // IMPORTANT: Save current furniture code before loading quest challenge
-      // This prevents quest templates from overwriting user's furniture-specific code
+      if (!targetFurnitureId) {
+        console.warn('[QuestManager] No target furniture ID found for code_challenge');
+      }
+
+      // Check if code already exists for this furniture (e.g., after page reload)
+      const existingEntry = targetFurnitureId
+        ? state.furnitureCodeManager.loadCodeForFurniture(targetFurnitureId)
+        : null;
+      const initialCode = existingEntry?.code || phase.codeTemplate;
+
+      if (existingEntry?.code) {
+        console.log(`[QuestManager] Code already exists for ${targetFurnitureId}, using it as initial challenge code`);
+      }
+
+      // Save current furniture code before loading quest challenge
       const savedFurnitureCode = state.codeEditor.getUserCode();
 
       state.codeEditor.loadChallenge({
-        code: phase.codeTemplate,
+        code: initialCode,
         expectedOutput: phase.expectedOutput,
-        hints: phase.hints || {},  // Now expects object, not array
-        challengeType: phase.challengeType || 'fill-blank',  // NEW: Challenge type
+        hints: phase.hints || {},
+        challengeType: phase.challengeType || 'fill-blank',
         readOnly: phase.readOnly || false,
         onSuccess: () => {
-          // IMPORTANT: Save quest code to the CORRECT furniture, not current active one
-          if (targetFurnitureId && state.furnitureCodeManager && state.codeEditor) {
+          // Save quest code to the target furniture
+          if (targetFurnitureId && state.codeEditor) {
             const questCode = state.codeEditor.getUserCode();
-            // Extract variable name from code to get context
             const context = state.codeContext ? state.codeContext.getExecutionContext() : {};
             state.furnitureCodeManager.saveCodeForFurniture(targetFurnitureId, questCode, context);
             console.log(`[QuestManager] Saved quest code to furniture: ${targetFurnitureId}`);
           }
 
-          // IMPORTANT: Restore previous furniture code (from CURRENT active furniture)
+          // Restore previous furniture code (from CURRENT active furniture)
           if (savedFurnitureCode) {
             state.codeEditor.setUserCode(savedFurnitureCode);
           } else {
-            state.codeEditor.setCode('');
+            state.codeEditor.setUserCode('');
           }
 
           // Auto-close terminal after successful code challenge
@@ -330,7 +341,7 @@ export default class QuestManager {
         }
       });
     } else {
-      console.warn('[QuestManager] CodeEditor not available');
+      console.warn('[QuestManager] CodeEditor or FurnitureCodeManager not available');
       // Fallback: auto-complete
       this.completeCurrentPhase();
     }
@@ -567,35 +578,42 @@ export default class QuestManager {
     }
   }
 
+  // NEW: Validiert array_manipulation quests basierend auf dem finalen Container-Zustand
+  // Wird nach Code-Ausführung aufgerufen, um zu prüfen ob das Item tatsächlich im Ziel-Container ist (oder nicht mehr drin bei pop/shift)
+  onArrayManipulationValidated(furnitureId, itemName, operation) {
+    if (!this.currentQuest) return;
+
+    const currentPhase = this.currentQuest.phases[this.currentPhaseIndex];
+
+    // Check if current phase is waiting for array manipulation
+    if (currentPhase && currentPhase.type === 'array_manipulation') {
+      // Match by objectId, itemName, and optionally operation
+      const objectIdMatches = currentPhase.objectId === furnitureId;
+      const itemMatches = currentPhase.targetItem?.toLowerCase() === itemName?.toLowerCase();
+      const operationMatches = !currentPhase.operation || currentPhase.operation === operation;
+
+      if (objectIdMatches && itemMatches && operationMatches) {
+        console.log(`[QuestManager] Array manipulation validated: Item "${itemName}" ${operation} on container "${furnitureId}"`);
+        this.completeCurrentPhase();
+      }
+    }
+  }
+
   /**
    * Check if player is currently at the specified furniture
    * @param {string} furnitureName - Name of the furniture to check
    * @returns {boolean} - True if player is at this furniture
    */
   isPlayerAtFurniture(furnitureName) {
-    if (!state.activeFurniture) return false;
+    if (!state.activeFurniture || !state.activeFurniture.furnitureId) return false;
 
-    // Get the furniture name(s) from activeFurniture
-    if (state.activeFurniture.furnitureId) {
-      // Single furniture - get its name from the object
-      const furniture = state.interactiveObjects.find(obj => {
-        const id = obj.properties?.find(p => p.name === 'id')?.value;
-        return id === state.activeFurniture.furnitureId;
-      });
+    const furniture = state.interactiveObjects.find(obj => {
+      const id = obj.properties?.find(p => p.name === 'id')?.value;
+      return id === state.activeFurniture.furnitureId;
+    });
 
-      if (furniture) {
-        return furniture.name.toLowerCase() === furnitureName.toLowerCase();
-      }
-    } else if (Array.isArray(state.activeFurniture.furnitureIds)) {
-      // Multiple furniture - check if any matches
-      return state.activeFurniture.furnitureIds.some(furnitureId => {
-        const furniture = state.interactiveObjects.find(obj => {
-          const id = obj.properties?.find(p => p.name === 'id')?.value;
-          return id === furnitureId;
-        });
-
-        return furniture && furniture.name.toLowerCase() === furnitureName.toLowerCase();
-      });
+    if (furniture) {
+      return furniture.name.toLowerCase() === furnitureName.toLowerCase();
     }
 
     return false;

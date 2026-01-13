@@ -21,6 +21,7 @@ export const state = {
   tilesetData: [],
   isEditorFocused: false,
   interactiveObjects: [],
+  objectIndex: null, // Fast O(1) lookup for objects (ObjectIndex instance)
   inventory: [], // objectId array
   itemCatalog: {}, // objectId -> { name, objectId, ... } für Anzeige/Lookup nach Reload
   collisionRects: [],
@@ -31,17 +32,12 @@ export const state = {
   lastArrayPanelY: null,
   lastArrayPanelDirection: null,
 
-  // NEW: Per-furniture code storage
+
   furnitureCodeStorage: new Map(),  // furnitureId → {code, variables, timestamp}
   furnitureCodeManager: null,  // FurnitureCodeManager instance
+  activeFurniture: null,  // {furnitureId, variables} - always single furniture
+  previousActiveFurniture: null,  // {furnitureId, variables} - always single furniture
 
-  // NEW: Currently active furniture
-  activeFurniture: null,  // {furnitureId, variables} or {furnitureIds: [...], variables: {...}}
-
-  // NEW: Previously active furniture (for change detection)
-  previousActiveFurniture: null,  // Same structure as activeFurniture
-
-  // NEW: Furniture proximity tracking
   nearbyFurniture: [],  // Array of furnitureIds within scan radius
 
 };
