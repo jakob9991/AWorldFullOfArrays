@@ -871,3 +871,361 @@ footer {
     font-size: 0.5rem;
 }
 }
+
+/* Füge diese Styles zu deiner bestehenden landing.css hinzu */
+
+/* Hero Section */
+.hero-section {
+    margin-top: 80px;
+    padding: 6rem 2rem 4rem;
+    background: #e8d4a8;
+    position: relative;
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.pixel-border-box {
+    background: #d4b896;
+    border: 6px solid #8b5a2b;
+    box-shadow: 10px 10px 0 rgba(92, 58, 30, 0.4);
+    padding: 3rem;
+    position: relative;
+    text-align: center;
+}
+
+.pixel-border-box::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    border: 3px dashed rgba(139, 90, 43, 0.3);
+}
+
+.hero-title {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+}
+
+.title-line-1,
+.title-line-2,
+.title-line-3 {
+    font-size: 3rem;
+    color: #8b5a2b;
+    text-shadow: 4px 4px 0 #f4e4c1;
+    line-height: 1.2;
+    opacity: 0;
+    transform: translateY(30px);
+}
+
+.hero-subtitle {
+    font-size: 1.2rem;
+    color: #c67c3b;
+    margin-bottom: 3rem;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.hero-btn-primary,
+.hero-btn-secondary {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.9rem;
+    padding: 1.2rem 2.5rem;
+    border: 4px solid #8b5a2b;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    box-shadow: 5px 5px 0 #5c3a1e;
+}
+
+.hero-btn-primary {
+    background: #c67c3b;
+    color: white;
+}
+
+.hero-btn-primary:hover {
+    background: #d4935a;
+    transform: translate(2px, 2px);
+    box-shadow: 3px 3px 0 #5c3a1e;
+}
+
+.hero-btn-secondary {
+    background: transparent;
+    color: #8b5a2b;
+}
+
+.hero-btn-secondary:hover {
+    background: rgba(139, 90, 43, 0.1);
+    transform: translate(2px, 2px);
+    box-shadow: 3px 3px 0 #5c3a1e;
+}
+
+/* Pixel Decorations */
+.pixel-decorations {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.pixel-star {
+    position: absolute;
+    font-size: 2rem;
+    color: #ffd89b;
+    opacity: 0;
+    animation: twinkle 2s infinite;
+}
+
+.pixel-star-1 {
+    top: 10%;
+    left: 15%;
+    animation-delay: 0s;
+}
+
+.pixel-star-2 {
+    top: 20%;
+    right: 20%;
+    animation-delay: 0.7s;
+}
+
+.pixel-star-3 {
+    bottom: 15%;
+    left: 10%;
+    animation-delay: 1.4s;
+}
+
+.pixel-block {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background: #c67c3b;
+    border: 3px solid #8b5a2b;
+    opacity: 0;
+}
+
+.pixel-block-1 {
+    top: 5%;
+    right: 10%;
+}
+
+.pixel-block-2 {
+    bottom: 10%;
+    right: 15%;
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1); }
+}
+
+/* Section Titles */
+.section-title {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 4rem;
+    color: #8b5a2b;
+    text-shadow: 3px 3px 0 #f4e4c1;
+    position: relative;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: #c67c3b;
+}
+
+/* Character Descriptions */
+.character-desc {
+    font-size: 0.6rem;
+    color: #5c3a1e;
+    margin-top: 0.5rem;
+    line-height: 1.5;
+}
+
+/* Level Description */
+.level-description {
+    font-size: 0.7rem;
+    color: #5c3a1e;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+}
+
+/* Reviews Section */
+.reviews-section {
+    padding: 6rem 2rem;
+    background: #e8d4a8;
+}
+
+.reviews-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.review-card {
+    background: #d4b896;
+    border: 4px solid #8b5a2b;
+    box-shadow: 6px 6px 0 rgba(92, 58, 30, 0.3);
+    padding: 2rem;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.review-card:hover {
+    transform: translate(3px, 3px);
+    box-shadow: 3px 3px 0 rgba(92, 58, 30, 0.3);
+}
+
+.review-card::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    border: 2px dashed rgba(139, 90, 43, 0.2);
+}
+
+.review-stars {
+    font-size: 1.5rem;
+    color: #ffd89b;
+    margin-bottom: 1rem;
+    text-shadow: 2px 2px 0 rgba(92, 58, 30, 0.3);
+}
+
+.review-text {
+    font-size: 0.7rem;
+    line-height: 1.8;
+    color: #5c3a1e;
+    margin-bottom: 1.5rem;
+}
+
+.review-author {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 2px solid #8b5a2b;
+}
+
+.author-avatar {
+    width: 50px;
+    height: 50px;
+    background: #c67c3b;
+    border: 3px solid #8b5a2b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.author-info {
+    flex: 1;
+}
+
+.author-name {
+    font-size: 0.8rem;
+    color: #8b5a2b;
+    font-weight: bold;
+    margin-bottom: 0.3rem;
+}
+
+.author-role {
+    font-size: 0.6rem;
+    color: #5c3a1e;
+}
+
+/* Footer Motto */
+.footer-motto {
+    margin-top: 0.5rem;
+    font-style: italic;
+}
+
+/* Responsive Hero */
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 4rem 1rem 3rem;
+        min-height: 50vh;
+    }
+
+    .pixel-border-box {
+        padding: 2rem 1.5rem;
+    }
+
+    .title-line-1,
+    .title-line-2,
+    .title-line-3 {
+        font-size: 1.8rem;
+    }
+
+    .hero-subtitle {
+        font-size: 0.8rem;
+    }
+
+    .hero-btn-primary,
+    .hero-btn-secondary {
+        font-size: 0.6rem;
+        padding: 0.8rem 1.5rem;
+    }
+
+    .section-title {
+        font-size: 1.4rem;
+    }
+
+    .reviews-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .title-line-1,
+    .title-line-2,
+    .title-line-3 {
+        font-size: 1.4rem;
+    }
+
+    .hero-subtitle {
+        font-size: 0.7rem;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .hero-btn-primary,
+    .hero-btn-secondary {
+        font-size: 0.5rem;
+        padding: 0.7rem 1.2rem;
+        width: 100%;
+    }
+}

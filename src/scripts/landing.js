@@ -1,3 +1,65 @@
+// GSAP Hero Animation
+gsap.registerPlugin();
+
+// Hero Title Animation
+gsap.to('.title-line-1', {
+    opacity: 1,
+    y: 0,
+    duration: 0.8,
+    ease: 'power3.out',
+    delay: 0.3
+});
+
+gsap.to('.title-line-2', {
+    opacity: 1,
+    y: 0,
+    duration: 0.8,
+    ease: 'power3.out',
+    delay: 0.6
+});
+
+gsap.to('.title-line-3', {
+    opacity: 1,
+    y: 0,
+    duration: 0.8,
+    ease: 'power3.out',
+    delay: 0.9
+});
+
+// Hero Subtitle Animation
+gsap.to('.hero-subtitle', {
+    opacity: 1,
+    y: 0,
+    duration: 0.8,
+    ease: 'power3.out',
+    delay: 1.2
+});
+
+// Hero Buttons Animation
+gsap.to('.hero-buttons', {
+    opacity: 1,
+    y: 0,
+    duration: 0.8,
+    ease: 'power3.out',
+    delay: 1.5
+});
+
+// Pixel Stars Animation
+gsap.to('.pixel-star', {
+    opacity: 1,
+    duration: 0.5,
+    stagger: 0.2,
+    delay: 1.8
+});
+
+// Pixel Blocks Animation
+gsap.to('.pixel-block', {
+    opacity: 0.6,
+    duration: 0.5,
+    stagger: 0.15,
+    delay: 2
+});
+
 // Scroll Animation für Features
 const observerOptions = {
     threshold: 0.2,
