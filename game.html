@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="de">
 <head>
     <meta charset="UTF-8">
@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="./src/styles/modals.css">
     <link rel="stylesheet" href="./src/styles/dialogue.css">
     <link rel="stylesheet" href="./src/styles/inventory.css">
+    <link rel="stylesheet" href="./src/styles/ui-highlighting.css">
     <link rel="stylesheet" href="./src/styles/responsive.css">
 </head>
 <body>
@@ -46,32 +47,45 @@
 
                 <!-- Right: Action Buttons -->
                 <div class="top-nav-right">
-                    <button id="debug-reset" class="pixel-btn" title="Fortschritt zurücksetzen (Debug)">
-                        <span class="btn-emoji">🔄</span>
-                        <span class="btn-text">RESET</span>
+                    <button id="nav-toggle" class="pixel-btn nav-toggle" title="Menu">
+                        <span class="btn-emoji">|||</span>
+                        <span class="btn-text">MENU</span>
                     </button>
-                    <button id="questlog-btn" class="pixel-btn" title="Quest-Log [Q]">
-                        <span class="btn-emoji">📜</span>
-                        <span class="btn-text">MISS</span>
-                    </button>
-                    <button id="inventory-toggle-btn-nav" class="pixel-btn" title="Inventory [I]">
-                        <span class="btn-emoji">🎒</span>
-                        <span class="btn-text">INV</span>
-                    </button>
-                    <button id="hints-btn" class="pixel-btn" title="Hints öffnen [H]">
-                        <span class="btn-emoji">💡</span>
-                        <span class="btn-text">TIPS</span>
-                        <span id="hints-badge" class="notification-badge hidden">!</span>
-                    </button>
-                    <button id="terminal-btn" class="pixel-btn" title="Terminal öffnen/schließen [ESC]">
-                        <span class="btn-emoji">⚡</span>
-                        <span class="btn-text">TERM</span>
-                    </button>
+                    <div class="top-nav-actions">
+                        <button id="debug-reset" class="pixel-btn" title="Fortschritt zuruecksetzen (Debug)">
+                            <span class="btn-emoji">R</span>
+                            <span class="btn-text">RESET</span>
+                        </button>
+                        <button id="level-reset" class="pixel-btn" title="Level-Zustand zuruecksetzen">
+                            <span class="btn-emoji">L</span>
+                            <span class="btn-text">RESET LVL</span>
+                        </button>
+                        <button id="quest-step-back" class="pixel-btn" title="Quest-Schritt zurueck">
+                            <span class="btn-emoji">&lt;</span>
+                            <span class="btn-text">STEP BACK</span>
+                        </button>
+                        <button id="questlog-btn" class="pixel-btn" title="Quest-Log [Q]">
+                            <span class="btn-emoji">Q</span>
+                            <span class="btn-text">MISS</span>
+                        </button>
+                        <button id="inventory-toggle-btn-nav" class="pixel-btn" title="Inventory [I]">
+                            <span class="btn-emoji">I</span>
+                            <span class="btn-text">INV</span>
+                        </button>
+                        <button id="hints-btn" class="pixel-btn" title="Hints oeffnen [H]">
+                            <span class="btn-emoji">H</span>
+                            <span class="btn-text">TIPS</span>
+                            <span id="hints-badge" class="notification-badge hidden">!</span>
+                        </button>
+                        <button id="terminal-btn" class="pixel-btn" title="Terminal oeffnen/schliessen [ESC]">
+                            <span class="btn-emoji">T</span>
+                            <span class="btn-text">TERM</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </nav>
-
-        <!-- LEFT FLOATING: Inventory Panel -->
+<!-- LEFT FLOATING: Inventory Panel -->
         <aside id="inventory-panel" class="inventory-panel">
             <div class="panel-header-compact">
                 <span class="panel-label">INVENTORY</span>
@@ -90,11 +104,11 @@
         <aside id="questlog-panel" class="questlog-panel closed">
             <div class="panel-header-compact">
                 <span class="panel-label">QUEST-LOG</span>
-                <button id="questlog-collapse-btn" class="collapse-btn">▶</button>
+                <button id="questlog-collapse-btn" class="collapse-btn">â–¶</button>
             </div>
             <div class="questlog-content">
                 <div id="questlog-container" class="questlog-container">
-                    <!-- Quests werden hier dynamisch eingefügt -->
+                    <!-- Quests werden hier dynamisch eingefÃ¼gt -->
                 </div>
             </div>
         </aside>
@@ -112,7 +126,7 @@
                         <span class="panel-title">ARRAY_OS v1.0</span>
                     </div>
                     <div class="header-right">
-                        <button id="close-terminal" class="icon-btn-small" title="Schließen [ESC]">✕</button>
+                        <button id="close-terminal" class="icon-btn-small" title="SchlieÃŸen [ESC]">âœ•</button>
                     </div>
                 </div>
 
@@ -125,7 +139,7 @@
                                 RESET INPUT
                             </button>
                             <button id="execute-button" class="execute-btn-inline">
-                                CODE AUSFÜHREN <span class="btn-arrow">▶</span>
+                                CODE AUSFÃœHREN <span class="btn-arrow">â–¶</span>
                             </button>
                         </div>
                     </div>
@@ -149,8 +163,8 @@
         <div id="hint-overlay" class="modal-overlay hidden">
             <div class="modal-content hint-modal">
                 <div class="modal-header">
-                    <h2 class="modal-title">💡 HELP SYSTEM</h2>
-                    <button id="close-hints" class="icon-btn-small">✕</button>
+                    <h2 class="modal-title">ðŸ’¡ HELP SYSTEM</h2>
+                    <button id="close-hints" class="icon-btn-small">âœ•</button>
                 </div>
                 <div class="modal-body">
                     <div id="hint-container" class="hint-cards-container"></div>
@@ -173,13 +187,13 @@
 
                     <div class="dialogue-buttons">
                         <button id="dlg-btn-next" class="dialogue-button next">
-                            Weiter <span class="btn-icon">▼</span>
+                            Weiter <span class="btn-icon">â–¼</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- Close -->
-                <button id="dlg-btn-close" class="close-dialogue-btn">✕</button>
+                <button id="dlg-btn-close" class="close-dialogue-btn">âœ•</button>
             </div>
         </div>
 
@@ -188,3 +202,10 @@
    <script type="module" src="./src/main.js"></script>
 </body>
 </html>
+
+
+
+
+
+
+

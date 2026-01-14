@@ -187,11 +187,13 @@ export function detectChanges(before, after, gameState = null) {
   });
 
   // Handle unmatched removes: if item is removed but not added anywhere else, it goes to inventory
-  // This includes pop(), shift(), and manual removals
+  // Keep pop/shift operation types for quest validation
   finalMoves.forEach(move => {
     if ((move.operation === 'remove' || move.operation === 'pop' || move.operation === 'shift') && !move.to) {
       move.to = 'inventory';
-      move.operation = 'move';
+      if (move.operation === 'remove') {
+        move.operation = 'move';
+      }
     }
   });
 
@@ -297,6 +299,7 @@ export function validateChanges(itemMoves, codeContext) {
           validation.errors.push(`Container '${move.from}' not found in game state`);
         }
       } else {
+        move.originalFrom = move.from;
         // Single-item array: treat as world pickup
         move.from = 'world';
       }

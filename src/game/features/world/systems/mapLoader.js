@@ -254,9 +254,10 @@ function parseObjectProperties(obj, room) {
     //console.log(`[MapLoader] Parsing BOX object:`, obj);
   }
 
+  let itemsProp = null;
   if (obj.properties) {
     // Items parsen
-    const itemsProp = obj.properties.find(p => p.name === 'items');
+    itemsProp = obj.properties.find(p => p.name === 'items');
     if (itemsProp) {
       try {
         items = JSON.parse(itemsProp.value);
@@ -311,6 +312,8 @@ function parseObjectProperties(obj, room) {
     visible = visibleProp.value === true || visibleProp.value === 'true';
   }
 
+  const initialItems = itemsProp ? items.slice() : null;
+
   return {
     id: obj.id,
     objectId: objectId,
@@ -319,10 +322,13 @@ function parseObjectProperties(obj, room) {
     room: room,
     x: obj.x,
     y: finalY,
+    _initialX: obj.x,
+    _initialY: finalY,
     width: obj.width || 0,
     height: obj.height || 0,
     gid: obj.gid,
     items: items,
+    _initialItems: initialItems,
     removable: removable,
     interactable: interactable,
     parentObject: parentObject,

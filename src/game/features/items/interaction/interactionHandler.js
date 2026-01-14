@@ -32,7 +32,7 @@ export function handleInteraction() {
   // Prüfe ob Objekt eine Quest startet (z.B. Kleiderschrank, Bücherregal)
   const questTrigger = objects.find(o => !o.removable);
   if (questTrigger && state.questManager) {
-    const questStarted = state.questManager.startQuestByObject(questTrigger.id);
+    const questStarted = state.questManager.startQuestByObject(questTrigger.objectId || questTrigger.id);
     if (questStarted) {
       return; // Quest wurde gestartet, keine weitere Interaktion
     }

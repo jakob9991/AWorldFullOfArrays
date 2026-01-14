@@ -137,6 +137,7 @@ function drawTileLayer(layer, tileW, tileH, camera) {
 
 function drawObjectLayer(layer, tileW, tileH, camera) {
   layer.objects.forEach((obj) => {
+    if (!obj || obj.id === undefined) return;
     if (!obj.gid) return;
 
     // OPTIMIZED: Fast O(1) lookup instead of O(n) find

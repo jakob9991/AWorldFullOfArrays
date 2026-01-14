@@ -68,6 +68,15 @@
     gap: 8px;
 }
 
+.top-nav-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.nav-toggle {
+    display: none;
+}
+
 .pixel-btn {
     background: transparent;
     border: 2px solid rgba(255, 255, 255, 0.3);
@@ -143,6 +152,33 @@
 
     .top-nav-container {
         padding: 6px 10px;
+    }
+
+    .top-nav-right {
+        position: relative;
+    }
+
+    .nav-toggle {
+        display: flex;
+    }
+
+    .top-nav-actions {
+        display: none;
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        flex-direction: column;
+        gap: 6px;
+        padding: 6px;
+        background: rgba(0, 0, 0, 0.85);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+        z-index: 2;
+    }
+
+    .top-nav-right.open .top-nav-actions,
+    .top-nav-actions.open {
+        display: flex;
     }
 
     .pixel-btn {

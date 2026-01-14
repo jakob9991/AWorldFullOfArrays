@@ -62,8 +62,13 @@ async function executeItemMove(move, codeContext) {
       animatingItems.delete(itemObject.objectId);
       return;
     }
-    // Position already set in codeRunner.js before animation call
-    console.log(`[VisualItemMover] Item should already be at PLAYER position: (${itemObject.x}, ${itemObject.y})`);
+    if (move.startX !== undefined && move.startY !== undefined) {
+      itemObject.x = move.startX;
+      itemObject.y = move.startY;
+    } else {
+      itemObject.x = state.adam.x + state.adam.width / 2;
+      itemObject.y = state.adam.y + state.adam.height / 2;
+    }
   } else if (move.from && move.from !== 'inventory') {
     // Check if source is a drop zone
     if (codeContext.isDropZone && codeContext.isDropZone(move.from)) {
@@ -126,8 +131,10 @@ async function executeItemMove(move, codeContext) {
       animatingItems.delete(itemObject.objectId);
       return;
     }
-    targetX = targetContainer.x + targetContainer.width / 2;
-    targetY = targetContainer.y + targetContainer.height / 2;
+    const itemW = itemObject.width || state.mapData?.tilewidth || 32;
+    const itemH = itemObject.height || state.mapData?.tileheight || 32;
+    targetX = targetContainer.x + targetContainer.width / 2 - itemW / 2;
+    targetY = targetContainer.y + targetContainer.height / 2 - itemH / 2;
     console.log(`[VisualItemMover] Target is FURNITURE: (${targetX}, ${targetY})`);
   } else {
     // Just removing from container (no target)

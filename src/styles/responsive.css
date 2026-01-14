@@ -19,6 +19,26 @@
         border-width: 3px;
     }
 
+    /* Code Editor (new layout) */
+    .right-sidebar {
+        width: 420px;
+        max-width: calc(100vw - 320px);
+        max-height: 60vh;
+    }
+
+    .code-panel {
+        min-height: 320px;
+        max-height: 60vh;
+    }
+
+    .output-console {
+        font-size: 10px;
+    }
+
+    .cm-editor {
+        font-size: 12px;
+    }
+
     /* Code Editor */
     .code-editor-panel {
         width: 90%;
@@ -61,6 +81,46 @@
         padding: 4px;
         font-size: 6px;
         border-width: 2px;
+    }
+
+    /* Code Editor (new layout) */
+    .right-sidebar {
+        width: 100%;
+        left: 0;
+        right: 0;
+        bottom: 10px;
+        max-height: 50vh;
+    }
+
+    .code-panel {
+        min-height: 240px;
+        max-height: 50vh;
+    }
+
+    .code-panel-header {
+        display: none;
+    }
+
+    .section-label {
+        font-size: 6px;
+    }
+
+    .output-console {
+        font-size: 9px;
+        max-height: 70px;
+    }
+
+    .cm-editor {
+        font-size: 11px;
+    }
+
+    .static-line-numbers {
+        width: 32px;
+        font-size: 11px;
+    }
+
+    .cm-scroller {
+        padding-left: 32px;
     }
 
     /* Code Editor */
@@ -154,6 +214,37 @@
         width: 100%;
         max-height: 30vh;
     }
+
+    .right-sidebar {
+        width: 100%;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        max-height: 45vh;
+    }
+
+    .code-panel {
+        min-height: 220px;
+        max-height: 45vh;
+    }
+
+    .output-console {
+        font-size: 8px;
+        max-height: 60px;
+    }
+
+    .cm-editor {
+        font-size: 10px;
+    }
+
+    .static-line-numbers {
+        width: 28px;
+        font-size: 10px;
+    }
+
+    .cm-scroller {
+        padding-left: 28px;
+    }
 }
 
 /* Landscape orientation check (short viewports) */
@@ -170,6 +261,19 @@
 
     .code-editor-console {
         height: 40px;
+    }
+
+    .right-sidebar {
+        max-height: 40vh;
+    }
+
+    .code-panel {
+        max-height: 40vh;
+        min-height: 200px;
+    }
+
+    .output-console {
+        max-height: 50px;
     }
 
     .hint-panel {

@@ -3,465 +3,526 @@
   "level": 1,
   "quests": [
     {
-      "id": "quest_01_awakening",
-      "name": "Erinnerungs-Wiederherstellungsprotokoll",
-      "description": "Systeminitialisierung... Lerne die Grundlagen.",
+      "id": "quest_01_tutorial",
+      "name": "System Initialisierung",
+      "description": "Lerne die Grundlagen des ARRAY_OS.",
       "triggerObjectId": null,
       "autoStart": true,
       "phases": [
         {
           "type": "dialogue",
-          "dialogueId": "aria_intro_awakening",
-          "objective": "Höre Aria zu",
+          "dialogueId": "aria_intro",
+          "objective": "Hoere ARIA zu",
           "autoComplete": true
         },
         {
+          "type": "movement_tutorial",
+          "dialogueId": "aria_explain_movement",
+          "objective": "Lerne die Steuerung (W A S D)"
+        },
+        {
           "type": "dialogue",
-          "dialogueId": "aria_explain_inventory_and_scanner",
-          "objective": "Lerne über Inventar und Scanner",
+          "dialogueId": "aria_explain_arrays",
+          "objective": "Verstehe was Arrays sind",
           "autoComplete": true
         },
         {
-          "type": "scan_objects",
-          "objective": "Scanne 5 verschiedene Objekte",
-          "requiredScans": 5,
-          "hintDialogueId": "aria_hint_look_around"
+          "type": "ui_highlight",
+          "target": "#questlog-panel",
+          "dialogueId": "aria_explain_questlog",
+          "objective": "Quest-Log kennenlernen",
+          "autoComplete": true
         },
         {
-          "type": "dialogue",
-          "dialogueId": "aria_success_scanning",
-          "objective": "Höre Aria zu",
+          "type": "open_panel",
+          "panel": "terminal",
+          "dialogueId": "aria_explain_terminal",
+          "objective": "Terminal oeffnen",
+          "autoComplete": true
+        },
+        {
+          "type": "ui_highlight",
+          "target": "#bottom-panel",
+          "dialogueId": "aria_explain_scanner",
+          "objective": "Scanner kennenlernen",
+          "autoComplete": true
+        },
+        {
+          "type": "ui_highlight",
+          "target": "#execute-button",
+          "dialogueId": "aria_explain_execute",
+          "objective": "Code ausfuehren lernen",
           "autoComplete": true
         }
       ],
-      "nextQuestId": "quest_02_first_memory",
+      "nextQuestId": "quest_02_first_scan",
       "reward": null
     },
     {
-      "id": "quest_02_first_memory",
-      "name": "Erstes Erinnerungsfragment",
-      "description": "Greife auf den Frühstückstisch zu, um deine erste Erinnerung wiederherzustellen.",
-      "triggerObjectId": "bedroom01_table_02",
+      "id": "quest_02_first_scan",
+      "name": "Erstes Scannen",
+      "description": "Scanne die Kommode und lerne console.log.",
+      "triggerObjectId": null,
       "phases": [
         {
-          "type": "wait_for_interaction",
-          "objectId": "bedroom01_table_02",
-          "objective": "Untersuche den Frühstückstisch",
-          "hintDialogueId": "aria_hint_table_left"
+          "type": "dialogue",
+          "dialogueId": "aria_goto_kommode",
+          "autoComplete": true
+        },
+        {
+          "type": "wait_for_scan",
+          "objectId": "bedroom01_wardrobe_01",
+          "objective": "Laufe zur Kommode"
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_intro_breakfast_memory",
+          "dialogueId": "aria_scanned_kommode",
+          "autoComplete": true
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_explain_console_log",
           "autoComplete": true
         },
         {
           "type": "code_challenge",
-          "challengeType": "fill-blank",
-         "objectId": "bedroom01_table_02",
-          "objective": "Greife auf das erste Array-Element zu",
-          "codeTemplate": "// Zugriff auf deine erste Erinnerung\n// Das erste Element in einem Array hat Index 0\n\nconsole.log(tisch[_]);",
-          "expectedOutput": "kuchen",
+          "challengeType": "full-code",
+          "objectId": "bedroom01_wardrobe_01",
+          "objective": "Gib das Array aus mit console.log(kommode)",
+          "codeTemplate": "// Gib das Array in der Konsole aus\n\n",
+          "expectedOutput": "[\"socken\",\"pasta\"]",
           "hints": {
             "level1": {
-              "text": "Arrays nutzen Null-basierte Indizierung. Das erste Element ist nicht #1, sondern #0!",
-              "revealAfter": 15000,
+              "text": "console.log() gibt Werte in der Konsole aus.",
+              "revealAfter": 10000,
               "type": "conceptual"
             },
             "level2": {
-              "text": "Nutze eckige Klammern mit dem Index: arrayName[0]. Der gescannte Tisch heißt 'tisch'.",
-              "revealAfter": 30000,
+              "text": "Schreibe: console.log(kommode)",
+              "revealAfter": 20000,
               "type": "syntax"
             },
             "level3": {
-              "text": "Tipp: Das erste Element hat Index 0. Ersetze _ mit 0.",
-              "revealAfter": 45000,
+              "text": "Tipp: Das Array heisst 'kommode' - gib es direkt aus.",
+              "revealAfter": 30000,
               "type": "example"
             }
-          },
-          "teachingMoment": {
-            "dialogueId": "aria_teach_indexing"
           }
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_success_first_memory",
+          "dialogueId": "aria_console_log_success",
+          "autoComplete": true
+        },
+        {
+          "type": "wait_for_button_click",
+          "buttonId": "reset-input",
+          "dialogueId": "aria_explain_reset",
+          "objective": "Klicke auf Reset Input"
+        }
+      ],
+      "nextQuestId": "quest_03_tips_inventory",
+      "reward": null
+    },
+    {
+      "id": "quest_03_tips_inventory",
+      "name": "Tipps und Inventar",
+      "description": "Lerne die Hilfe-Systeme kennen.",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "ui_highlight",
+          "target": "#hints-btn",
+          "dialogueId": "aria_explain_tips",
+          "objective": "Tipps-System kennenlernen",
+          "autoComplete": true
+        },
+        {
+          "type": "open_panel",
+          "panel": "inventory",
+          "highlight": false,
+          "autoComplete": true
+        },
+        {
+          "type": "ui_highlight",
+          "target": "#inventory-panel",
+          "dialogueId": "aria_explain_inventory",
+          "objective": "Inventar kennenlernen",
           "autoComplete": true
         }
       ],
-      "nextQuestId": "quest_03_counting_memories",
-      "reward": {
-        "unlockedFeature": "memory_access"
-      },
-      "completionDialogueId": "aria_quest_02_complete"
+      "nextQuestId": "quest_04_pop_method",
+      "reward": null
     },
     {
-      "id": "quest_03_counting_memories",
-      "name": "Erinnerungsfragmente zählen",
-      "description": "Wie viele Erinnerungen sind in diesem Behälter gespeichert?",
-      "triggerObjectId": "bedroom01_table_03",
+      "id": "quest_04_pop_method",
+      "name": "Erste Methode: pop()",
+      "description": "Lerne wie man Elemente aus Arrays entfernt.",
+      "triggerObjectId": null,
       "phases": [
         {
-          "type": "wait_for_interaction",
-          "objectId": "bedroom01_table_03",
-          "objective": "Untersuche die Leseecke",
-          "hintDialogueId": "aria_hint_table_right"
-        },
-        {
           "type": "dialogue",
-          "dialogueId": "aria_intro_reading_memory",
+          "dialogueId": "aria_explain_pop",
           "autoComplete": true
         },
         {
-          "type": "code_challenge",
-          "challengeType": "predict-output",
-          "objective": "Bestimme die Array-Länge",
-          "codeTemplate": "// Vorhersage: Was wird ausgegeben?\nconsole.log(tisch.length);\n\n// Schreibe deine Vorhersage als Kommentar:\n// Prediction: ",
-          "expectedOutput": "2",
-          "hints": {
-            "level1": {
-              "text": "Die .length Eigenschaft gibt die Anzahl der Elemente in einem Array zurück. Schau dir den Tisch im Scanner an!",
-              "revealAfter": 15000,
-              "type": "conceptual"
-            },
-            "level2": {
-              "text": "Zähle die Elemente im gescannten Array. Wie viele Items siehst du?",
-              "revealAfter": 30000,
-              "type": "syntax"
-            },
-            "level3": {
-              "text": "Tipp: Nutze den Code Editor - wie viele Items sind im tisch-Array?",
-              "revealAfter": 45000,
-              "type": "example"
-            }
-          },
-          "teachingMoment": {
-            "dialogueId": "aria_teach_length"
-          }
+          "type": "wait_for_scan",
+          "objectId": "bedroom01_wardrobe_01",
+          "objective": "Gehe zur Kommode"
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_success_counting",
-          "autoComplete": true
-        }
-      ],
-      "nextQuestId": "quest_04_building_collection",
-      "reward": null,
-      "completionDialogueId": "aria_quest_03_complete"
-    },
-    {
-      "id": "quest_04_building_collection",
-      "name": "Erinnerungssammlungen erstellen",
-      "description": "Lerne, neue Erinnerungen mit Code zum Kleiderschrank hinzuzufügen.",
-      "triggerObjectId": "bedroom01_wardrobe_02",
-      "phases": [
-        {
-          "type": "wait_for_interaction",
-          "objectId": "bedroom01_wardrobe_02",
-          "objective": "Untersuche den großen Kleiderschrank",
-          "hintDialogueId": "aria_hint_wardrobe_big"
-        },
-        {
-          "type": "dialogue",
-          "dialogueId": "aria_intro_empty_storage",
-          "autoComplete": true
-        },
-        {
-          "type": "collect_item",
-          "objectId": "bedroom01_box_01",
-          "objective": "Sammle die Box ein",
-          "hintDialogueId": "aria_hint_collect_box"
-        },
-        {
-          "type": "dialogue",
-          "dialogueId": "aria_explain_push_method",
+          "dialogueId": "aria_teach_pop_syntax",
           "autoComplete": true
         },
         {
           "type": "array_manipulation",
-          "objective": "Füge die Box zum Schrank mit .push() hinzu",
-          "objectId": "bedroom01_wardrobe_02",
-          "targetContainer": "schrank",
-          "targetItem": "box",
-          "operation": "push",
-          "hints": {
-            "level1": {
-              "text": ".push() fügt ein Element ans Ende eines Arrays hinzu. Schau dir den Schrank im Scanner an - er ist ein Array!",
-              "revealAfter": 15000,
-              "type": "conceptual"
-            },
-            "level2": {
-              "text": "Die Syntax ist: arrayName.push(\"ItemName\") - Laufe zum Schrank und schau dir den Namen im Code Editor an.",
-              "revealAfter": 30000,
-              "type": "syntax"
-            },
-            "level3": {
-              "text": "Tipp: Das Item in deinem Inventar heißt genau so wie im Scanner angezeigt. Nutze den gleichen Namen mit .push()",
-              "revealAfter": 45000,
-              "type": "example"
-            }
-          },
-          "teachingMoment": {
-            "dialogueId": "aria_teach_push"
-          }
-        },
-        {
-          "type": "dialogue",
-          "dialogueId": "aria_success_building",
-          "autoComplete": true
-        }
-      ],
-      "nextQuestId": "quest_05_removing_corruption",
-      "reward": null,
-      "completionDialogueId": "aria_quest_04_complete"
-    },
-    {
-      "id": "quest_05_removing_corruption",
-      "name": "Beschädigte Daten entfernen",
-      "description": "In der Kommode sind beschädigte Daten. Entferne sie.",
-      "triggerObjectId": "bedroom01_wardrobe_01",
-      "phases": [
-        {
-          "type": "wait_for_interaction",
-          "objectId": "bedroom01_wardrobe_01",
-          "objective": "Untersuche die kleine Kommode",
-          "hintDialogueId": "aria_hint_wardrobe_small"
-        },
-        {
-          "type": "dialogue",
-          "dialogueId": "aria_intro_corrupted_data",
-          "autoComplete": true
-        },
-        {
-          "type": "code_challenge",
-          "challengeType": "fill-blank",
-          "objectId": "bedroom01_wardrobe_01",
-          "objective": "Entferne korrupte Daten mit .pop()",
-          "codeTemplate": "// Entferne das letzte (korrupte) Element aus der Kommode\n// .pop() entfernt und gibt das letzte Element zurück\n\nlet entfernt = kommode.___();\nconsole.log(\"Entfernt: \" + entfernt);",
-          "expectedOutput": "Entfernt: pasta",
-          "hints": {
-            "level1": {
-              "text": ".pop() entfernt das letzte Element aus einem Array und gibt es zurück. Schau dir die Kommode im Scanner an!",
-              "revealAfter": 15000,
-              "type": "conceptual"
-            },
-            "level2": {
-              "text": "Die Syntax ist: arrayName.pop() - ohne Parameter! Das gescannte Array heißt 'kommode'.",
-              "revealAfter": 30000,
-              "type": "syntax"
-            },
-            "level3": {
-              "text": "Tipp: Ersetze ___ mit 'pop' - die Methode heißt genau so!",
-              "revealAfter": 45000,
-              "type": "example"
-            }
-          },
-          "teachingMoment": {
-            "dialogueId": "aria_teach_pop"
-          }
-        },
-        {
-          "type": "array_manipulation",
-          "objective": "Entferne die Pasta aus der Kommode",
+          "objective": "Entferne das letzte Element mit kommode.pop()",
           "objectId": "bedroom01_wardrobe_01",
           "targetContainer": "kommode",
           "targetItem": "pasta",
           "operation": "pop",
           "hints": {
             "level1": {
-              "text": "Nutze .pop() um das letzte Element aus dem Array zu entfernen. Die Pasta sollte verschwinden!",
-              "revealAfter": 15000,
+              "text": ".pop() entfernt das letzte Element eines Arrays.",
+              "revealAfter": 10000,
               "type": "conceptual"
             },
             "level2": {
-              "text": "Schreibe: kommode.pop() - das entfernt die Pasta aus der Kommode.",
-              "revealAfter": 30000,
+              "text": "Schreibe: kommode.pop()",
+              "revealAfter": 20000,
               "type": "syntax"
             },
             "level3": {
-              "text": "Führe den Code aus und prüfe ob die Pasta wirklich aus der Kommode entfernt wurde.",
-              "revealAfter": 45000,
+              "text": "Tipp: Keine Parameter noetig - einfach kommode.pop()",
+              "revealAfter": 30000,
               "type": "example"
             }
           }
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_success_cleaning",
+          "dialogueId": "aria_pop_success",
           "autoComplete": true
         }
       ],
-      "nextQuestId": "quest_06_priority_memories",
-      "reward": {
-        "item": "clean_memory_fragment"
-      },
-      "completionDialogueId": "aria_quest_05_complete"
+      "nextQuestId": "quest_05_push_method",
+      "reward": null
     },
     {
-      "id": "quest_06_priority_memories",
-      "name": "Prioritäts-Erinnerungen",
-      "description": "Lerne .unshift() - füge wichtige Erinnerungen an den ANFANG hinzu.",
+      "id": "quest_05_push_method",
+      "name": "Zweite Methode: push()",
+      "description": "Lerne wie man Elemente zu Arrays hinzufuegt.",
       "triggerObjectId": null,
       "phases": [
         {
           "type": "dialogue",
-          "dialogueId": "aria_intro_priority",
+          "dialogueId": "aria_explain_push",
           "autoComplete": true
         },
         {
-          "type": "collect_item",
-          "objectId": "bedroom01_paper_01",
-          "objective": "Sammle das Papier ein",
-          "hintDialogueId": "aria_hint_collect_paper"
-        },
-        {
-          "type": "code_challenge",
-          "challengeType": "full-code",
-          "objective": "Nutze .unshift() um das Papier an den ANFANG zu setzen",
-          "codeTemplate": "// Die Box ist bereits in der Schrank: [\"Box\"]\n// Papier ist im Inventar\n// Nutze .unshift() statt .push() um es an Index [0] zu setzen\n\n// Schreibe: schrank.unshift(\"Papier\")\n\n",
-          "expectedOutput": "",
-          "successCondition": {
-            "type": "array_starts_with",
-            "arrayName": "schrank",
-            "expectedItem": "Papier"
-          },
+          "type": "array_manipulation",
+          "objective": "Fuege pasta zurueck mit kommode.push('pasta')",
+          "objectId": "bedroom01_wardrobe_01",
+          "targetContainer": "kommode",
+          "targetItem": "pasta",
+          "operation": "push",
           "hints": {
             "level1": {
-              "text": ".unshift() fügt ein Element am ANFANG (Index 0) hinzu. Alle anderen rutschen nach rechts.",
-              "revealAfter": 15000,
+              "text": ".push() fuegt ein Element am Ende hinzu.",
+              "revealAfter": 10000,
               "type": "conceptual"
             },
             "level2": {
-              "text": "Syntax: arrayName.unshift(element) - genau wie push, aber am Anfang!",
-              "revealAfter": 30000,
+              "text": "Schreibe: kommode.push('pasta')",
+              "revealAfter": 20000,
               "type": "syntax"
             },
             "level3": {
-              "text": "Schreibe: schrank.unshift(\"Papier\")",
-              "revealAfter": 45000,
+              "text": "Tipp: Das Item 'pasta' aus dem Inventar als Parameter.",
+              "revealAfter": 30000,
               "type": "example"
             }
-          },
-          "teachingMoment": {
-            "dialogueId": "aria_teach_unshift"
           }
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_success_priority",
+          "dialogueId": "aria_push_success",
           "autoComplete": true
         }
       ],
-      "nextQuestId": "quest_07_processing_queue",
-      "reward": null,
-      "completionDialogueId": "aria_quest_06_complete"
+      "nextQuestId": "quest_06_explore",
+      "reward": null
     },
     {
-      "id": "quest_07_processing_queue",
-      "name": "Warteschlangen-Verarbeitung",
-      "description": "Lerne .shift() - verarbeite Erinnerungen in der Reihenfolge (FIFO).",
+      "id": "quest_06_explore",
+      "name": "Erkunde den Raum",
+      "description": "Scanne verschiedene Objekte.",
       "triggerObjectId": null,
       "phases": [
         {
           "type": "dialogue",
-          "dialogueId": "aria_intro_queue",
+          "dialogueId": "aria_scan_explore",
+          "autoComplete": true
+        },
+        {
+          "type": "scan_objects",
+          "objective": "Scanne 5 verschiedene Objekte",
+          "requiredScans": 5
+        }
+      ],
+      "nextQuestId": "quest_07_first_index",
+      "reward": null
+    },
+    {
+      "id": "quest_07_first_index",
+      "name": "Erster Zugriff",
+      "description": "Greife auf das erste Element zu.",
+      "triggerObjectId": "bedroom01_table_02",
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_goto_table",
+          "autoComplete": true
+        },
+        {
+          "type": "wait_for_scan",
+          "objectId": "bedroom01_table_02",
+          "objective": "Gehe zum Tisch"
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_explain_first_index",
           "autoComplete": true
         },
         {
           "type": "code_challenge",
           "challengeType": "full-code",
-          "objective": "Nutze .shift() um die erste Erinnerung zu verarbeiten",
-          "codeTemplate": "// Schrank aktuell: [\"Papier\", \"Box\"]\n// .shift() entfernt und GIBT das ERSTE Element zurück\n\n// Schreibe:\n// let processed = schrank.shift();\n// console.log(\"Verarbeitet: \" + processed);\n\n",
-          "expectedOutput": "Verarbeitet: Papier",
+          "objectId": "bedroom01_table_02",
+          "objective": "Gib das erste Element aus mit console.log(tisch[0])",
+          "codeTemplate": "// Greife auf das erste Element zu\n\n",
+          "expectedOutput": "kuchen",
           "hints": {
             "level1": {
-              "text": ".shift() ist das Gegenteil von .unshift(). Es entfernt das ERSTE Element und gibt es zurück.",
-              "revealAfter": 15000,
+              "text": "Das erste Element liegt bei Index 0.",
+              "revealAfter": 10000,
               "type": "conceptual"
             },
             "level2": {
-              "text": "Syntax: let removed = arrayName.shift() - keine Parameter!",
-              "revealAfter": 30000,
+              "text": "Schreibe: console.log(tisch[0])",
+              "revealAfter": 20000,
               "type": "syntax"
             },
             "level3": {
-              "text": "let processed = schrank.shift();",
-              "revealAfter": 45000,
+              "text": "Tipp: Das erste Element ist 'kuchen'.",
+              "revealAfter": 30000,
               "type": "example"
             }
-          },
-          "teachingMoment": {
-            "dialogueId": "aria_teach_shift"
           }
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_success_queue",
+          "dialogueId": "aria_first_index_success",
           "autoComplete": true
         }
       ],
-      "nextQuestId": "quest_08_memory_validation",
-      "reward": null,
-      "completionDialogueId": "aria_quest_07_complete"
+      "nextQuestId": "quest_07_length",
+      "reward": null
     },
     {
-      "id": "quest_08_memory_validation",
-      "name": "Erinnerungs-Validierungsprotokoll",
-      "description": "Sammle alle verstreuten Gegenstände ein und validiere das Inventar.",
-      "triggerObjectId": null,
+      "id": "quest_07_length",
+      "name": "Array-Laenge",
+      "description": "Lerne die .length Eigenschaft.",
+      "triggerObjectId": "bedroom01_table_02",
       "phases": [
         {
           "type": "dialogue",
-          "dialogueId": "aria_intro_final_task",
+          "dialogueId": "aria_goto_table",
           "autoComplete": true
         },
         {
-          "type": "collect_item",
-          "objectId": "bedroom01_pen_01",
-          "objective": "Sammle den Stift ein",
-          "hintDialogueId": "aria_hint_collect_pen"
-        },
-        {
-          "type": "collect_item",
-          "objectId": "bedroom01_paper_01",
-          "objective": "Sammle das Papier ein",
-          "hintDialogueId": "aria_hint_collect_paper"
-        },
-        {
-          "type": "collect_item",
-          "objectId": "bedroom01_coatHook_01",
-          "objective": "Sammle den Kleiderhaken ein",
-          "hintDialogueId": "aria_hint_collect_hook"
+          "type": "wait_for_scan",
+          "objectId": "bedroom01_table_02",
+          "objective": "Gehe zum Tisch"
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_explain_validation",
+          "dialogueId": "aria_explain_length",
           "autoComplete": true
         },
         {
           "type": "code_challenge",
           "challengeType": "full-code",
-          "objective": "Validiere das Inventar",
-          "codeTemplate": "// Finale Erinnerungs-Validierung\nlet inventar = [\"Stift\", \"Papier\", \"Haken\"];\nlet benoetigteAnzahl = 3;\n\n// Schreibe eine Validierung:\n// Wenn inventar.length === benoetigteAnzahl,\n// dann console.log(\"Vollstaendig!\")\n// sonst console.log(\"Unvollstaendig!\")\n\n",
-          "expectedOutput": "Vollstaendig!",
+          "objectId": "bedroom01_table_02",
+          "objective": "Gib die Laenge aus mit console.log(tisch.length)",
+          "codeTemplate": "// Wie viele Elemente hat das Array?\n\n",
+          "expectedOutput": "2",
           "hints": {
             "level1": {
-              "text": "Der === Operator prüft auf exakte Gleichheit. Nutze if/else um zwei Fälle zu unterscheiden.",
-              "revealAfter": 15000,
+              "text": ".length gibt die Anzahl der Elemente zurueck.",
+              "revealAfter": 10000,
               "type": "conceptual"
             },
             "level2": {
-              "text": "Syntax: if (bedingung) { ... } else { ... }",
-              "revealAfter": 30000,
+              "text": "Schreibe: console.log(tisch.length)",
+              "revealAfter": 20000,
               "type": "syntax"
             },
             "level3": {
-              "text": "if (inventar.length === benoetigteAnzahl) {\n  console.log(\"Vollstaendig!\");\n} else {\n  console.log(\"Unvollstaendig!\");\n}",
-              "revealAfter": 45000,
+              "text": "Tipp: Der Tisch heisst 'tisch' im Code.",
+              "revealAfter": 30000,
               "type": "example"
             }
-          },
-          "teachingMoment": {
-            "dialogueId": "aria_teach_comparison"
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_length_success",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_08_index_access",
+      "reward": null
+    },
+    {
+      "id": "quest_08_index_access",
+      "name": "Element-Zugriff",
+      "description": "Lerne auf einzelne Elemente zuzugreifen.",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_explain_index",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "challengeType": "full-code",
+          "objectId": "bedroom01_table_02",
+          "objective": "Greife auf das letzte Element zu",
+          "codeTemplate": "// Gib das letzte Element aus\n// Arrays starten bei 0!\n\n",
+          "expectedOutput": "stift",
+          "hints": {
+            "level1": {
+              "text": "Das letzte Element ist bei Index (length - 1).",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: console.log(tisch[tisch.length - 1])",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Tipp: Bei 2 Elementen ist das letzte bei Index 1.",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_index_success",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_09_box",
+      "reward": null
+    },
+    {
+      "id": "quest_09_box",
+      "name": "Die Box",
+      "description": "Sammle die Box auf.",
+      "triggerObjectId": "bedroom01_box_01",
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_box_final_test",
+          "autoComplete": true
+        },
+        {
+          "type": "wait_for_scan",
+          "objectId": "bedroom01_box_01",
+          "objective": "Finde die Box"
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_explain_box",
+          "autoComplete": true
+        },
+        {
+          "type": "array_manipulation",
+          "objective": "Entferne die Box mit box.pop()",
+          "objectId": "bedroom01_box_01",
+          "targetContainer": "box",
+          "targetItem": "box",
+          "operation": "pop",
+          "hints": {
+            "level1": {
+              "text": "Nutze .pop() um das Element zu entfernen.",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: box.pop()",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Das Array loest sich auf wenn es leer ist.",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_box_collected",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_10_final",
+      "reward": null
+    },
+    {
+      "id": "quest_10_final",
+      "name": "Finale Aufgabe",
+      "description": "Platziere die Box im Schrank.",
+      "triggerObjectId": "bedroom01_wardrobe_02",
+      "phases": [
+        {
+          "type": "wait_for_scan",
+          "objectId": "bedroom01_wardrobe_02",
+          "objective": "Gehe zum grossen Schrank"
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_explain_push_schrank",
+          "autoComplete": true
+        },
+        {
+          "type": "array_manipulation",
+          "objective": "Fuege die Box hinzu mit schrank.push('box')",
+          "objectId": "bedroom01_wardrobe_02",
+          "targetContainer": "schrank",
+          "targetItem": "box",
+          "operation": "push",
+          "hints": {
+            "level1": {
+              "text": "Nutze .push() um Elemente hinzuzufuegen.",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: schrank.push('box')",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Die Box aus dem Inventar kommt in den Schrank.",
+              "revealAfter": 30000,
+              "type": "example"
+            }
           }
         },
         {
@@ -472,10 +533,9 @@
       ],
       "nextQuestId": null,
       "reward": {
-        "unlockedFeature": "level_2_access",
-        "item": "complete_childhood_memory"
+        "unlockedFeature": "level_2_access"
       },
-      "completionDialogueId": "aria_bedroom_finished"
+      "completionDialogueId": "aria_level_complete"
     }
   ]
 }

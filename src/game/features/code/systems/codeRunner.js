@@ -6,6 +6,7 @@ import { applyVisualChanges } from '../../items/render/VisualItemMover.js';
 
 let executeHandler = null;
 let executeButton = null;
+let keyboardHandler = null;
 
 export function setupCodeRunner(editorManager, executeButtonId = 'execute-button') {
   cleanupCodeRunner();
@@ -17,6 +18,11 @@ export function setupCodeRunner(editorManager, executeButtonId = 'execute-button
   executeButton = executeBtn;
 
   executeHandler = () => {
+    if (state.dialogueManager?.isShowing) {
+      setOutput(outputBox, ['Bitte beende zuerst den Dialog, bevor du Code ausfuehrst.'], 'error');
+      state.audioManager?.playSoundEffect('error');
+      return;
+    }
     // IMPORTANT: Only execute user code (no header / scanned variables)
     const code = editorManager.getUserCode();
     const challengeType = editorManager.getChallengeType();
@@ -32,14 +38,27 @@ export function setupCodeRunner(editorManager, executeButtonId = 'execute-button
   };
 
   executeBtn.addEventListener('click', executeHandler);
+
+  // Strg+Enter Shortcut fuer Code-Ausfuehrung
+  keyboardHandler = (e) => {
+    if (e.ctrlKey && e.key === 'Enter') {
+      e.preventDefault();
+      executeHandler();
+    }
+  };
+  document.addEventListener('keydown', keyboardHandler);
 }
 
 export function cleanupCodeRunner() {
   if (executeHandler && executeButton) {
     executeButton.removeEventListener('click', executeHandler);
   }
+  if (keyboardHandler) {
+    document.removeEventListener('keydown', keyboardHandler);
+  }
   executeHandler = null;
   executeButton = null;
+  keyboardHandler = null;
 }
 
 /**
@@ -159,6 +178,8 @@ function applyMovesToGameState(validMoves, context, outputLog) {
         itemObject.x = state.adam.x + state.adam.width / 2;
         itemObject.y = state.adam.y + state.adam.height / 2;
         itemObject.visible = true;
+        move.startX = itemObject.x;
+        move.startY = itemObject.y;
       }
     }
 
@@ -181,7 +202,8 @@ function applyMovesToGameState(validMoves, context, outputLog) {
     }
 
     if (moved && state.questManager) {
-      const affectedContainer = move.to !== 'inventory' ? move.to : move.from;
+      const questSource = move.originalFrom || move.from;
+      const affectedContainer = move.to !== 'inventory' ? move.to : questSource;
       if (affectedContainer && affectedContainer !== 'inventory' && affectedContainer !== 'world') {
         state.questManager.onArrayChange(affectedContainer, move.item, move.operation);
       }
@@ -218,24 +240,38 @@ function applyMovesToGameState(validMoves, context, outputLog) {
 
           const targetItemId = currentPhase.targetItem; // e.g., "box"
           const targetItemObject = state.codeContext.resolveItemToObject(targetItemId);
+          const operation = currentPhase.operation; // 'push', 'pop', 'shift', 'unshift'
+
+          // Try to validate using item object ID, or fallback to checking validMoves
+          let validationPassed = false;
 
           if (targetItemObject) {
+            // Primary validation: check if item object ID is in container
             const isInContainer = itemsArray.includes(targetItemObject.objectId);
-            const operation = currentPhase.operation; // 'push', 'pop', 'shift', 'unshift'
-
-            // For 'push'/'unshift': item should BE in container
-            // For 'pop'/'shift': item should NOT BE in container anymore
-            let validationPassed = false;
 
             if (operation === 'push' || operation === 'unshift') {
               validationPassed = isInContainer;
             } else if (operation === 'pop' || operation === 'shift') {
               validationPassed = !isInContainer;
             }
+          } else {
+            // Fallback: Check if validMoves contains a move matching the expected operation
+            // This handles cases where item is not in itemNameToObjectMap (e.g., box = ["box"])
+            const matchingMove = validMoves.find(move => {
+              const itemNameMatches = move.item?.toLowerCase() === targetItemId?.toLowerCase();
+              const operationMatches = move.operation === operation;
+              const containerMatches = move.from === currentPhase.targetContainer ||
+                                       move.from === targetItemId; // Self-referential arrays like box = ["box"]
+              return itemNameMatches && operationMatches && containerMatches;
+            });
 
-            if (validationPassed) {
-              state.questManager.onArrayManipulationValidated(currentPhase.objectId, targetItemId, operation);
+            if (matchingMove) {
+              validationPassed = true;
             }
+          }
+
+          if (validationPassed) {
+            state.questManager.onArrayManipulationValidated(currentPhase.objectId, targetItemId, operation);
           }
         }
       }
@@ -257,6 +293,8 @@ function refreshEditorDeclarations(editorManager) {
 }
 
 function finishOutput(editorManager, outputBox, outputLog) {
+  editorManager.showEditor?.();
+
   if (outputLog.length === 0) {
     setOutput(outputBox, ['Keine Ausgabe. Nutze console.log um Ergebnisse zu sehen.']);
   } else {
@@ -273,6 +311,7 @@ function finishOutput(editorManager, outputBox, outputLog) {
   if (hasMatch) {
     setOutput(outputBox, outputLog, 'success');
     editorManager.markSuccess();
+    editorManager.showEditor?.();
     return;
   }
 

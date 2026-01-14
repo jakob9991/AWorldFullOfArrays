@@ -87,7 +87,6 @@
     font-family: var(--font-code);
     color: rgba(255, 255, 255, 0.7);
     text-align: center;
-    text-transform: uppercase;
     letter-spacing: 0.5px;
     line-height: 1.2;
     max-width: 64px;

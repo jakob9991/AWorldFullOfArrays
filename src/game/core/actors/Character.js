@@ -1,4 +1,4 @@
-import { checkWallCollision } from "../utils/collision.js";
+﻿import { checkWallCollision } from "../utils/collision.js";
 import { SCALE } from "../constants/scale.js";
 import { state } from "../state/state.js";
 import { getPlayerDropZone } from "../../features/quests/interaction/dropZones.js";
@@ -9,39 +9,66 @@ export default class Character {
     this.x = x;
     this.y = y;
     this.width = 25;
-    this.height = 50; // Visuelle Höhe (für Rendering)
-    this.hitboxHeight = 15; // Nur die Füße für Kollision
+    this.height = 50; // Visuelle Hoehe (fuer Rendering)
+    this.hitboxHeight = 15; // Nur die Fuesse fuer Kollision
     this.hitboxOffsetY = 35; // Verschiebung der Hitbox nach unten
     this.speed = 120; // Pixels per second (previously 2 pixels per frame @ 60fps = 120px/s)
     this.direction = 3;
+    this.frameWidth = 16;
+    this.frameHeight = 32;
 
     // --- BILDER LADEN ---
     this.loaded = false;
     this.idleImage = new Image();
-    this.idleImage.src = 'src/assets/characters/Adam_idle_16x16.png';
+    this.idleImage.src = 'src/assets/characters/Adam_idle_anim_16x16.png';
     this.runImage = new Image();
     this.runImage.src = 'src/assets/characters/Adam_run_16x16.png';
+    this.phoneImage = new Image();
+    this.phoneImage.src = 'src/assets/characters/Adam_phone_16x16.png';
+    this.sitImage = new Image();
+    this.sitImage.src = 'src/assets/characters/Adam_sit3_16x16.png';
 
-    // Warten bis beide Bilder geladen sind
+    // Warten bis alle Bilder geladen sind
     let imagesLoaded = 0;
-    this._imageLoadHandler = () => {
+    const totalImages = 4;
+    this._imageLoadHandler = (type) => () => {
       imagesLoaded++;
-
-      if (imagesLoaded === 2) this.loaded = true;
+      this._setFramesFor(type);
+      if (imagesLoaded === totalImages) this.loaded = true;
     };
-    this.idleImage.onload = this._imageLoadHandler;
-    this.runImage.onload = this._imageLoadHandler;
+    this.idleImage.onload = this._imageLoadHandler('idle');
+    this.runImage.onload = this._imageLoadHandler('run');
+    this.phoneImage.onload = this._imageLoadHandler('phone');
+    this.sitImage.onload = this._imageLoadHandler('sit');
 
     // Error handlers to prevent leaks
-    this.idleImage.onerror = this._imageLoadHandler;
-    this.runImage.onerror = this._imageLoadHandler;
+    this.idleImage.onerror = this._imageLoadHandler('idle');
+    this.runImage.onerror = this._imageLoadHandler('run');
+    this.phoneImage.onerror = this._imageLoadHandler('phone');
+    this.sitImage.onerror = this._imageLoadHandler('sit');
 
     // --- ANIMATION ---
     this.isMoving = false;
     this.currentFrame = 0;
     this.frameTimer = 0;
-    this.frameSpeed = 0.12; // Seconds per frame (previously 7 frames @ 60fps ≈ 0.12s)
-    this.framesPerDirection = 6;
+    this.frameSpeed = 0.12; // Seconds per frame (previously 7 frames @ 60fps ~= 0.12s)
+    this.idleFrameSpeed = 0.18;
+    this.runFramesPerDirection = 6;
+    this.idleFramesPerDirection = 1;
+    this.phoneFramesPerDirection = 1;
+    this.sitFramesPerDirection = 1;
+    this.runDirections = 4;
+    this.idleDirections = 4;
+    this.phoneDirections = 1;
+    this.sitDirections = 1;
+    this.idleTime = 0;
+    this.idleTriggerTime = 2.5;
+    this.idleVariantChance = 0.8;
+    this.idleVariantMinDuration = 2;
+    this.idleVariantMaxDuration = 4;
+    this.idleMode = 'idle';
+    this.idleModeTimer = 0;
+    this.wasMoving = false;
   }
 
   update(keys, deltaTime = 1/60) {
@@ -51,17 +78,18 @@ export default class Character {
     let velocityX = 0;
     let velocityY = 0;
 
-    if (keys['w']) { velocityY = -this.speed * deltaTime; this.direction = 1; this.isMoving = true; }
-    if (keys['s']) { velocityY = this.speed * deltaTime; this.direction = 3; this.isMoving = true; }
-    if (keys['a']) { velocityX = -this.speed * deltaTime; this.direction = 2; this.isMoving = true; }
-    if (keys['d']) { velocityX = this.speed * deltaTime; this.direction = 0; this.isMoving = true; }
+    // WASD und Pfeiltasten fuer Bewegung
+    if (keys['w'] || keys['ArrowUp']) { velocityY = -this.speed * deltaTime; this.direction = 1; this.isMoving = true; }
+    if (keys['s'] || keys['ArrowDown']) { velocityY = this.speed * deltaTime; this.direction = 3; this.isMoving = true; }
+    if (keys['a'] || keys['ArrowLeft']) { velocityX = -this.speed * deltaTime; this.direction = 2; this.isMoving = true; }
+    if (keys['d'] || keys['ArrowRight']) { velocityX = this.speed * deltaTime; this.direction = 0; this.isMoving = true; }
 
     // Neue Position berechnen
     const newX = this.x + velocityX;
     const newY = this.y + velocityY;
 
-    // Kollisionsprüfung - X und Y separat prüfen für besseres Sliding
-    // Nutze nur die Füße für Kollision (hitboxOffsetY + hitboxHeight)
+    // Kollisionspruefung - X und Y separat pruefen fuer besseres Sliding
+    // Nutze nur die Fuesse fuer Kollision (hitboxOffsetY + hitboxHeight)
     if (!checkWallCollision(newX, this.y + this.hitboxOffsetY, this.width, this.hitboxHeight)) {
       this.x = newX;
     }
@@ -69,22 +97,51 @@ export default class Character {
       this.y = newY;
     }
 
-    // Animation berechnen (deltaTime-basiert)
+    // Idle variants when standing still
     if (this.isMoving) {
-      this.frameTimer += deltaTime;
-      if (this.frameTimer >= this.frameSpeed) {
-        this.frameTimer -= this.frameSpeed; // Subtract instead of reset to maintain accuracy
-        this.currentFrame++;
-        if (this.currentFrame >= this.framesPerDirection) {
+      this.idleTime = 0;
+      this.idleMode = 'idle';
+      this.idleModeTimer = 0;
+    } else {
+      this.idleTime += deltaTime;
+      if (this.idleMode !== 'idle') {
+        this.idleModeTimer -= deltaTime;
+        if (this.idleModeTimer <= 0) {
+          this.idleMode = 'idle';
           this.currentFrame = 0;
+          this.frameTimer = 0;
+        }
+      } else if (this.idleTime >= this.idleTriggerTime) {
+        if (Math.random() < this.idleVariantChance * deltaTime) {
+          this.idleMode = Math.random() < 0.5 ? 'phone' : 'sit';
+          this.idleModeTimer = this.idleVariantMinDuration
+            + Math.random() * (this.idleVariantMaxDuration - this.idleVariantMinDuration);
+          this.currentFrame = 0;
+          this.frameTimer = 0;
         }
       }
-    } else {
-      this.currentFrame = 0;
-      this.frameTimer = 0;
     }
 
-    // Prüfe ob Spieler auf Drop-Zone steht (automatisches Ablegen)
+    // Animation berechnen (deltaTime-basiert)
+    const framesPerDirection = this._getFramesPerDirection();
+    const frameSpeed = this.isMoving ? this.frameSpeed : this.idleFrameSpeed;
+
+    if (this.isMoving !== this.wasMoving) {
+      this.currentFrame = 0;
+      this.frameTimer = 0;
+      this.wasMoving = this.isMoving;
+    }
+
+    this.frameTimer += deltaTime;
+    if (this.frameTimer >= frameSpeed) {
+      this.frameTimer -= frameSpeed; // Subtract instead of reset to maintain accuracy
+      this.currentFrame++;
+      if (this.currentFrame >= framesPerDirection) {
+        this.currentFrame = 0;
+      }
+    }
+
+    // Pruefe ob Spieler auf Drop-Zone steht (automatisches Ablegen)
     this.checkDropZonePlacement();
   }
 
@@ -97,7 +154,7 @@ export default class Character {
     const dropZone = getPlayerDropZone(state.currentDropZones);
     if (!dropZone) return;
 
-    // Spieler steht auf einer Drop-Zone - prüfe ob er das richtige Item hat
+    // Spieler steht auf einer Drop-Zone - pruefe ob er das richtige Item hat
     const requiredItemIndex = state.inventory.indexOf(currentPhase.objectId);
     if (requiredItemIndex === -1) return;
 
@@ -145,38 +202,79 @@ export default class Character {
   draw(ctx) {
     if (!this.loaded) return;
 
-    const frameWidth = 16;
-    const frameHeight = 32;
-
     let imgToDraw;
     let srcX = 0;
     let srcY = 0;
 
     if (this.isMoving) {
       imgToDraw = this.runImage;
-      const totalFrameIndex =
-        (this.direction * this.framesPerDirection) + this.currentFrame;
-      srcX = totalFrameIndex * frameWidth;
+      const totalFrameIndex = this._getFrameIndex('run');
+      srcX = totalFrameIndex * this.frameWidth;
     } else {
-      imgToDraw = this.idleImage;
-      srcX = this.direction * frameWidth;
+      if (this.idleMode === 'phone') {
+        imgToDraw = this.phoneImage;
+        const totalFrameIndex = this._getFrameIndex('phone');
+        srcX = totalFrameIndex * this.frameWidth;
+      } else if (this.idleMode === 'sit') {
+        imgToDraw = this.sitImage;
+        const totalFrameIndex = this._getFrameIndex('sit');
+        srcX = totalFrameIndex * this.frameWidth;
+      } else {
+        imgToDraw = this.idleImage;
+        const totalFrameIndex = this._getFrameIndex('idle');
+        srcX = totalFrameIndex * this.frameWidth;
+      }
     }
 
     ctx.drawImage(
       imgToDraw,
-      srcX, srcY, frameWidth, frameHeight,
+      srcX, srcY, this.frameWidth, this.frameHeight,
       this.x, this.y, this.width, this.height
     );
+  }
 
-    // Debug: Hitbox visualisieren (nur die Füße)
-    ctx.strokeStyle = 'lime';
-    ctx.lineWidth = 2 / SCALE; // Anpassen an die Kamera-Skalierung
-    ctx.strokeRect(
-      this.x,
-      this.y + this.hitboxOffsetY,
-      this.width,
-      this.hitboxHeight
-    );
+  _setFramesFor(type) {
+    const image = this[`${type}Image`];
+    if (!image || !image.width) return;
+    const totalFrames = Math.floor(image.width / this.frameWidth);
+    let directions = 1;
+    let framesPerDirection = Math.max(1, totalFrames);
+
+    if (totalFrames >= 4 && totalFrames % 4 === 0) {
+      directions = 4;
+      framesPerDirection = Math.max(1, totalFrames / 4);
+    }
+
+    if (type === 'run') {
+      this.runFramesPerDirection = framesPerDirection;
+      this.runDirections = directions;
+    }
+    if (type === 'idle') {
+      this.idleFramesPerDirection = framesPerDirection;
+      this.idleDirections = directions;
+    }
+    if (type === 'phone') {
+      this.phoneFramesPerDirection = framesPerDirection;
+      this.phoneDirections = directions;
+    }
+    if (type === 'sit') {
+      this.sitFramesPerDirection = framesPerDirection;
+      this.sitDirections = directions;
+    }
+  }
+
+  _getFramesPerDirection() {
+    if (this.isMoving) return this.runFramesPerDirection;
+    if (this.idleMode === 'phone') return this.phoneFramesPerDirection;
+    if (this.idleMode === 'sit') return this.sitFramesPerDirection;
+    return this.idleFramesPerDirection;
+  }
+
+  _getFrameIndex(type) {
+    const directions = this[`${type}Directions`] || 1;
+    const framesPerDirection = this[`${type}FramesPerDirection`] || 1;
+    if (directions === 1) return this.currentFrame % framesPerDirection;
+    return (this.direction * framesPerDirection) + this.currentFrame;
   }
 
   dispose() {
@@ -191,6 +289,18 @@ export default class Character {
       this.runImage.onload = null;
       this.runImage.onerror = null;
       this.runImage.src = '';
+    }
+
+    if (this.phoneImage) {
+      this.phoneImage.onload = null;
+      this.phoneImage.onerror = null;
+      this.phoneImage.src = '';
+    }
+
+    if (this.sitImage) {
+      this.sitImage.onload = null;
+      this.sitImage.onerror = null;
+      this.sitImage.src = '';
     }
 
     this._imageLoadHandler = null;

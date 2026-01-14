@@ -2,6 +2,14 @@ import { state } from '../../../core/state/state.js';
 import { addItemToContainer, removeItemFromContainer } from './itemHelpers.js';
 import { saveWorldState } from '../../../core/state/worldStateStorage.js';
 
+function persistWorldState() {
+  if (state.worldStateManager) {
+    state.worldStateManager.saveWorldState(state, state.mapId);
+  } else {
+    saveWorldState();
+  }
+}
+
 function ensureItemObject(itemId) {
   if (!itemId) return null;
 
@@ -104,8 +112,8 @@ export function moveItem({ itemId, from, to, fromContainer, toContainer, positio
     const invIndex = state.inventory.indexOf(itemId);
     if (invIndex !== -1) {
       state.inventory.splice(invIndex, 1);
-      saveWorldState(); // Persist inventory change
     }
+    persistWorldState();
   }
 
   if (to === 'inventory') {
@@ -114,7 +122,7 @@ export function moveItem({ itemId, from, to, fromContainer, toContainer, positio
     if (!state.inventory.includes(itemId)) {
       state.inventory.push(itemId);
     }
-    saveWorldState(); // Persist inventory change
+    persistWorldState();
     return itemObject;
   }
 
@@ -127,6 +135,7 @@ export function moveItem({ itemId, from, to, fromContainer, toContainer, positio
     const itemH = itemObject.height || state.mapData?.tileheight || 32;
     itemObject.x = toContainer.x + toContainer.width / 2 - itemW / 2;
     itemObject.y = toContainer.y + toContainer.height / 2 - itemH / 2;
+    persistWorldState();
     return itemObject;
   }
 
@@ -136,6 +145,7 @@ export function moveItem({ itemId, from, to, fromContainer, toContainer, positio
     itemObject.x = position.x;
     itemObject.y = position.y;
     ensureRuntimeMapObject(itemObject, position);
+    persistWorldState();
     return itemObject;
   }
 

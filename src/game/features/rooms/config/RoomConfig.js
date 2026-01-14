@@ -35,8 +35,8 @@ export const RoomConfig = {
       id: 'hallway',
       name: 'Flur',
       objectPrefix: 'hallway_',
-      requiredLevel: 4,
-      doorId: null, // Kein eigener Eingang - wird durch andere Räume freigeschaltet
+      requiredLevel: 2,
+      doorId: null, // Kein eigener Eingang - wird durch andere Raeume freigeschaltet
       unlockMessage: 'Der Flur ist nun begehbar!',
       position: { x: 600, y: 1100 }
     },
@@ -143,3 +143,4 @@ export const LevelQuestMapping = {
   8: 'bedroom02',  // Level 8 = Schlafzimmer 2 Quests
   9: 'bedroom03'   // Level 9 = Schlafzimmer 3 Quests
 };
+

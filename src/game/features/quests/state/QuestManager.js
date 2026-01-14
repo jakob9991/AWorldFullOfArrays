@@ -1,6 +1,9 @@
 // src/game/QuestManager.js
 import { state } from '../../../core/state/state.js';
 import { calculateDropZonesForFurniture } from '../interaction/dropZones.js';
+import { showSpotlight, hideSpotlight } from '../../../../ui/UIHighlighting.js';
+import { updateArrayPanelIfNeeded } from '../../items/interaction/index.js';
+import { scanNearbyObjects, getObjectInFront } from '../../items/interaction/objectDetection.js';
 
 export default class QuestManager {
   constructor() {
@@ -247,8 +250,32 @@ export default class QuestManager {
         this.executeScanObjectsPhase(phase);
         break;
 
+      case 'wait_for_scan':
+        this.executeWaitForScanPhase(phase);
+        break;
+
       case 'array_manipulation':
         this.executeArrayManipulationPhase(phase);
+        break;
+
+      case 'ui_highlight':
+        this.executeUIHighlightPhase(phase);
+        break;
+
+      case 'open_panel':
+        this.executeOpenPanelPhase(phase);
+        break;
+
+      case 'keyboard_prompt':
+        this.executeKeyboardPromptPhase(phase);
+        break;
+
+      case 'wait_for_button_click':
+        this.executeWaitForButtonClickPhase(phase);
+        break;
+
+      case 'movement_tutorial':
+        this.executeMovementTutorialPhase(phase);
         break;
 
       default:
@@ -317,26 +344,18 @@ export default class QuestManager {
         hints: phase.hints || {},
         challengeType: phase.challengeType || 'fill-blank',
         readOnly: phase.readOnly || false,
+        maxUserLines: phase.maxUserLines,
         onSuccess: () => {
-          // Save quest code to the target furniture
-          if (targetFurnitureId && state.codeEditor) {
-            const questCode = state.codeEditor.getUserCode();
-            const context = state.codeContext ? state.codeContext.getExecutionContext() : {};
-            state.furnitureCodeManager.saveCodeForFurniture(targetFurnitureId, questCode, context);
-            console.log(`[QuestManager] Saved quest code to furniture: ${targetFurnitureId}`);
-          }
+      // Save quest code to the target furniture and keep it in the editor
+      if (targetFurnitureId && state.codeEditor) {
+        const questCode = state.codeEditor.getUserCode();
+        const context = state.codeContext ? state.codeContext.getExecutionContext() : {};
+        state.furnitureCodeManager.saveCodeForFurniture(targetFurnitureId, questCode, context);
+        state.codeEditor.setUserCode(questCode);
+        console.log(`[QuestManager] Saved quest code to furniture: ${targetFurnitureId}`);
+      }
 
-          // Restore previous furniture code (from CURRENT active furniture)
-          if (savedFurnitureCode) {
-            state.codeEditor.setUserCode(savedFurnitureCode);
-          } else {
-            state.codeEditor.setUserCode('');
-          }
-
-          // Auto-close terminal after successful code challenge
-          if (state.uiControls) {
-            state.uiControls.closeTerminal();
-          }
+          // Keep terminal open after code challenge (don't auto-close)
           this.completeCurrentPhase();
         }
       });
@@ -410,6 +429,19 @@ export default class QuestManager {
     }
 
     // Phase wird durch onInteractWithObject() abgeschlossen
+    if (phase.objectId && state.adam) {
+      const objects = getObjectInFront(
+        state.adam.x,
+        state.adam.y,
+        state.adam.width,
+        state.adam.height,
+        state.adam.direction
+      );
+      const target = objects.find(obj => obj.objectId === phase.objectId);
+      if (target) {
+        this.onInteractWithObject(target.objectId);
+      }
+    }
   }
 
   executePlaceItemPhase(phase) {
@@ -461,6 +493,42 @@ export default class QuestManager {
     // Phase wird durch onObjectScanned() abgeschlossen
   }
 
+  /**
+   * Wait for Scan Phase: Warte bis ein bestimmtes Objekt gescannt wird
+   * @param {Object} phase - Phase-Konfiguration
+   * @param {string} phase.objectId - ID des zu scannenden Objekts
+   */
+  executeWaitForScanPhase(phase) {
+    // Speichere das erwartete Objekt
+    this.waitingForScanObjectId = phase.objectId;
+
+    // Zeige Hint-Dialog falls vorhanden
+    if (phase.hintDialogueId && state.dialogueManager) {
+      state.dialogueManager.show(phase.hintDialogueId);
+    }
+
+    // Phase wird durch onObjectScanned() abgeschlossen wenn das richtige Objekt gescannt wird
+    updateArrayPanelIfNeeded(true);
+
+    if (phase.objectId && state.adam) {
+      const scanResults = scanNearbyObjects(
+        state.adam.x,
+        state.adam.y,
+        state.adam.width,
+        state.adam.height,
+        state.adam.direction,
+        50,
+        50,
+        20
+      );
+      const inArrays = scanResults.objectsWithArrays.find(obj => obj.objectId === phase.objectId);
+      const inItems = scanResults.nearbyItems.find(obj => obj.objectId === phase.objectId);
+      if (inArrays || inItems) {
+        this.onObjectScanned(phase.objectId);
+      }
+    }
+  }
+
   executeArrayManipulationPhase(phase) {
     // Array Manipulation Phase: Spieler muss ein Item via Code zu/von einem Array bewegen
     // WICHTIG: Diese Phase nutzt die ECHTEN Namen aus der Map, keine hardcoded Namen!
@@ -490,6 +558,244 @@ export default class QuestManager {
     }
 
     // Phase wird durch onArrayChange() abgeschlossen wenn die richtige Operation erkannt wird
+  }
+
+  /**
+   * UI-Highlight Phase: Zeigt Spotlight auf ein UI-Element mit optionalem Dialog
+   * @param {Object} phase - Phase-Konfiguration
+   * @param {string} phase.target - CSS-Selector des Elements (z.B. "#code-editor-panel")
+   * @param {string} [phase.dialogueId] - Optional: Dialog der angezeigt wird
+   * @param {boolean} [phase.autoComplete] - Auto-complete nach Dialog (default: true)
+   * @param {boolean} [phase.clickToClose] - Spotlight schließt bei Klick (default: false)
+   */
+  executeUIHighlightPhase(phase) {
+    if (!phase.target) {
+      console.error('[QuestManager] ui_highlight phase missing target selector');
+      this.completeCurrentPhase();
+      return;
+    }
+
+    if (phase.target === '#inventory-panel' && state.uiControls?.openInventory) {
+      state.uiControls.openInventory();
+    }
+
+    // Zeige Spotlight auf das Element
+    const spotlightShown = showSpotlight(phase.target, {
+      pulse: true,
+      clickToClose: phase.clickToClose || false
+    });
+
+    if (!spotlightShown) {
+      console.warn(`[QuestManager] Could not show spotlight on ${phase.target}`);
+    }
+
+    // Zeige Dialog falls vorhanden
+    if (phase.dialogueId && state.dialogueManager) {
+      state.dialogueManager.show(phase.dialogueId, () => {
+        // Nach Dialog: Spotlight schließen und Phase beenden
+        hideSpotlight();
+        if (phase.autoComplete !== false) {
+          this.completeCurrentPhase();
+        }
+      });
+    } else {
+      // Ohne Dialog: Nach kurzer Verzögerung automatisch weiter
+      const delay = phase.delay || 2000;
+      const timer = setTimeout(() => {
+        hideSpotlight();
+        this.completeCurrentPhase();
+      }, delay);
+      this._pendingTimers.push(timer);
+    }
+  }
+
+  /**
+   * Open Panel Phase: Öffnet ein bestimmtes UI-Panel
+   * @param {Object} phase - Phase-Konfiguration
+   * @param {string} phase.panel - Panel-ID: "terminal", "questlog", "inventory"
+   * @param {string} [phase.dialogueId] - Optional: Dialog der danach angezeigt wird
+   * @param {boolean} [phase.highlight] - Optional: Panel auch highlighten (default: true)
+   */
+  executeOpenPanelPhase(phase) {
+    if (!phase.panel) {
+      console.error('[QuestManager] open_panel phase missing panel ID');
+      this.completeCurrentPhase();
+      return;
+    }
+
+    // Panel öffnen
+    let highlightSelector = null;
+    if (state.uiControls) {
+      switch (phase.panel) {
+        case 'terminal':
+        case 'editor':
+          state.uiControls.openTerminal();
+          highlightSelector = '#bottom-panel';
+          break;
+        case 'questlog':
+          state.uiControls.openQuestLog?.();
+          highlightSelector = '#questlog-panel';
+          break;
+        case 'inventory':
+          state.uiControls.openInventory?.();
+          highlightSelector = '#inventory-panel';
+          break;
+        default:
+          console.warn(`[QuestManager] Unknown panel: ${phase.panel}`);
+      }
+    }
+
+    // Highlight panel if requested (default: true)
+    const shouldHighlight = phase.highlight !== false && highlightSelector;
+    if (shouldHighlight) {
+      // Small delay to ensure panel is visible before highlighting
+      setTimeout(() => {
+        hideSpotlight();
+        showSpotlight(highlightSelector, { pulse: true });
+      }, 100);
+    }
+
+    // Dialog anzeigen falls vorhanden
+    if (phase.dialogueId && state.dialogueManager) {
+      state.dialogueManager.show(phase.dialogueId, () => {
+        if (shouldHighlight) {
+          hideSpotlight();
+        }
+        if (phase.autoComplete !== false) {
+          this.completeCurrentPhase();
+        }
+      });
+    } else {
+      this.completeCurrentPhase();
+    }
+  }
+
+  /**
+   * Keyboard Prompt Phase: Zeigt einen Tastatur-Hinweis
+   * @param {Object} phase - Phase-Konfiguration
+   * @param {string} phase.keys - Tasten die angezeigt werden (z.B. "WASD", "Strg+Enter")
+   * @param {string} phase.description - Beschreibung was die Tasten tun
+   * @param {string} [phase.dialogueId] - Optional: Dialog
+   */
+  executeKeyboardPromptPhase(phase) {
+    // Zeige Dialog mit Tastatur-Hinweis
+    if (phase.dialogueId && state.dialogueManager) {
+      state.dialogueManager.show(phase.dialogueId, () => {
+        if (phase.autoComplete !== false) {
+          this.completeCurrentPhase();
+        }
+      });
+    } else {
+      // Fallback: Einfach weiter zur nächsten Phase
+      this.completeCurrentPhase();
+    }
+  }
+
+  /**
+   * Wait for Button Click Phase: Wartet bis ein bestimmter Button geklickt wird
+   * @param {Object} phase - Phase-Konfiguration
+   * @param {string} phase.buttonId - ID des Buttons (z.B. "reset-input")
+   * @param {string} [phase.dialogueId] - Optional: Dialog der vorher angezeigt wird
+   * @param {boolean} [phase.highlight] - Optional: Button highlighten (default: true)
+   */
+  executeWaitForButtonClickPhase(phase) {
+    if (!phase.buttonId) {
+      console.error('[QuestManager] wait_for_button_click phase missing buttonId');
+      this.completeCurrentPhase();
+      return;
+    }
+
+    const button = document.getElementById(phase.buttonId);
+    if (!button) {
+      console.warn(`[QuestManager] Button not found: ${phase.buttonId}`);
+      this.completeCurrentPhase();
+      return;
+    }
+
+    if (phase.requirePanelVisibleId) {
+      const panel = document.getElementById(phase.requirePanelVisibleId);
+      if (panel && !panel.classList.contains('hidden')) {
+        this.completeCurrentPhase();
+        return;
+      }
+    }
+
+    // Highlight button if requested (default: true)
+    const shouldHighlight = phase.highlight !== false;
+    if (shouldHighlight) {
+      showSpotlight(`#${phase.buttonId}`, { pulse: true });
+    }
+
+    // Show dialogue if present
+    if (phase.dialogueId && state.dialogueManager) {
+      state.dialogueManager.show(phase.dialogueId);
+    }
+
+    // Setup click handler
+    const clickHandler = () => {
+      if (phase.requirePanelVisibleId) {
+        const panel = document.getElementById(phase.requirePanelVisibleId);
+        if (!panel || panel.classList.contains('hidden')) {
+          return;
+        }
+      }
+
+      button.removeEventListener('click', clickHandler);
+      if (shouldHighlight) {
+        hideSpotlight();
+      }
+      this.completeCurrentPhase();
+    };
+
+    button.addEventListener('click', clickHandler);
+
+    // Store handler for cleanup
+    this._buttonClickHandler = { button, handler: clickHandler };
+  }
+
+  /**
+   * Movement Tutorial Phase: Spieler muss alle 4 Richtungen einmal bewegen
+   * @param {Object} phase - Phase-Konfiguration
+   * @param {string} [phase.dialogueId] - Optional: Dialog der vorher angezeigt wird
+   */
+  executeMovementTutorialPhase(phase) {
+    // Track which directions have been pressed
+    this.movementDirections = {
+      up: false,
+      down: false,
+      left: false,
+      right: false
+    };
+
+    // Show dialogue if present
+    if (phase.dialogueId && state.dialogueManager) {
+      state.dialogueManager.show(phase.dialogueId);
+    }
+
+    // Setup keyboard handler to track movement
+    const keyHandler = (e) => {
+      const key = e.key.toLowerCase();
+
+      if (key === 'w' || key === 'arrowup') this.movementDirections.up = true;
+      if (key === 's' || key === 'arrowdown') this.movementDirections.down = true;
+      if (key === 'a' || key === 'arrowleft') this.movementDirections.left = true;
+      if (key === 'd' || key === 'arrowright') this.movementDirections.right = true;
+
+      // Check if all directions have been pressed
+      const allPressed = this.movementDirections.up &&
+                         this.movementDirections.down &&
+                         this.movementDirections.left &&
+                         this.movementDirections.right;
+
+      if (allPressed) {
+        document.removeEventListener('keydown', keyHandler);
+        this._movementKeyHandler = null;
+        this.completeCurrentPhase();
+      }
+    };
+
+    document.addEventListener('keydown', keyHandler);
+    this._movementKeyHandler = keyHandler;
   }
 
   // Wird aufgerufen wenn Spieler mit einem Objekt interagiert
@@ -547,8 +853,14 @@ export default class QuestManager {
       const expectedOperation = currentPhase.operation; // 'push', 'pop', 'shift', 'unshift'
 
       // IMPORTANT: Only validate if player is actually at the target furniture
-      // Check if the manipulated furniture is one of the currently active furniture
-      const isAtTargetFurniture = this.isPlayerAtFurniture(expectedFurniture);
+      // Skip proximity check for removable single-item arrays (e.g., box.pop())
+      const targetObject = currentPhase.objectId
+        ? state.objectIndex?.getByObjectId(currentPhase.objectId)
+        : null;
+      const requiresFurnitureCheck = !targetObject?.removable;
+      const isAtTargetFurniture = requiresFurnitureCheck
+        ? this.isPlayerAtFurniture(expectedFurniture)
+        : true;
 
       if (!isAtTargetFurniture) {
         // Player is at a different furniture, don't validate this quest
@@ -624,6 +936,17 @@ export default class QuestManager {
     if (!this.currentQuest) return;
 
     const currentPhase = this.currentQuest.phases[this.currentPhaseIndex];
+
+    // Handle wait_for_scan phase - wartet auf ein bestimmtes Objekt
+    if (currentPhase && currentPhase.type === 'wait_for_scan') {
+      if (this.waitingForScanObjectId && objectId === this.waitingForScanObjectId) {
+        this.waitingForScanObjectId = null;
+        this.completeCurrentPhase();
+        return;
+      }
+    }
+
+    // Handle scan_objects phase - zählt verschiedene gescannte Objekte
     if (currentPhase && currentPhase.type === 'scan_objects') {
       // Füge zur Set hinzu (verhindert Duplikate)
       if (!this.scannedObjects.has(objectId)) {
@@ -686,6 +1009,106 @@ export default class QuestManager {
       // Speichere Fortschritt nach jeder Phase
       this.saveQuestProgress();
     }
+  }
+
+  /**
+   * Go back one phase in the current quest
+   */
+  goToPreviousPhase() {
+    if (!this.currentQuest) return;
+    if (this.currentPhaseIndex <= 0) {
+      this.stepBackToPreviousQuest();
+      return;
+    }
+
+    // Cleanup pending timers/handlers from current phase
+    this._pendingTimers.forEach(timer => clearTimeout(timer));
+    this._pendingTimers = [];
+
+    if (this._buttonClickHandler?.button) {
+      this._buttonClickHandler.button.removeEventListener('click', this._buttonClickHandler.handler);
+      this._buttonClickHandler = null;
+    }
+
+    if (this._movementKeyHandler) {
+      document.removeEventListener('keydown', this._movementKeyHandler);
+      this._movementKeyHandler = null;
+    }
+
+    hideSpotlight();
+
+    const targetPhaseIndex = this.findPreviousObjectivePhaseIndex(this.currentPhaseIndex - 1);
+    if (targetPhaseIndex === 0 && this.currentPhaseIndex > 0) {
+      this.stepBackToPreviousQuest();
+      return;
+    }
+    this.currentPhaseIndex = targetPhaseIndex;
+    this.syncQuestLogForCurrentPhase();
+    this.executeCurrentPhase();
+    this.saveQuestProgress();
+  }
+
+  stepBackToPreviousQuest() {
+    if (!this.quests || !this.currentQuest) return;
+
+    const currentIndex = this.quests.findIndex(q => q.id === this.currentQuest.id);
+    if (currentIndex <= 0) return;
+
+    const prevQuest = this.quests[currentIndex - 1];
+    if (!prevQuest) return;
+
+    this.completedQuests = this.completedQuests.filter(id => id !== prevQuest.id);
+    this.completedQuests = this.completedQuests.filter(id => id !== this.currentQuest.id);
+
+    this.currentQuest = prevQuest;
+    this.currentPhaseIndex = this.findLastObjectivePhaseIndex(prevQuest);
+
+    if (state.uiQuestLog) {
+      const objectives = this.extractObjectivesFromQuest(prevQuest);
+      if (!state.uiQuestLog.questLog?.some(q => q.id === prevQuest.id)) {
+        state.uiQuestLog.addQuest(prevQuest.id, prevQuest.name, objectives);
+      }
+    }
+
+    this.syncQuestLogForCurrentPhase();
+
+    this.executeCurrentPhase();
+    this.saveQuestProgress();
+  }
+
+  findPreviousObjectivePhaseIndex(fromIndex) {
+    if (!this.currentQuest || !this.currentQuest.phases) return 0;
+    for (let i = fromIndex; i >= 0; i--) {
+      if (this.currentQuest.phases[i]?.objective) {
+        return i;
+      }
+    }
+    return 0;
+  }
+
+  findLastObjectivePhaseIndex(quest) {
+    if (!quest?.phases) return 0;
+    for (let i = quest.phases.length - 1; i >= 0; i--) {
+      if (quest.phases[i]?.objective) {
+        return i;
+      }
+    }
+    return 0;
+  }
+
+  syncQuestLogForCurrentPhase() {
+    if (!state.uiQuestLog || !this.currentQuest) return;
+    const objectives = this.extractObjectivesFromQuest(this.currentQuest);
+    const targetObjectiveIndex = this.getObjectiveIndexForPhase(this.currentPhaseIndex);
+    const safeIndex = Math.max(0, targetObjectiveIndex);
+    const objectiveUpdates = objectives.map((_, index) => ({
+      finished: index < safeIndex
+    }));
+
+    state.uiQuestLog.updateQuest(this.currentQuest.id, {
+      finished: false,
+      objectives: objectiveUpdates
+    });
   }
 
   // Findet den Objective-Index für eine bestimmte Phase

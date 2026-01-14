@@ -59,9 +59,13 @@ export async function initWorld(canvasElement) {
   state.objectIndex.rebuild(state.interactiveObjects);
 
   // Load and apply saved world state (inventory, collected items, etc.)
-  const savedWorldState = loadWorldState();
+  const savedWorldState = state.worldStateManager?.loadWorldState(state.mapId) || loadWorldState();
   if (savedWorldState) {
-    applyWorldState(savedWorldState);
+    if (state.worldStateManager) {
+      state.worldStateManager.applyWorldState(state, savedWorldState);
+    } else {
+      applyWorldState(savedWorldState);
+    }
   }
 
   state.doorSystem = new DoorSystem(state.roomManager);
@@ -111,6 +115,9 @@ export async function initWorld(canvasElement) {
 
   // Setup inventory toggle button
   setupInventoryToggle();
+
+  // Inventory should be visible by default
+  state.uiControls?.openInventory?.();
 
   startGameLoop();
 }

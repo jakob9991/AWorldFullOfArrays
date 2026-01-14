@@ -149,6 +149,7 @@
     display: flex;
     flex-direction: column;
     background: var(--retro-black);
+    position: relative;
 }
 
 /* CodeMirror Specific - Retro Style */
@@ -164,28 +165,52 @@
 .cm-scroller {
     overflow: auto !important;
     height: 100% !important;
+    padding-left: 40px;
+    box-sizing: border-box;
 }
 
 .cm-content {
     color: var(--retro-green) !important;
+    padding-left: 0;
+    padding-top: 6px;
+    line-height: 20px;
 }
 
 .cm-gutters {
-    min-width: 36px !important;
-    width: 36px !important;
-    background: var(--retro-gray-dark) !important;
-    border-right: 2px solid var(--retro-white) !important;
+    display: none !important;
 }
 
 .cm-lineNumbers {
-    min-width: 36px !important;
-    color: var(--retro-gray-light) !important;
+    display: none !important;
 }
 
 .cm-lineNumbers .cm-gutterElement {
-    min-width: 36px !important;
+    display: none !important;
+}
+
+.static-line-numbers {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 40px;
+    background: var(--retro-gray-dark);
+    color: var(--retro-gray-light);
+    font-family: var(--font-code);
+    font-size: 13px;
+    padding-top: 6px;
     text-align: right;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.static-line {
     padding-right: 8px;
+    line-height: 20px;
+}
+
+.cm-line.user-line-allowed {
+    background: rgba(0, 255, 65, 0.06) !important;
 }
 
 .cm-activeLine {

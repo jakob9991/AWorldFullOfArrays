@@ -80,12 +80,19 @@ export class WorldStateManager {
    */
   saveWorldState(state, mapId) {
     const existing = this.loadWorldState(mapId) || {};
-    const collectedItemIds = this.mergeCollectedItemIds(
+    const itemCatalog = this.mergeItemCatalog(existing.itemCatalog, this.extractItemCatalog(state));
+    const containers = this.extractContainerItems(state);
+    const mergedCollected = this.mergeCollectedItemIds(
       existing.collectedItemIds,
       this.extractCollectedItemIds(state)
     );
-    const itemCatalog = this.mergeItemCatalog(existing.itemCatalog, this.extractItemCatalog(state));
-    const containers = this.extractContainerItems(state);
+    const containerItemIds = new Set();
+    Object.values(containers).forEach(items => {
+      if (Array.isArray(items)) {
+        items.forEach(itemId => containerItemIds.add(itemId));
+      }
+    });
+    const collectedItemIds = mergedCollected.filter(itemId => !containerItemIds.has(itemId));
 
     const worldState = {
       mapId: mapId || existing.mapId || null,
@@ -198,19 +205,47 @@ export class WorldStateManager {
       state.itemCatalog = this.extractItemCatalog(state);
     }
 
-    // Container/Storage-Inhalte (z.B. Möbel-Arrays) wiederherstellen
+    // Container/Storage-Inhalte (z.B. Moebel-Arrays) wiederherstellen
+    const containerItemIds = new Set();
     if (worldState.containers) {
       Object.entries(worldState.containers).forEach(([containerId, items]) => {
         const container = state.interactiveObjects.find(o => o.objectId === containerId);
-        if (container) {
-          setItemsArray(container, Array.isArray(items) ? items.slice() : []);
-        }
+        if (!container) return;
+
+        const normalized = Array.isArray(items) ? items.slice() : [];
+        setItemsArray(container, normalized);
+        normalized.forEach(itemId => containerItemIds.add(itemId));
+
+        // Move items into the container visually
+        normalized.forEach(itemId => {
+          const itemObject = state.objectIndex?.getByObjectId(itemId);
+          if (!itemObject) return;
+          itemObject.parentObject = container.objectId || container.name || null;
+          itemObject.visible = true;
+          const itemW = itemObject.width || state.mapData?.tilewidth || 32;
+          const itemH = itemObject.height || state.mapData?.tileheight || 32;
+          const isInitialItem = Array.isArray(container._initialItems) &&
+            container._initialItems.includes(itemId);
+          if (isInitialItem && itemObject._initialX !== undefined && itemObject._initialY !== undefined) {
+            itemObject.x = itemObject._initialX;
+            itemObject.y = itemObject._initialY;
+          } else {
+            itemObject.x = container.x + container.width / 2 - itemW / 2;
+            itemObject.y = container.y + container.height / 2 - itemH / 2;
+          }
+        });
       });
     }
 
     // Gesammelte Items aus der Welt entfernen
     if (worldState.collectedItemIds && worldState.collectedItemIds.length > 0) {
-      this.removeCollectedItemsFromWorld(state, worldState.collectedItemIds);
+      const filtered = worldState.collectedItemIds.filter(itemId => !containerItemIds.has(itemId));
+      this.removeCollectedItemsFromWorld(state, filtered, containerItemIds);
+    }
+
+    // Remove container items from inventory to avoid duplicates
+    if (containerItemIds.size > 0 && Array.isArray(state.inventory)) {
+      state.inventory = state.inventory.filter(itemId => !containerItemIds.has(itemId));
     }
   }
 
@@ -219,12 +254,13 @@ export class WorldStateManager {
    * @param {object} state - Game State
    * @param {string[]} collectedIds - Array mit IDs der gesammelten Items
    */
-  removeCollectedItemsFromWorld(state, collectedIds) {
+  removeCollectedItemsFromWorld(state, collectedIds, containerItemIds = new Set()) {
     const removedObjects = [];
 
     state.interactiveObjects.forEach(obj => {
       if (!obj || !obj.objectId) return;
       if (!collectedIds.includes(obj.objectId)) return;
+      if (containerItemIds.has(obj.objectId)) return;
 
       obj.visible = false;
       obj.parentObject = null;
@@ -277,3 +313,5 @@ export class WorldStateManager {
     };
   }
 }
+
+

@@ -40,6 +40,9 @@ export class QuestLogUI{
      * @param {string[]} objectives - Array mit Objective-Texten
      */
     addQuest(questId, title, objectives = []) {
+        if (this.questLog.some(q => q.id === questId)) {
+            return;
+        }
         const objectivesWithStatus = objectives.map(objectiveText => ({
             text: objectiveText,
             finished: false,

@@ -77,8 +77,8 @@ function getItemsInFurniture(objectsWithArrays) {
   return itemsInFurniture;
 }
 
-function processQuestTracking(objectsWithArrays) {
-  if (objectsWithArrays.length === 0 || !state.questManager) return;
+function processQuestTracking(objectsWithArrays, nearbyItems) {
+  if (!state.questManager) return;
 
   objectsWithArrays.forEach(obj => {
     const id = getFurnitureId(obj);
@@ -86,6 +86,39 @@ function processQuestTracking(objectsWithArrays) {
       state.questManager.onObjectScanned(id);
     }
   });
+
+  nearbyItems.forEach(item => {
+    if (item?.objectId) {
+      state.questManager.onObjectScanned(item.objectId);
+    }
+  });
+}
+
+function handleQuestAutoInteraction(scanResults) {
+  if (!state.questManager) return;
+
+  const currentQuest = state.questManager.getCurrentQuest?.();
+  const currentPhase = state.questManager.getCurrentPhase?.();
+
+  if (currentPhase && currentPhase.type === 'wait_for_interaction') {
+    const targetId = currentPhase.objectId;
+    if (targetId) {
+      const inFrontMatch = scanResults.inFront.find(obj => obj.objectId === targetId);
+      const nearbyMatch = scanResults.objectsWithArrays.find(obj => obj.objectId === targetId);
+      const target = inFrontMatch || nearbyMatch;
+      if (target) {
+        state.questManager.onInteractWithObject(target.objectId);
+      }
+    }
+  }
+
+  if (!currentQuest) {
+    const questTrigger = scanResults.inFront.find(obj => !obj.removable && obj.objectId) ||
+      scanResults.objectsWithArrays.find(obj => obj.objectId);
+    if (questTrigger) {
+      state.questManager.startQuestByObject(questTrigger.objectId);
+    }
+  }
 }
 
 function registerInventoryItems(inventoryIds) {
@@ -236,7 +269,8 @@ export function updateArrayPanel() {
   const itemsInFurniture = getItemsInFurniture(objectsWithArrays);
   const nearbyItems = scanResults.nearbyItems.filter(item => !itemsInFurniture.has(item.objectId));
 
-  processQuestTracking(objectsWithArrays);
+  processQuestTracking(objectsWithArrays, nearbyItems);
+  handleQuestAutoInteraction(scanResults);
 
   if (!state.codeContext) return;
 

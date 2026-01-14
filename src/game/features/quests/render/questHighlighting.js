@@ -16,6 +16,8 @@ export function drawQuestHighlights(camera) {
   // Bestimme welches Objekt highlighted werden soll
   if (currentPhase.type === 'wait_for_interaction') {
     targetObjectId = currentPhase.objectId;
+  } else if (currentPhase.type === 'wait_for_scan') {
+    targetObjectId = currentPhase.objectId;
   } else if (currentPhase.type === 'collect_item') {
     targetObjectId = currentPhase.objectId;
   }

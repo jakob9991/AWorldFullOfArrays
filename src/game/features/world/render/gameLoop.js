@@ -94,10 +94,7 @@ export function startGameLoop() {
     // Kollisionsobjekte rot umranden (Debug)
     //drawCollisionBoxes(SCALE);
 
-    // Scan-Radius visualisieren (Debug)
-    if (state.scanRadius && state.adam) {
-      drawScanRadius(state.scanRadius);
-    }
+    // Scan-Radius Debug deaktiviert
 
     // Kamera-Transformation zurücksetzen
     state.camera.reset(state.ctx);

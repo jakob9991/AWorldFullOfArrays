@@ -40,6 +40,7 @@ export class ObjectIndex {
 
     // Build all indices in single pass
     interactiveObjects.forEach(obj => {
+      if (!obj) return;
       // Index by objectId
       if (obj.objectId) {
         this.byObjectId.set(obj.objectId, obj);

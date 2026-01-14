@@ -1,8 +1,8 @@
 import { basicSetup } from 'codemirror';
 import { javascript } from '@codemirror/lang-javascript';
 import { oneDark } from '@codemirror/theme-one-dark';
-import { EditorView } from '@codemirror/view';
-import { EditorState } from '@codemirror/state';
+import { EditorView, Decoration } from '@codemirror/view';
+import { EditorState, RangeSetBuilder, StateField } from '@codemirror/state';
 import { setEditorFocused } from '../../../core/world.js';
 import { HintSystem } from '../../../../ui/HintSystem.js';
 
@@ -42,6 +42,8 @@ class CodeEditorManager {
     this.readOnly = false;
     this.currentChallenge = null;
     this.hintSystem = null;
+    this.maxUserLines = 1;
+    this.baseUserLines = 1;
 
     this.headerCode = `// === SCANNED VARIABLES (AUTO-GENERATED) ===\n\n${this.marker}\n`;
     this.userCode = initialUserCode || '';
@@ -56,7 +58,15 @@ class CodeEditorManager {
     this._handlers = {
       focusin: () => setEditorFocused(true),
       focusout: () => setEditorFocused(false),
-      reset: () => this.resetUserCode()
+      reset: () => this.resetUserCode(),
+      keydown: (e) => {
+        if (e.key !== 'Enter' || !this.view) return;
+        const userStart = this.getUserStart(this.view.state.doc);
+        if (this.view.state.selection.main.head < userStart) {
+          this.view.dispatch({ selection: { anchor: userStart } });
+          e.preventDefault();
+        }
+      }
     };
 
     this.view = new EditorView({
@@ -64,13 +74,29 @@ class CodeEditorManager {
       parent: this.container
     });
 
+    this.initStaticLineNumbers();
+
     this.container.addEventListener('focusin', this._handlers.focusin);
     this.container.addEventListener('focusout', this._handlers.focusout);
+    this.container.addEventListener('keydown', this._handlers.keydown);
 
     this.resetBtn = document.getElementById('reset-input');
     if (this.resetBtn) this.resetBtn.addEventListener('click', this._handlers.reset);
 
     this.showEditor();
+  }
+
+  initStaticLineNumbers() {
+    if (!this.container || this.container.querySelector('.static-line-numbers')) return;
+
+    const staticLines = document.createElement('div');
+    staticLines.className = 'static-line-numbers';
+    const lines = [];
+    for (let i = 1; i <= 20; i++) {
+      lines.push(`<div class="static-line">${i}</div>`);
+    }
+    staticLines.innerHTML = lines.join('');
+    this.container.appendChild(staticLines);
   }
 
   composeDoc() {
@@ -105,7 +131,16 @@ class CodeEditorManager {
           if (fromA < userStart || toA < userStart) blocked = true;
         });
 
-        return blocked ? [] : tr;
+        if (blocked) return [];
+
+        const maxAllowed = Math.max(this.baseUserLines || 1, this.maxUserLines || 1);
+        const userText = tr.newDoc.sliceString(userStart);
+        const userLines = Math.max(1, userText.split('\n').length);
+        if (userLines > maxAllowed) {
+          return [];
+        }
+
+        return tr;
       })
     );
 
@@ -118,6 +153,17 @@ class CodeEditorManager {
       })
     );
 
+    const userLineHighlightField = StateField.define({
+      create: state => this.buildUserLineDecorations(state),
+      update: (decorations, tr) => {
+        if (!tr.docChanged) return decorations;
+        return this.buildUserLineDecorations(tr.state);
+      },
+      provide: field => EditorView.decorations.from(field)
+    });
+
+    extensions.push(userLineHighlightField);
+
     // Stable editor height (no jumping)
     extensions.push(
       EditorView.theme({
@@ -127,6 +173,25 @@ class CodeEditorManager {
     );
 
     return EditorState.create({ doc, extensions });
+  }
+
+  buildUserLineDecorations(state) {
+    const builder = new RangeSetBuilder();
+    const userStart = this.getUserStart(state.doc);
+    const userText = state.doc.sliceString(userStart);
+    const totalUserLines = Math.max(1, userText.split('\n').length);
+    const allowedLines = Math.max(1, this.maxUserLines || 1);
+    const startLine = state.doc.lineAt(userStart).number;
+    const highlightStart = startLine + Math.max(0, totalUserLines - allowedLines);
+
+    for (let i = 0; i < allowedLines; i++) {
+      const lineNumber = highlightStart + i;
+      if (lineNumber > state.doc.lines) break;
+      const line = state.doc.line(lineNumber);
+      builder.add(line.from, line.from, Decoration.line({ class: 'user-line-allowed' }));
+    }
+
+    return builder.finish();
   }
 
   setCode(fullDoc, options = {}) {
@@ -151,6 +216,7 @@ class CodeEditorManager {
 
   setUserCode(userCode) {
     this.userCode = userCode || '';
+    this.baseUserLines = Math.max(1, this.userCode.split('\n').length);
     this.view.setState(this.createState(this.composeDoc()));
   }
 
@@ -161,6 +227,7 @@ class CodeEditorManager {
 
   resetUserCode() {
     this.userCode = '';
+    this.baseUserLines = 1;
     this.view.setState(this.createState(this.composeDoc()));
   }
 
@@ -170,13 +237,16 @@ class CodeEditorManager {
     hints = {},
     challengeType = 'fill-blank',
     readOnly = false,
+    maxUserLines = 1,
     onSuccess = null
   }) {
     this.currentChallenge = { expectedOutput, hints, challengeType, onSuccess };
     this.readOnly = readOnly === true;
+    this.maxUserLines = Math.max(1, maxUserLines || 1);
 
     // Challenge code should be USER area template
     this.userCode = code || '';
+    this.baseUserLines = Math.max(1, this.userCode.split('\n').length);
 
     this.view.setState(this.createState(this.composeDoc()));
     this.resetOutput();
@@ -251,6 +321,7 @@ class CodeEditorManager {
   dispose() {
     this.container?.removeEventListener('focusin', this._handlers.focusin);
     this.container?.removeEventListener('focusout', this._handlers.focusout);
+    this.container?.removeEventListener('keydown', this._handlers.keydown);
     this.resetBtn?.removeEventListener('click', this._handlers.reset);
 
     this.view?.destroy();
