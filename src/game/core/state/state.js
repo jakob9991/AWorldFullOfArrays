@@ -34,6 +34,7 @@ export const state = {
   lastArrayPanelX: null,
   lastArrayPanelY: null,
   lastArrayPanelDirection: null,
+  lastCodeContextVersion: null,
 
 
   furnitureCodeStorage: new Map(),  // furnitureId → {code, variables, timestamp}

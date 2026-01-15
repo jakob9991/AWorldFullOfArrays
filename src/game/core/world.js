@@ -21,6 +21,7 @@ import { rebuildInteractiveGrid } from './utils/spatialIndex.js';
 export async function initWorld(canvasElement) {
   state.canvas = canvasElement;
   state.ctx = canvasElement.getContext('2d');
+  state.ctx.imageSmoothingEnabled = false;
 
   const response = await fetch(gameConfig.mapFile);
 
@@ -43,6 +44,7 @@ export async function initWorld(canvasElement) {
 
   state.canvas.width = window.innerWidth;
   state.canvas.height = window.innerHeight;
+  state.ctx.imageSmoothingEnabled = false;
 
   await loadTilesetImages();
 

@@ -304,8 +304,12 @@ export function updateArrayPanel() {
   determineFurnitureActivation(furnitureWithArrays);
 
   if (state.codeEditor?.updateVariableDeclarations) {
-    const context = state.codeContext.getExecutionContext();
-    state.codeEditor.updateVariableDeclarations(context);
+    const currentVersion = state.codeContext.getVersion?.();
+    if (currentVersion !== state.lastCodeContextVersion) {
+      const context = state.codeContext.getExecutionContext();
+      state.codeEditor.updateVariableDeclarations(context);
+      state.lastCodeContextVersion = currentVersion;
+    }
   }
 
   handleFurnitureCodePersistence();

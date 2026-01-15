@@ -27,6 +27,9 @@ export function cleanupResize() {
 function handleResize() {
   state.canvas.width = window.innerWidth;
   state.canvas.height = window.innerHeight;
+  if (state.ctx) {
+    state.ctx.imageSmoothingEnabled = false;
+  }
 
   if (state.camera) {
     state.camera.updateViewportSize(state.canvas.width, state.canvas.height);

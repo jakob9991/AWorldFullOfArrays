@@ -19,6 +19,9 @@ export class CodeContext {
     this.furnitureNameToObjectMap = new Map(); // "bedroom01_wardrobe_01" -> furniture object
     this.dropZoneNameToObjectMap = new Map(); // "bedroom01_wardrobe_02_dropzone" -> DropZoneArray instance
 
+    // Incremented whenever availableVariables changes
+    this._version = 0;
+
   }
 
   /**
@@ -32,6 +35,7 @@ export class CodeContext {
 
     // Store the array data
     this.availableVariables.set(varName, items);
+    this._version += 1;
 
   }
 
@@ -49,6 +53,7 @@ export class CodeContext {
     // Store item as 1-element array: ["pasta"]
     // This allows consistent syntax: box.pop() works for both single items and furniture arrays
     this.availableVariables.set(varName, [item.name]);
+    this._version += 1;
 
   }
 
@@ -66,6 +71,7 @@ export class CodeContext {
 
     if (this.availableVariables.has(varName)) {
       this.availableVariables.delete(varName);
+      this._version += 1;
     }
   }
 
@@ -79,11 +85,14 @@ export class CodeContext {
     );
 
     // Remove variables that are not in the current scan and not always available
+    let removed = false;
     for (const varName of this.availableVariables.keys()) {
       if (!currentVarNames.has(varName) && !this.alwaysAvailable.includes(varName)) {
         this.availableVariables.delete(varName);
+        removed = true;
       }
     }
+    if (removed) this._version += 1;
   }
 
   /**
@@ -162,6 +171,7 @@ export class CodeContext {
     this.itemNameToObjectMap.clear();
     this.furnitureNameToObjectMap.clear();
     this.dropZoneNameToObjectMap.clear();
+    this._version += 1;
   }
 
   /**
@@ -215,6 +225,7 @@ export class CodeContext {
     // IMPORTANT: Register the dropZone.items array BY REFERENCE
     // This allows code to mutate it directly (push/pop/shift/unshift)
     this.availableVariables.set(varName, dropZone.items);
+    this._version += 1;
 
     // Store drop zone instance for resolution
     this.dropZoneNameToObjectMap.set(varName, dropZone);
@@ -231,6 +242,7 @@ export class CodeContext {
 
     if (this.availableVariables.has(varName)) {
       this.availableVariables.delete(varName);
+      this._version += 1;
     }
 
     if (this.dropZoneNameToObjectMap.has(varName)) {
@@ -254,5 +266,9 @@ export class CodeContext {
    */
   isDropZone(varName) {
     return varName.endsWith('_dropzone') && this.dropZoneNameToObjectMap.has(varName);
+  }
+
+  getVersion() {
+    return this._version;
   }
 }

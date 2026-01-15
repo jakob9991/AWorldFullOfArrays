@@ -221,7 +221,9 @@ class CodeEditorManager {
   }
 
   updateVariableDeclarations(context) {
-    this.headerCode = buildHeaderFromContext(context, this.marker);
+    const nextHeader = buildHeaderFromContext(context, this.marker);
+    if (nextHeader === this.headerCode) return;
+    this.headerCode = nextHeader;
     this.view.setState(this.createState(this.composeDoc()));
   }
 
