@@ -13,6 +13,15 @@ export const RoomConfig = {
       unlockMessage: 'Willkommen in deinem Zimmer!',
       position: { x: 96, y: 96 } // Spawn-Position
     },
+     foyer: {
+      id: 'foyer',
+      name: 'Flur',
+      objectPrefix: 'foyer_',
+      requiredLevel: 2,
+      doorId: 'foyer_door01',
+      unlockMessage: 'Der Flur ist nun begehbar!',
+      position: { x: 700, y: 900 }
+    },
     kitchen: {
       id: 'kitchen',
       name: 'Küche',
@@ -31,24 +40,7 @@ export const RoomConfig = {
       unlockMessage: 'Das Badezimmer ist zugänglich!',
       position: { x: 1200, y: 600 }
     },
-    hallway: {
-      id: 'hallway',
-      name: 'Flur',
-      objectPrefix: 'hallway_',
-      requiredLevel: 2,
-      doorId: null, // Kein eigener Eingang - wird durch andere Raeume freigeschaltet
-      unlockMessage: 'Der Flur ist nun begehbar!',
-      position: { x: 600, y: 1100 }
-    },
-    foyer: {
-      id: 'foyer',
-      name: 'Foyer',
-      objectPrefix: 'foyer_',
-      requiredLevel: 5,
-      doorId: 'foyer_door01',
-      unlockMessage: 'Das Foyer ist nun zugänglich!',
-      position: { x: 700, y: 900 }
-    },
+   
     livingRoom: {
       id: 'livingRoom',
       name: 'Wohnzimmer',
@@ -136,11 +128,11 @@ export const LevelQuestMapping = {
   1: 'bedroom01',  // Level 1 = Schlafzimmer Quests
   2: 'kitchen',    // Level 2 = Küchen Quests
   3: 'bathroom',   // Level 3 = Bad Quests
-  4: 'hallway',    // Level 4 = Flur Quests
-  5: 'foyer',      // Level 5 = Foyer Quests
-  6: 'livingRoom', // Level 6 = Wohnzimmer Quests
-  7: 'catroom',    // Level 7 = Katzenzimmer Quests
-  8: 'bedroom02',  // Level 8 = Schlafzimmer 2 Quests
-  9: 'bedroom03'   // Level 9 = Schlafzimmer 3 Quests
+  4: 'foyer',      // Level 4 = Flur (Map: foyer) Quests
+
+  5: 'livingRoom', // Level 6 = Wohnzimmer Quests
+  6: 'catroom',    // Level 7 = Katzenzimmer Quests
+  7: 'bedroom02',  // Level 8 = Schlafzimmer 2 Quests
+  8: 'bedroom03'   // Level 9 = Schlafzimmer 3 Quests
 };
 

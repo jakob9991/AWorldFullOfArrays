@@ -1,34 +1,55 @@
-/**
- * UI Highlighting Styles - Goldener Rahmen (kein Overlay)
- */
+/* =========================================
+   UI HIGHLIGHTING - Retro Tutorial Focus
+   ========================================= */
 
-/* Target-Element das hervorgehoben wird */
+/* 
+   Verwendung: 
+   Wird per JS auf Elemente gelegt, die der Spieler 
+   klicken soll (z.B. im Tutorial: "Öffne das Terminal").
+*/
+
 .spotlight-target {
-  box-shadow:
-    0 0 0 4px rgba(255, 215, 0, 0.9),
-    0 0 20px rgba(255, 215, 0, 0.6),
-    0 0 40px rgba(255, 215, 0, 0.3) !important;
-  border-radius: 4px;
-  position: relative;
-  z-index: 100;
+    position: relative;
+    z-index: 1000; /* Muss über dem Overlay liegen */
+    
+    /* Harter Pixel-Rahmen statt weichem Glow */
+    outline: 4px solid var(--accent-orange); /* #c67c3b */
+    outline-offset: 2px; /* Etwas Abstand zum Element */
+    
+    /* Schatten für Kontrast */
+    box-shadow: 
+        0 0 0 6px var(--text-dark), /* Schwarzer Rand um das Orange */
+        0 0 0 10000px rgba(0, 0, 0, 0.6); /* Optional: Verdunkelt den Rest des Screens (Dimmer) */
+        
+    animation: pixel-blink 1s steps(2) infinite; /* steps(2) macht es zackig an/aus */
+    pointer-events: auto; /* Element muss klickbar bleiben */
 }
 
-/* Pulsierender Effekt */
-.spotlight-pulse {
-  animation: spotlight-pulse-animation 1.5s ease-in-out infinite;
+/* Pulsierender Effekt (Farbwechsel statt Fade) */
+@keyframes pixel-blink {
+    0%, 100% {
+        outline-color: var(--accent-orange); /* Kupfer */
+    }
+    50% {
+        outline-color: var(--bg-light);      /* Hell-Beige (Blinkt hell auf) */
+    }
 }
 
-@keyframes spotlight-pulse-animation {
-  0%, 100% {
-    box-shadow:
-      0 0 0 4px rgba(255, 215, 0, 0.9),
-      0 0 20px rgba(255, 215, 0, 0.6),
-      0 0 40px rgba(255, 215, 0, 0.3) !important;
-  }
-  50% {
-    box-shadow:
-      0 0 0 6px rgba(255, 215, 0, 1),
-      0 0 30px rgba(255, 215, 0, 0.8),
-      0 0 60px rgba(255, 215, 0, 0.5) !important;
-  }
+/* Falls du nur das Pulsieren ohne den Dimmer-Hintergrund willst */
+.spotlight-pulse-only {
+    position: relative;
+    z-index: 500;
+    outline: 2px solid var(--accent-orange);
+    outline-offset: 1px;
+    animation: pixel-blink 1s steps(2) infinite;
+    box-shadow: 0 0 0 3px var(--text-dark);
+}
+
+#inventory-panel.spotlight-target,
+#questlog-panel.spotlight-target {
+    position: fixed;
+}
+
+#inventory-panel.spotlight-target {
+    z-index: 140;
 }

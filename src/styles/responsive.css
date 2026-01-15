@@ -66,7 +66,7 @@
     }
 }
 
-/* Mobile Landscape (480px - 767px) */
+/* Mobile Landscape and smaller tablets (480px - 767px) */
 @media (max-width: 767px) {
     .pixel-border {
         border-width: 2px;
@@ -83,11 +83,12 @@
         border-width: 2px;
     }
 
-    /* Code Editor (new layout) */
+    /* Code Editor - bottom left */
     .right-sidebar {
-        width: 100%;
-        left: 0;
-        right: 0;
+        width: 65%;
+        max-width: 400px;
+        left: 10px;
+        right: auto;
         bottom: 10px;
         max-height: 50vh;
     }
@@ -137,10 +138,20 @@
         height: 50px;
     }
 
-    /* Dialogue */
+    /* Dialogue - above everything, centered */
     .dialogue-panel {
         width: 90%;
-        bottom: 10px;
+        bottom: auto;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 200;
+    }
+
+    .dialogue-button {
+        min-height: 44px;
+        min-width: 100px;
+        font-size: 10px;
+        padding: 12px 20px;
     }
 
     .dialogue-emoji-avatar {
@@ -155,15 +166,35 @@
         font-size: 6px;
     }
 
-    /* Inventory */
+    /* Inventory - move to right side vertical */
+    .inventory-panel {
+        position: fixed;
+        bottom: auto;
+        top: 50%;
+        left: auto;
+        right: 10px;
+        transform: translateY(-50%);
+        width: auto;
+        padding: 8px;
+    }
+
+    .inventory-panel.hidden {
+        transform: translateY(-50%) translateX(150%);
+    }
+
     .inventory-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(5, 1fr);
         gap: 6px;
     }
 
     .inventory-item-slot {
-        width: 40px;
-        height: 40px;
+        width: 48px;
+        height: 48px;
+    }
+
+    .inventory-item-label {
+        display: none;
     }
 
     /* Hint Panel */
@@ -172,11 +203,11 @@
     }
 }
 
-/* Mobile Portrait (≤479px) */
+/* Mobile Portrait (<=479px) */
 @media (max-width: 479px) {
     /* Show rotation hint */
     body::after {
-        content: "↻ Rotate device for better experience";
+        content: "Drehe das Geraet fuer bessere Erfahrung";
         position: fixed;
         bottom: 0;
         left: 0;
@@ -196,14 +227,43 @@
         display: none;
     }
 
+    .dialogue-panel {
+        width: calc(100% - 20px);
+        top: 50%;
+        bottom: auto;
+        transform: translate(-50%, -50%);
+        padding: 12px;
+    }
+
+    .dialogue-button {
+        min-height: 48px;
+        min-width: 120px;
+        font-size: 11px;
+        padding: 14px 24px;
+    }
+
+    /* Inventory - right side vertical */
+    .inventory-panel {
+        right: 5px;
+        padding: 6px;
+    }
+
     .inventory-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: 1fr;
         gap: 4px;
     }
 
     .inventory-item-slot {
-        width: 36px;
-        height: 36px;
+        width: 40px;
+        height: 40px;
+    }
+
+    .inventory-item-icon {
+        font-size: 20px;
+    }
+
+    .inventory-item-slot--empty .inventory-item-icon {
+        font-size: 16px;
     }
 
     .quest-log-panel {
@@ -216,10 +276,10 @@
     }
 
     .right-sidebar {
-        width: 100%;
-        left: 0;
-        right: 0;
-        bottom: 0;
+        width: calc(100% - 70px);
+        left: 5px;
+        right: auto;
+        bottom: 5px;
         max-height: 45vh;
     }
 
@@ -251,8 +311,16 @@
 @media (max-height: 500px) and (orientation: landscape) {
     /* Compact vertical spacing for landscape */
     .dialogue-panel {
-        bottom: 5px;
-        padding: 8px 12px;
+        top: 50%;
+        bottom: auto;
+        transform: translate(-50%, -50%);
+        padding: 10px 14px;
+        max-height: 80vh;
+    }
+
+    .dialogue-button {
+        min-height: 40px;
+        padding: 10px 16px;
     }
 
     .code-editor-panel {
@@ -264,12 +332,12 @@
     }
 
     .right-sidebar {
-        max-height: 40vh;
+        max-height: 45vh;
     }
 
     .code-panel {
-        max-height: 40vh;
-        min-height: 200px;
+        max-height: 45vh;
+        min-height: 180px;
     }
 
     .output-console {
@@ -278,5 +346,78 @@
 
     .hint-panel {
         max-height: 35vh;
+    }
+
+    /* Inventory compact on landscape */
+    .inventory-panel {
+        right: 10px;
+        padding: 6px;
+    }
+
+    .inventory-item-slot {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+/* iPad landscape specific */
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+    .right-sidebar {
+        width: 45%;
+        max-width: 450px;
+        right: 15px;
+        bottom: 15px;
+    }
+
+    .inventory-panel {
+        bottom: 15px;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+    }
+
+    .inventory-grid {
+        grid-template-columns: repeat(5, 1fr);
+    }
+
+    .dialogue-panel {
+        width: 500px;
+        max-width: 80%;
+        bottom: 150px;
+        top: auto;
+        transform: translateX(-50%);
+    }
+}
+
+/* Touch device improvements */
+@media (pointer: coarse) {
+    .dialogue-button {
+        min-height: 44px;
+        min-width: 88px;
+    }
+
+    .pixel-btn {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    .close-dialogue-btn {
+        min-width: 44px;
+        min-height: 44px;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .icon-btn-small {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    /* Larger touch targets */
+    .inventory-item-slot {
+        min-width: 44px;
+        min-height: 44px;
     }
 }

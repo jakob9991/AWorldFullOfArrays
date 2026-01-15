@@ -3,6 +3,7 @@ import { state } from '../../../core/state/state.js';
 import { calculateDropZonesForFurniture } from '../interaction/dropZones.js';
 import { showSpotlight, hideSpotlight } from '../../../../ui/UIHighlighting.js';
 import { updateArrayPanelIfNeeded } from '../../items/interaction/index.js';
+import { loadCollisionRects, loadInteractiveObjects } from '../../world/systems/mapLoader.js';
 import { scanNearbyObjects, getObjectInFront } from '../../items/interaction/objectDetection.js';
 
 export default class QuestManager {
@@ -329,9 +330,14 @@ export default class QuestManager {
       const existingEntry = targetFurnitureId
         ? state.furnitureCodeManager.loadCodeForFurniture(targetFurnitureId)
         : null;
-      const initialCode = existingEntry?.code || phase.codeTemplate;
+      const matchesQuest =
+        existingEntry?.meta?.questId === this.currentQuest?.id &&
+        existingEntry?.meta?.phaseIndex === this.currentPhaseIndex;
+      const initialCode = matchesQuest && existingEntry?.code
+        ? existingEntry.code
+        : phase.codeTemplate;
 
-      if (existingEntry?.code) {
+      if (existingEntry?.code && matchesQuest) {
         console.log(`[QuestManager] Code already exists for ${targetFurnitureId}, using it as initial challenge code`);
       }
 
@@ -350,7 +356,12 @@ export default class QuestManager {
       if (targetFurnitureId && state.codeEditor) {
         const questCode = state.codeEditor.getUserCode();
         const context = state.codeContext ? state.codeContext.getExecutionContext() : {};
-        state.furnitureCodeManager.saveCodeForFurniture(targetFurnitureId, questCode, context);
+        state.furnitureCodeManager.saveCodeForFurniture(
+          targetFurnitureId,
+          questCode,
+          context,
+          { questId: this.currentQuest?.id, phaseIndex: this.currentPhaseIndex }
+        );
         state.codeEditor.setUserCode(questCode);
         console.log(`[QuestManager] Saved quest code to furniture: ${targetFurnitureId}`);
       }
@@ -575,8 +586,14 @@ export default class QuestManager {
       return;
     }
 
+    // Speziell für Inventar: Öffnen und sicherstellen dass es sichtbar ist
     if (phase.target === '#inventory-panel' && state.uiControls?.openInventory) {
       state.uiControls.openInventory();
+      // Zusätzlich direkt die hidden-Klasse entfernen für den Fall dass sie gesetzt ist
+      const inventoryPanel = document.getElementById('inventory-panel');
+      if (inventoryPanel) {
+        inventoryPanel.classList.remove('hidden');
+      }
     }
 
     // Zeige Spotlight auf das Element
@@ -666,7 +683,10 @@ export default class QuestManager {
         }
       });
     } else {
-      this.completeCurrentPhase();
+      // Kleine Verzögerung damit das Panel Zeit hat sich zu öffnen bevor die nächste Phase startet
+      setTimeout(() => {
+        this.completeCurrentPhase();
+      }, 50);
     }
   }
 
@@ -1217,6 +1237,12 @@ export default class QuestManager {
         state.doorSystem.updateDoors();
       }
     }
+
+    // Refresh collision and interactable objects for newly unlocked rooms
+    loadCollisionRects();
+    loadInteractiveObjects();
+    state.objectIndex?.rebuild(state.interactiveObjects);
+    updateArrayPanelIfNeeded(true);
 
     // Zeige Level-Up Nachricht
     this.showLevelUpMessage();

@@ -3,40 +3,40 @@
    Variables, Reset & Core Layout
    ========================================= */
 :root {
-    /* Colors */
-    --bg-dark: #0f172a;
-    --glass-bg: rgba(13, 17, 23, 0.96);
-    --glass-border: rgba(99, 102, 241, 0.3);
+    /* Landing Page Color Scheme */
+    --bg-light: #e8d4a8;              /* Helles Beige - Haupthintergrund */
+    --bg-medium: #d4b896;             /* Mittleres Beige/Braun - Sekundär */
+    --bg-tertiary: #c9a96e;           /* Tertiär Beige/Braun */
 
-    --accent-primary: #6366f1;
-    --accent-hover: #4f46e5;
-    --accent-secondary: #ec4899;
-    --accent-success: #10b981;
-    --accent-error: #f43f5e;
+    --primary-brown: #8b5a2b;         /* Dunkles Braun - Hauptfarbe */
+    --dark-brown: #5c3a1e;            /* Sehr dunkles Braun - Schatten/Border */
+    --text-dark: #2c1810;             /* Text Dunkel */
 
-    --text-main: #e2e8f0;
-    --text-muted: #94a3b8;
-    --text-dim: #64748b;
-    --text-code: #a5b4fc;
+    --accent-orange: #c67c3b;         /* Orange/Kupfer - Akzente */
+    --accent-orange-light: #d4935a;   /* Helles Orange - Hover */
+    --accent-gold: #ffd89b;           /* Goldgelb/Orange - Highlights */
 
-    /* Retro Terminal Colors */
-    --retro-green: #00ff41;
-    --retro-bg-dark: #0d0221;
-    --retro-bg-panel: #0a0a0a;
-    --retro-bg-lighter: #1a1a1a;
-    --retro-grid: #1e0c3e;
-    --retro-black: #000;
-    --retro-gray-dark: #111;
-    --retro-gray: #333;
-    --retro-gray-med: #444;
-    --retro-gray-light: #555;
-    --retro-white: #fff;
+    --text-light: #f4e4c1;            /* Sehr helles Beige - Heller Text */
+    --game-bg: #a7b682;               /* Muted grass green for game backdrop */
+
+    /* Legacy vars kept for compatibility but mapped to new colors */
+    --retro-green: #8b5a2b;           /* Mapped to brown */
+    --retro-bg-dark: #5c3a1e;         /* Dark brown */
+    --retro-bg-panel: #d4b896;        /* Medium beige */
+    --retro-bg-lighter: #e8d4a8;      /* Light beige */
+    --retro-grid: rgba(139, 90, 43, 0.1);
+    --retro-black: #2c1810;           /* Dark text color */
+    --retro-gray-dark: #5c3a1e;       /* Dark brown */
+    --retro-gray: #8b5a2b;            /* Primary brown */
+    --retro-gray-med: #c67c3b;        /* Accent orange */
+    --retro-gray-light: #d4b896;      /* Medium beige */
+    --retro-white: #f4e4c1;           /* Light text */
 
     /* Yellow accent for highlights */
-    --retro-yellow: #fbbf24;
+    --retro-yellow: #ffd89b;          /* Gold */
 
     /* Red for errors/close */
-    --retro-red: #f43f5e;
+    --retro-red: #c67c3b;             /* Orange for less aggressive look */
 
     /* Fonts */
     --font-ui: 'Inter', sans-serif;
@@ -47,8 +47,8 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
-    background-color: #000;
-    color: var(--text-main);
+    background-color: var(--bg-light);
+    color: var(--text-dark);
     font-family: var(--font-ui);
     overflow: hidden;
     height: 100vh;

@@ -1,5 +1,5 @@
 /* =========================================
-   TOP NAVIGATION BAR - Modern Style
+   TOP NAVIGATION BAR - "Essential 8" HUD
    ========================================= */
 
 .top-nav-bar {
@@ -8,25 +8,31 @@
     left: 0;
     right: 0;
     z-index: 200;
-    padding: 12px;
-    pointer-events: none;
+    padding: 0; /* Kein Padding außen, Leiste soll oben kleben */
+    pointer-events: none; /* Klicks gehen durch leere Bereiche durch */
 }
 
 .top-nav-container {
-    max-width: 1400px;
-    margin: 0 auto;
+    width: 100%;
+    margin: 0;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(12px);
-    border-bottom: 2px solid rgba(255, 255, 255, 0.2);
-    padding: 8px 12px;
+    
+    /* Design: Solide HUD Leiste */
+    background-color: var(--bg-medium);     /* #d4b896 */
+    border-bottom: 4px solid var(--primary-brown); /* #8b5a2b */
+    
+    padding: 8px 16px;
     pointer-events: auto;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    
+    /* Hard Shadow nach unten */
+    box-shadow: 0 4px 0 rgba(0,0,0,0.2); 
 }
 
-/* Left Side - Status Indicator */
+/* ------------------------------------------------
+   LEFT SIDE - STATUS
+   ------------------------------------------------ */
 .top-nav-left {
     display: flex;
     align-items: center;
@@ -36,181 +42,147 @@
 .status-indicator {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    
+    /* Eingelassener Bereich für Status */
+    background-color: var(--bg-light);
+    border: 2px solid var(--dark-brown);
+    padding: 4px 8px;
+    box-shadow: inset 2px 2px 0 rgba(0,0,0,0.1);
 }
 
 .status-dot {
-    width: 12px;
-    height: 12px;
-    background: var(--retro-green);
-    border-radius: 50%;
-    animation: pulse 2s infinite;
-    box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+    width: 10px;
+    height: 10px;
+    background-color: var(--game-bg);       /* #a7b682 - Grün */
+    border: 1px solid var(--dark-brown);
+    box-shadow: inset 1px 1px 0 rgba(255,255,255,0.4);
+    animation: blinkStatus 4s infinite;
+}
+
+@keyframes blinkStatus {
+    0%, 90%, 100% { background-color: var(--game-bg); }
+    95% { background-color: var(--text-light); } /* Kurzes Aufblitzen */
 }
 
 .status-text {
     font-size: 10px;
-    font-family: var(--font-code);
-    color: var(--retro-green);
-    letter-spacing: -0.5px;
-    display: none;
+    font-family: 'Press Start 2P', cursive;
+    color: var(--text-dark);
+    letter-spacing: 1px;
+    text-transform: uppercase;
 }
 
-@media (min-width: 768px) {
-    .status-text {
-        display: inline;
-    }
-}
-
-/* Right Side - Action Buttons */
+/* ------------------------------------------------
+   RIGHT SIDE - ACTIONS
+   ------------------------------------------------ */
 .top-nav-right {
     display: flex;
+    align-items: center;
     gap: 8px;
 }
 
 .top-nav-actions {
     display: flex;
     gap: 8px;
+    align-items: center;
 }
 
+/* Toggle Button für Mobile (Standardmäßig versteckt) */
 .nav-toggle {
-    display: none;
+    display: none; 
+    /* Style kommt von .pixel-btn in buttons.css */
 }
 
-.pixel-btn {
-    background: transparent;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    color: var(--retro-white);
-    padding: 8px 12px;
-    height: 40px;
-    min-width: 40px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-family: var(--font-retro);
-    font-size: 8px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    transition: all 0.2s;
+/* Container für Buttons, die wir schon gestylt haben */
+.top-nav-actions .pixel-btn {
+    /* Spezifische Anpassungen für die Nav-Buttons falls nötig */
+    box-shadow: 2px 2px 0 var(--text-dark);
 }
 
-.pixel-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.5);
+/* Aktiver Zustand (wenn ausgewählt) */
+.top-nav-actions .pixel-btn.active {
+    background-color: var(--accent-gold);
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--text-dark);
 }
 
-.pixel-btn.active {
-    background: rgba(0, 255, 65, 0.15);
-    border-color: var(--retro-green);
-    color: var(--retro-green);
-}
-
-.pixel-btn .btn-emoji {
-    font-size: 14px;
-}
-
-.pixel-btn .btn-text {
-    display: none;
-}
-
-@media (min-width: 640px) {
-    .pixel-btn .btn-text {
-        display: inline;
+/* ------------------------------------------------
+   RESPONSIVE (Mobile Menu)
+   ------------------------------------------------ */
+@media (max-width: 1023px) {
+    
+    /* Auf Tablets/Mobile Status-Text ausblenden um Platz zu sparen */
+    .status-text {
+        display: none;
     }
-}
-
-/* Notification Badge on Buttons */
-.pixel-btn {
-    position: relative;
-}
-
-.pixel-btn .notification-badge {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    width: 16px;
-    height: 16px;
-    background: var(--retro-red);
-    color: var(--retro-white);
-    font-size: 9px;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    border: 2px solid rgba(0, 0, 0, 0.7);
-    animation: pulse 2s infinite;
-}
-
-/* Responsive */
-@media (max-width: 767px) {
-    .top-nav-bar {
-        padding: 8px;
-    }
-
-    .top-nav-container {
-        padding: 6px 10px;
-    }
-
-    .top-nav-right {
-        position: relative;
-    }
-
+    
+    /* Hamburger Menu Button sichtbar machen */
     .nav-toggle {
         display: flex;
     }
 
+    /* Das Dropdown Menü */
     .top-nav-actions {
-        display: none;
+        display: none; /* Standardmäßig versteckt */
+        
         position: absolute;
-        top: calc(100% + 6px);
+        top: 100%;
         right: 0;
-        flex-direction: column;
-        gap: 6px;
-        padding: 6px;
-        background: rgba(0, 0, 0, 0.85);
-        border: 2px solid rgba(255, 255, 255, 0.3);
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
-        z-index: 2;
+        flex-direction: column; /* Buttons untereinander */
+        align-items: stretch;
+        gap: 0;
+        
+        background-color: var(--bg-medium);
+        border-left: 4px solid var(--primary-brown);
+        border-bottom: 4px solid var(--primary-brown);
+        border-right: 4px solid var(--primary-brown);
+        
+        padding: 8px;
+        box-shadow: -4px 4px 10px rgba(0,0,0,0.5);
+        z-index: 10;
+        width: 160px;
     }
 
+    /* Klasse .open wird via JS hinzugefügt */
     .top-nav-right.open .top-nav-actions,
     .top-nav-actions.open {
         display: flex;
+        animation: slideDown 0.2s steps(4);
     }
+    
+    /* Buttons im Mobile Menü */
+    .top-nav-actions .pixel-btn {
+        width: 100%;
+        justify-content: flex-start;
+        margin-bottom: 4px;
+        text-align: left;
+    }
+    
+    /* Badge Position im Mobile Menu anpassen */
+    .pixel-btn .notification-badge {
+        right: 4px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+}
 
-    .pixel-btn {
-        height: 36px;
-        min-width: 36px;
-        padding: 6px 10px;
-        font-size: 7px;
-    }
-
-    .pixel-btn .btn-emoji {
-        font-size: 12px;
-    }
-
-    .status-dot {
-        width: 10px;
-        height: 10px;
-    }
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 @media (max-width: 479px) {
     .top-nav-container {
-        padding: 4px 8px;
+        padding: 6px 10px;
     }
-
-    .pixel-btn {
-        height: 32px;
-        min-width: 32px;
-        padding: 4px 8px;
-        gap: 4px;
+    
+    .status-indicator {
+        padding: 4px;
     }
-
-    .top-nav-right {
-        gap: 4px;
+    
+    .status-dot {
+        width: 8px;
+        height: 8px;
     }
 }

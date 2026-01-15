@@ -12,7 +12,7 @@
         {
           "type": "dialogue",
           "dialogueId": "aria_intro",
-          "objective": "Hoere ARIA zu",
+          "objective": "Höre ARIA zu",
           "autoComplete": true
         },
         {
@@ -33,13 +33,7 @@
           "objective": "Quest-Log kennenlernen",
           "autoComplete": true
         },
-        {
-          "type": "open_panel",
-          "panel": "terminal",
-          "dialogueId": "aria_explain_terminal",
-          "objective": "Terminal oeffnen",
-          "autoComplete": true
-        },
+        
         {
           "type": "ui_highlight",
           "target": "#bottom-panel",
@@ -137,12 +131,7 @@
           "objective": "Tipps-System kennenlernen",
           "autoComplete": true
         },
-        {
-          "type": "open_panel",
-          "panel": "inventory",
-          "highlight": false,
-          "autoComplete": true
-        },
+        
         {
           "type": "ui_highlight",
           "target": "#inventory-panel",
@@ -194,7 +183,7 @@
               "type": "syntax"
             },
             "level3": {
-              "text": "Tipp: Keine Parameter noetig - einfach kommode.pop()",
+              "text": "Tipp: Keine Parameter nötig - einfach kommode.pop()",
               "revealAfter": 30000,
               "type": "example"
             }
@@ -331,7 +320,7 @@
     },
     {
       "id": "quest_07_length",
-      "name": "Array-Laenge",
+      "name": "Array-Länge",
       "description": "Lerne die .length Eigenschaft.",
       "triggerObjectId": "bedroom01_table_02",
       "phases": [
@@ -340,11 +329,7 @@
           "dialogueId": "aria_goto_table",
           "autoComplete": true
         },
-        {
-          "type": "wait_for_scan",
-          "objectId": "bedroom01_table_02",
-          "objective": "Gehe zum Tisch"
-        },
+      
         {
           "type": "dialogue",
           "dialogueId": "aria_explain_length",
@@ -354,7 +339,7 @@
           "type": "code_challenge",
           "challengeType": "full-code",
           "objectId": "bedroom01_table_02",
-          "objective": "Gib die Laenge aus mit console.log(tisch.length)",
+          "objective": "Gib die Länge aus mit console.log(tisch.length)",
           "codeTemplate": "// Wie viele Elemente hat das Array?\n\n",
           "expectedOutput": "2",
           "hints": {
@@ -469,7 +454,7 @@
               "type": "syntax"
             },
             "level3": {
-              "text": "Das Array loest sich auf wenn es leer ist.",
+              "text": "Das Array löst sich auf wenn es leer ist.",
               "revealAfter": 30000,
               "type": "example"
             }

@@ -150,6 +150,7 @@ export class RoomManager {
    * @returns {Array} Array von Raum-Objekten
    */
   getUnlockedRooms() {
+ 
     return Array.from(this.unlockedRooms).map(id => RoomConfig.getRoom(id));
   }
 

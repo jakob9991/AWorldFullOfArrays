@@ -219,10 +219,17 @@ function handleFurnitureCodePersistence() {
   // SAVE: Previous furniture exists and we're leaving it (changed or gone)
   if (previousId && state.codeEditor && state.furnitureCodeManager) {
     const userCode = state.codeEditor.getUserCode();
+    const quest = state.questManager?.getCurrentQuest?.();
+    const phase = state.questManager?.getCurrentPhase?.();
+    const phaseIndex = state.questManager?.currentPhaseIndex;
+    const meta = quest && phase?.type === 'code_challenge'
+      ? { questId: quest.id, phaseIndex }
+      : null;
     state.furnitureCodeManager.saveCodeForFurniture(
       previousId,
       userCode,
-      state.previousActiveFurniture.variables
+      state.previousActiveFurniture.variables,
+      meta
     );
   }
 

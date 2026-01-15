@@ -1,5 +1,5 @@
 /* ================================================
-   INVENTORY PANEL - Retro Grid Style (Bottom Center)
+   INVENTORY PANEL - "Essential 8" Retro Hotbar
    ================================================ */
 
 .inventory-panel {
@@ -8,35 +8,41 @@
     left: 50%;
     transform: translateX(-50%);
     width: auto;
-    padding: 12px;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(8px);
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    border-bottom: 2px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    padding: 10px;
     z-index: 50;
-    transition: transform 0.3s ease, opacity 0.3s ease;
+    
+    /* Design: Solide Leiste (kein Blur, echter Pixel-Look) */
+    background-color: var(--bg-medium);     /* #d4b896 */
+    border: 4px solid var(--primary-brown); /* #8b5a2b */
+    
+    /* 3D-Effekt für die Leiste */
+    box-shadow: 
+        inset 2px 2px 0px var(--bg-light),    /* Lichtkante oben/links */
+        inset -2px -2px 0px var(--dark-brown),/* Schatten innen unten/rechts */
+        0px 6px 0px rgba(0,0,0,0.5);          /* Harter Schlagschatten */
+
+    transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
 }
 
 .inventory-panel.hidden {
-    transform: translateX(-50%) translateY(150%);
-    opacity: 0;
+    transform: translateX(-50%) translateY(200%); /* Nach unten wegfahren */
     pointer-events: none;
 }
 
-/* Header - Compact for horizontal layout */
+/* Header - Compact (Ausgeblendet, da Hotbar-Style) */
 .inventory-panel .panel-header-compact {
     display: none;
 }
 
-/* Content */
+/* Content Wrapper */
 .inventory-content {
     display: flex;
     flex-direction: row;
-    gap: 0;
+    align-items: center;
+    justify-content: center;
 }
 
-/* Grid - Always show 5 slots horizontally */
+/* Grid - Immer 5 Slots horizontal */
 .inventory-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -44,152 +50,148 @@
     padding: 0;
 }
 
-/* Hide inventory count in horizontal layout */
+/* Count Text (optional ausgeblendet) */
 .inventory-count {
     display: none;
 }
 
-/* Item Slot - Square, no labels */
+/* ------------------------------------------------
+   ITEM SLOT
+   ------------------------------------------------ */
 .inventory-item {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
 }
 
 .inventory-item-slot {
-    width: 64px;
-    height: 64px;
-    background: rgba(0, 0, 0, 0.5);
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    width: 60px;
+    height: 60px;
+    
+    /* Design: "Eingelassene" Box */
+    background-color: var(--bg-light);      /* #e8d4a8 - Hell für Kontrast */
+    border: 3px solid var(--dark-brown);    /* #5c3a1e - Dunkler Rahmen */
+    
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: help;
-    transition: all 0.2s;
+    transition: all 0.1s;
+    
+    /* Schatten nach INNEN für Tiefe */
+    box-shadow: inset 2px 2px 0px rgba(0,0,0,0.15);
 }
 
+/* Hover Effekt */
 .inventory-item-slot:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.5);
-    box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+    background-color: var(--text-light);    /* #f4e4c1 - Noch heller */
+    border-color: var(--accent-orange);     /* #c67c3b - Fokus Farbe */
+    transform: translateY(-2px);            /* Leichtes Anheben */
+    box-shadow: 
+        0 4px 0 var(--dark-brown);          /* Schatten unten entsteht */
 }
 
 .inventory-item-icon {
-    font-size: 32px;
+    font-size: 28px;
+    filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.2)); /* Leichter Schatten fürs Icon */
 }
 
-/* Item Labels - Show below items */
+/* ------------------------------------------------
+   ITEM LABEL
+   ------------------------------------------------ */
 .inventory-item-label {
     display: block;
-    margin-top: 4px;
-    font-size: 7px;
-    font-family: var(--font-code);
-    color: rgba(255, 255, 255, 0.7);
+    margin-top: 6px;
+    font-size: 8px;
+    font-family: 'Press Start 2P', cursive; /* Retro Font */
+    color: var(--text-dark);                /* Dunkler Text auf hellem Grund */
     text-align: center;
-    letter-spacing: 0.5px;
+    text-transform: uppercase;
     line-height: 1.2;
     max-width: 64px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    text-shadow: none;
 }
 
-/* Empty Slot - Show as available slot */
+/* ------------------------------------------------
+   EMPTY SLOT
+   ------------------------------------------------ */
 .inventory-item-slot--empty {
-    opacity: 0.3;
-    border-color: rgba(255, 255, 255, 0.15);
+    background-color: var(--bg-medium);     /* Dunkler als volle Slots */
+    border-color: var(--primary-brown);     /* Weicherer Rahmen */
+    opacity: 1;                             /* Volle Opacity, aber dunkle Farbe */
+    box-shadow: inset 2px 2px 0px rgba(0,0,0,0.1);
 }
 
 .inventory-item-slot--empty:hover {
-    opacity: 0.5;
-    background: rgba(0, 0, 0, 0.5);
-    border-color: rgba(255, 255, 255, 0.3);
+    border-color: var(--bg-tertiary);       /* Kein Orange bei leeren Slots */
+    transform: none;
+    background-color: var(--bg-medium);
+    box-shadow: inset 2px 2px 0px rgba(0,0,0,0.1);
 }
 
 .inventory-item-slot--empty .inventory-item-icon {
     font-size: 20px;
-    color: var(--retro-gray);
+    color: var(--bg-tertiary);              /* Icon kaum sichtbar machen */
+    opacity: 0.5;
 }
 
-/* Responsive Adjustments - Keep 5 horizontal slots */
+/* ------------------------------------------------
+   RESPONSIVE
+   ------------------------------------------------ */
 @media (max-width: 1023px) {
     .inventory-panel {
-        border-width: 2px;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        bottom: 80px; /* Höher schieben wegen Mobile Controls falls vorhanden */
+        padding: 8px;
     }
-
     .inventory-item-slot {
-        width: 56px;
-        height: 56px;
-        border-width: 2px;
+        width: 52px;
+        height: 52px;
+        border-width: 3px;
     }
-
     .inventory-item-icon {
-        font-size: 28px;
+        font-size: 24px;
     }
-
     .inventory-item-label {
         font-size: 6px;
-        max-width: 56px;
+        max-width: 52px;
     }
 }
 
 @media (max-width: 767px) {
     .inventory-panel {
         bottom: 10px;
-        padding: 8px;
-        border-width: 2px;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        padding: 6px;
+        width: 95%; /* Fast volle Breite auf Handy */
+        max-width: 360px;
     }
 
     .inventory-grid {
         gap: 6px;
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .inventory-item {
+        width: 100%;
     }
 
     .inventory-item-slot {
-        width: 48px;
-        height: 48px;
-    }
-
-    .inventory-item-icon {
-        font-size: 24px;
-    }
-
-    .inventory-item-label {
-        font-size: 6px;
-        max-width: 48px;
-        margin-top: 3px;
-    }
-
-}
-
-@media (max-width: 479px) {
-    .inventory-panel {
-        bottom: 5px;
-        padding: 6px;
-    }
-
-    .inventory-grid {
-        gap: 4px;
-    }
-
-    .inventory-item-slot {
-        width: 40px;
-        height: 40px;
+        width: 100%; /* Füllt das Grid */
+        aspect-ratio: 1/1; /* Quadratisch bleiben */
+        height: auto; 
     }
 
     .inventory-item-icon {
         font-size: 20px;
     }
 
-    .inventory-item-slot--empty .inventory-item-icon {
-        font-size: 16px;
-    }
-
     .inventory-item-label {
-        font-size: 5px;
-        max-width: 40px;
-        margin-top: 2px;
+        font-size: 6px;
+        margin-top: 4px;
+        display: none; /* Text auf Handy ausblenden für cleaneren Look? Optional. */
     }
 }

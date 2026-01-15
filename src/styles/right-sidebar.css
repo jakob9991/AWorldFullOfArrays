@@ -1,56 +1,56 @@
 /* =========================================
-   RIGHT SIDEBAR - Retro Code Editor
+   RIGHT SIDEBAR - "Essential 8" Retro Terminal
    ========================================= */
+
 .right-sidebar {
     position: absolute;
     bottom: 20px;
     right: 20px;
     width: 520px;
-    max-width: calc(100vw - 480px);
+    max-width: calc(100vw - 40px);
     max-height: 70vh;
     display: flex;
     flex-direction: column;
-    transition: transform 0.25s ease, opacity 0.25s ease;
+    transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.3s;
     z-index: 100;
 }
 
 .right-sidebar.closed {
-    transform: translateY(calc(100% + 16px));
+    transform: translateY(120%);
     opacity: 0;
     pointer-events: none;
 }
 
-/* Code Editor Panel - Retro Style */
+/* ------------------------------------------------
+   THE MACHINE CASE (Panel)
+   ------------------------------------------------ */
 .code-panel {
-    background: var(--retro-bg-panel);
-    border: 4px solid var(--retro-white);
+    background-color: var(--bg-medium);     /* #d4b896 - Gehäuse */
+    border: 4px solid var(--primary-brown); /* #8b5a2b - Rahmen */
+    
+    /* 3D-Look */
     box-shadow:
-        -4px 0 0 0 var(--retro-black),
-        4px 0 0 0 var(--retro-black),
-        0 -4px 0 0 var(--retro-black),
-        0 4px 0 0 var(--retro-black),
-        0 12px 48px rgba(0, 0, 0, 0.9);
+        inset 2px 2px 0 var(--bg-light),    /* Lichtkante */
+        -4px 4px 0 var(--dark-brown),       /* Harter Schatten */
+        0 10px 20px rgba(0,0,0,0.5);        /* Weicher Umgebungsschatten */
+        
     display: flex;
     flex-direction: column;
     height: 100%;
-    max-height: 70vh;
-    min-height: 420px;
+    min-height: 400px;
     transition: all 0.25s ease;
 }
 
-.code-panel.closed {
-    transform: translateY(20px);
-    opacity: 0;
-}
-
-/* Header */
+/* ------------------------------------------------
+   HEADER
+   ------------------------------------------------ */
 .code-panel-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 6px 8px;
-    border-bottom: 4px solid var(--retro-white);
-    background: var(--retro-bg-lighter);
+    padding: 8px 10px;
+    background-color: var(--primary-brown); /* Dunkler Header */
+    border-bottom: 4px solid var(--dark-brown);
 }
 
 .header-left {
@@ -59,254 +59,209 @@
     gap: 8px;
 }
 
-.header-right {
-    display: flex;
-    align-items: center;
+/* Status LED */
+.status-dot {
+    width: 10px;
+    height: 10px;
+    background-color: var(--a7b682); /* Standard aus */
+    border: 2px solid var(--dark-brown);
+    box-shadow: inset 1px 1px 0 rgba(0,0,0,0.5);
 }
 
-.status-dot {
-    width: 8px;
-    height: 8px;
-    background: var(--retro-green);
-    border-radius: 50%;
-    box-shadow: 0 0 8px var(--retro-green);
+/* Wenn aktiv (wird via JS meist toggled, hier der Style für "An") */
+.status-dot.active {
+    background-color: var(--accent-orange);
+    box-shadow: 0 0 6px var(--accent-orange);
     animation: pulse 2s infinite;
 }
 
 @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
+    0%, 100% { opacity: 1; filter: brightness(1.2); }
+    50% { opacity: 0.7; filter: brightness(1); }
 }
 
 .panel-title {
+    font-family: 'Press Start 2P', cursive;
     font-size: 8px;
-    color: var(--retro-green);
-    font-weight: bold;
+    color: var(--bg-light);                 /* Heller Text auf dunklem Header */
     text-transform: uppercase;
-    letter-spacing: 1.5px;
-    font-family: var(--font-retro);
+    letter-spacing: 1px;
+    text-shadow: 2px 2px 0 var(--text-dark);
 }
 
-/* Code Section */
+/* ------------------------------------------------
+   CODE EDITOR SECTION (The "Screen")
+   ------------------------------------------------ */
 .code-section {
     flex: 1;
     display: flex;
     flex-direction: column;
-    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    background-color: var(--text-dark);     /* #2c1810 - Dunkler "Bildschirm" */
+    border: 4px inset var(--dark-brown);    /* Eingelassen */
+    margin: 4px;                            /* Abstand zum Gehäuse */
     min-height: 0;
     overflow: hidden;
-}
-
-/* Output Section */
-.output-section {
-    flex: 0 0 auto;
-    display: flex;
-    flex-direction: column;
-    background: var(--retro-black);
-    min-height: 80px;
-    max-height: 120px;
 }
 
 .section-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 4px 10px;
-    background: var(--retro-bg-lighter);
-    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
-    min-height: 24px;
+    padding: 6px 10px;
+    background-color: var(--dark-brown);    /* Leiste über dem Code */
+    border-bottom: 2px solid var(--primary-brown);
+}
+
+.section-label {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 7px;
+    color: var(--bg-tertiary);
+    text-transform: uppercase;
 }
 
 .code-actions {
     display: flex;
-    align-items: center;
-    gap: 6px;
+    gap: 8px;
 }
 
-.section-label {
-    font-size: 7px;
-    font-weight: bold;
-    color: var(--retro-gray-light);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    font-family: var(--font-retro);
-}
-
-.status-light {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--retro-green);
-    box-shadow: 0 0 8px var(--retro-green);
-}
-
-/* Code Editor Area */
+/* Code Mirror Container Override */
 .code-editor-area {
     flex: 1;
     overflow: hidden;
-    padding: 0;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    background: var(--retro-black);
     position: relative;
+    background-color: var(--text-dark);
 }
 
-/* CodeMirror Specific - Retro Style */
+/* CodeMirror Internals - Retro Style */
 .cm-editor {
     height: 100% !important;
-    flex: 1 !important;
-    font-family: var(--font-code) !important;
+    background-color: var(--text-dark) !important;
+    color: var(--text-light) !important;    /* #f4e4c1 - Creme Text */
+    font-family: 'Fira Code', monospace !important;
     font-size: 13px;
-    overflow: hidden !important;
-    background: var(--retro-black) !important;
-}
-
-.cm-scroller {
-    overflow: auto !important;
-    height: 100% !important;
-    padding-left: 40px;
-    box-sizing: border-box;
-}
-
-.cm-content {
-    color: var(--retro-green) !important;
-    padding-left: 0;
-    padding-top: 6px;
-    line-height: 20px;
 }
 
 .cm-gutters {
     display: none !important;
 }
 
-.cm-lineNumbers {
-    display: none !important;
+.cm-scroller {
+    padding-left: 42px; /* Platz für Line Numbers */
 }
 
-.cm-lineNumbers .cm-gutterElement {
-    display: none !important;
+/* Cursor & Selection */
+.cm-cursor {
+    border-left-color: var(--accent-orange) !important;
+    border-left-width: 2px !important;
 }
 
+.cm-selectionBackground {
+    background-color: rgba(198, 124, 59, 0.3) !important; /* Orange transparent */
+}
+
+/* Custom Line Numbers Column */
 .static-line-numbers {
     position: absolute;
     left: 0;
     top: 0;
     bottom: 0;
     width: 40px;
-    background: var(--retro-gray-dark);
-    color: var(--retro-gray-light);
-    font-family: var(--font-code);
+    background-color: var(--dark-brown);    /* Dunkle Spalte links */
+    border-right: 1px solid var(--primary-brown);
+    color: var(--bg-tertiary);
+    font-family: 'Fira Code', monospace;
     font-size: 13px;
-    padding-top: 6px;
+    padding-top: 4px;
     text-align: right;
+    z-index: 5;
     pointer-events: none;
-    z-index: 2;
 }
 
 .static-line {
     padding-right: 8px;
-    line-height: 20px;
+    line-height: 1.55; /* Muss mit CM line-height matchen */
 }
 
-.cm-line.user-line-allowed {
-    background: rgba(0, 255, 65, 0.06) !important;
+/* ------------------------------------------------
+   OUTPUT SECTION
+   ------------------------------------------------ */
+.output-section {
+    flex: 0 0 auto; /* Feste Höhe, wächst nicht */
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-medium);
+    border-top: 4px solid var(--primary-brown);
+    min-height: 80px;
+    max-height: 120px;
+    margin: 0 4px 4px 4px; /* Innerhalb des Gehäuses */
 }
 
-.cm-activeLine {
-    background: rgba(0, 255, 65, 0.05) !important;
-}
-
-.cm-activeLineGutter {
-    background: rgba(0, 255, 65, 0.1) !important;
-}
-
-/* Output Console - Retro Terminal Style */
 .output-console {
     flex: 1;
-    font-family: var(--font-code);
+    font-family: 'Fira Code', monospace;
     font-size: 11px;
-    color: var(--retro-green);
-    padding: 8px 12px;
+    color: var(--text-dark);                /* Dunkler Text auf Beige */
+    background-color: var(--bg-tertiary);   /* Etwas dunkleres Beige für Output */
+    padding: 8px;
     margin: 0;
     overflow-y: auto;
-    line-height: 1.4;
     white-space: pre-wrap;
-    min-height: 0;
-    max-height: 96px;
+    
+    /* Inset Look */
+    box-shadow: inset 2px 2px 0 rgba(0,0,0,0.1);
+    
+    /* Scrollbar */
     scrollbar-width: thin;
-    scrollbar-color: var(--retro-gray-light) var(--retro-black);
+    scrollbar-color: var(--primary-brown) var(--bg-tertiary);
+}
+
+.output-console::-webkit-scrollbar {
+    width: 8px;
+}
+.output-console::-webkit-scrollbar-thumb {
+    background-color: var(--primary-brown);
+}
+
+/* Output States */
+.output-console.error {
+    color: #a00; /* Ausnahme: echtes Rot für harte Fehler, oder Orange */
+    border-left: 4px solid var(--accent-orange);
 }
 
 .output-console.success {
-    color: var(--retro-green);
+    color: var(--text-dark);
+    border-left: 4px solid var(--game-bg); /* Grün */
 }
 
-.output-console.error {
-    color: var(--retro-red);
-}
-
-/* Responsive */
+/* ------------------------------------------------
+   RESPONSIVE
+   ------------------------------------------------ */
 @media (max-width: 1023px) {
     .right-sidebar {
         width: 90%;
         max-width: 500px;
     }
-
     .code-panel {
-        border-width: 3px;
-        box-shadow:
-            -3px 0 0 0 var(--retro-black),
-            3px 0 0 0 var(--retro-black),
-            0 -3px 0 0 var(--retro-black),
-            0 3px 0 0 var(--retro-black),
-            0 8px 32px rgba(0, 0, 0, 0.8);
-        max-height: 300px;
-    }
-
-    .output-section {
-        min-height: 60px;
-        max-height: 80px;
+        min-height: 350px;
     }
 }
 
 @media (max-width: 767px) {
     .right-sidebar {
-        width: 95%;
+        width: 100%;
         max-width: none;
-        right: 2.5%;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        padding: 10px;
     }
 
     .code-panel {
-        border-width: 2px;
-        box-shadow:
-            -2px 0 0 0 var(--retro-black),
-            2px 0 0 0 var(--retro-black),
-            0 -2px 0 0 var(--retro-black),
-            0 2px 0 0 var(--retro-black),
-            0 4px 16px rgba(0, 0, 0, 0.8);
-        max-height: 250px;
+        box-shadow: 0 -4px 10px rgba(0,0,0,0.5); /* Schatten nach oben */
         min-height: 300px;
     }
 
-    .code-panel-header {
-        padding: 4px 6px;
-    }
-
     .panel-title {
-        font-size: 6px;
-    }
-
-    .section-label {
-        font-size: 6px;
-    }
-
-    .output-section {
-        min-height: 50px;
-        max-height: 60px;
-    }
-
-    .output-console {
-        font-size: 9px;
+        display: none; /* Platz sparen */
     }
 }

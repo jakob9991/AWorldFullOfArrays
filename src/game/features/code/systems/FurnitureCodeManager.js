@@ -47,12 +47,13 @@ export class FurnitureCodeManager {
     }
   }
 
-  saveCodeForFurniture(furnitureId, code, variables = {}) {
+  saveCodeForFurniture(furnitureId, code, variables = {}, meta = null) {
     if (!furnitureId || !code) return;
 
     this.state.furnitureCodeStorage.set(furnitureId, {
       code,
       variables,
+      meta,
       timestamp: Date.now()
     });
 
