@@ -13,28 +13,72 @@ const continueMeta = document.getElementById('continue-meta');
 
 const customBtn = document.getElementById('menu-custom');
 const settingsBtn = document.getElementById('menu-settings');
+const customScreen = document.getElementById('custom-level-screen');
+const customBackBtn = document.getElementById('custom-back');
+const customLevelList = document.querySelector('.custom-level-list');
+
+const CUSTOM_LEVELS = [1, 2, 3, 4, 5];
 
 function showSaveLoadScreen() {
   if (mainMenu) mainMenu.classList.add('hidden');
+  if (customScreen) customScreen.classList.add('hidden');
   if (saveLoadScreen) saveLoadScreen.classList.remove('hidden');
   renderSaveSlots();
 }
 
 function showMainMenu() {
   if (saveLoadScreen) saveLoadScreen.classList.add('hidden');
+  if (customScreen) customScreen.classList.add('hidden');
   if (mainMenu) mainMenu.classList.remove('hidden');
+}
+
+function showCustomScreen() {
+  if (mainMenu) mainMenu.classList.add('hidden');
+  if (saveLoadScreen) saveLoadScreen.classList.add('hidden');
+  if (customScreen) customScreen.classList.remove('hidden');
+  renderCustomLevels();
 }
 
 function startGame() {
   window.location.href = 'game.html';
 }
 
+function clearCustomSession(slotId) {
+  const prefix = SaveManager.getStoragePrefixForSlot(slotId);
+  if (!prefix) return;
+  const keysToRemove = [];
+  for (let i = 0; i < localStorage.length; i += 1) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith(prefix)) {
+      keysToRemove.push(key);
+    }
+  }
+  keysToRemove.forEach(key => localStorage.removeItem(key));
+}
+
+function startCustomLevel(level) {
+  const slotId = 'custom_session';
+  clearCustomSession(slotId);
+  SaveManager.setActiveSlotId(slotId);
+  localStorage.setItem(SaveManager.scopedKeyForSlot(slotId, 'levelIndex'), String(level));
+  startGame();
+}
+
+function getSortedSlots() {
+  return SaveManager.getSlots()
+    .slice()
+    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+}
+
 function updatePrimaryButtons() {
-  const slots = SaveManager.getSlots();
+  const slots = getSortedSlots();
   const hasSave = slots.length > 0;
-  const active = SaveManager.getActiveSlotId();
-  if (!active && hasSave) {
+  let activeId = SaveManager.getActiveSlotId();
+  let activeSlot = slots.find(slot => slot.id === activeId) || null;
+  if ((!activeId || !activeSlot) && hasSave) {
     SaveManager.setActiveSlotId(slots[0].id);
+    activeId = slots[0].id;
+    activeSlot = slots[0];
   }
 
   if (btnNew) btnNew.classList.toggle('hidden', hasSave);
@@ -42,7 +86,6 @@ function updatePrimaryButtons() {
   if (btnLoadMenu) btnLoadMenu.classList.toggle('hidden', !hasSave);
 
   if (continueMeta) {
-    const activeId = SaveManager.getActiveSlotId();
     if (!activeId) {
       continueMeta.textContent = 'Level 1';
       return;
@@ -66,7 +109,7 @@ function createNewSlotOrWarn() {
 
 function renderSaveSlots() {
   if (!saveSlotsList) return;
-  const slots = SaveManager.getSlots();
+  const slots = getSortedSlots();
   saveSlotsList.innerHTML = '';
 
   for (let i = 0; i < 3; i += 1) {
@@ -112,6 +155,25 @@ function renderSaveSlots() {
   }
 }
 
+function renderCustomLevels() {
+  if (!customLevelList) return;
+  customLevelList.innerHTML = '';
+  CUSTOM_LEVELS.forEach(level => {
+    const item = document.createElement('div');
+    item.className = 'save-slot used';
+    item.innerHTML = `
+      <div class="slot-info">
+        <span class="slot-name">LEVEL ${level}</span>
+        <span class="slot-meta">STARTET BEI LEVEL ${level}</span>
+      </div>
+      <button class="load-btn">STARTEN</button>
+    `;
+    const startLevelBtn = item.querySelector('.load-btn');
+    startLevelBtn.addEventListener('click', () => startCustomLevel(level));
+    customLevelList.appendChild(item);
+  });
+}
+
 function formatDate(timestamp) {
   if (!Number.isFinite(timestamp)) return 'n/a';
   const date = new Date(timestamp);
@@ -125,7 +187,7 @@ function formatDate(timestamp) {
 }
 
 function openCustom() {
-  console.log('[MainMenu] Custom game clicked');
+  showCustomScreen();
 }
 
 function openSettings() {
@@ -155,6 +217,10 @@ if (customBtn) {
 
 if (settingsBtn) {
   settingsBtn.addEventListener('click', openSettings);
+}
+
+if (customBackBtn) {
+  customBackBtn.addEventListener('click', showMainMenu);
 }
 
 

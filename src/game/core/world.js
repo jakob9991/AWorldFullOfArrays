@@ -17,6 +17,18 @@ import { FurnitureCodeManager } from '../features/code/systems/FurnitureCodeMana
 import { loadWorldState, applyWorldState } from './state/worldStateStorage.js';
 import { ObjectIndex } from './state/objectIndexing.js';
 import { rebuildInteractiveGrid } from './utils/spatialIndex.js';
+import { SaveManager } from './state/SaveManager.js';
+import { RoomConfig, LevelQuestMapping } from '../features/rooms/config/RoomConfig.js';
+
+function getSpawnPosition(levelIndex) {
+  const spawnRoomId = LevelQuestMapping[levelIndex];
+  const spawnRoom = spawnRoomId ? RoomConfig.getRoom(spawnRoomId) : null;
+  if (spawnRoom && spawnRoom.position) {
+    return spawnRoom.position;
+  }
+  console.log("Spawning ", gameConfig.spawn)
+  return gameConfig.spawn;
+}
 
 export async function initWorld(canvasElement) {
   state.canvas = canvasElement;
@@ -53,6 +65,11 @@ export async function initWorld(canvasElement) {
   
 
   state.roomManager = new RoomManager();
+  const storedLevel = localStorage.getItem(SaveManager.scopedKey('levelIndex'));
+  const levelIndex = Number.parseInt(storedLevel || '1', 10);
+  if (Number.isFinite(levelIndex) && levelIndex > 1) {
+    state.roomManager.unlockRoomByLevel(levelIndex);
+  }
 
   loadCollisionRects();
 
@@ -78,7 +95,9 @@ export async function initWorld(canvasElement) {
 
   loadDoors();
 
-  state.adam = new Character(gameConfig.spawn.x, gameConfig.spawn.y);
+  const spawnPosition = getSpawnPosition(levelIndex);
+  console.log("hre", spawnPosition)
+  state.adam = new Character(spawnPosition.x, spawnPosition.y);
 
   state.camera = new CameraManager(state.canvas, maxWidth, maxHeight);
 
@@ -94,12 +113,12 @@ export async function initWorld(canvasElement) {
 
   const mapId = gameConfig.mapFile.split('/').pop().replace('.tmj', '');
 
-  const levelIndex = state.questManager.levelIndex;
+  const questLevelIndex = state.questManager.levelIndex;
 
   try {
-    await state.dialogueManager.loadDialogues(levelIndex);
+    await state.dialogueManager.loadDialogues(questLevelIndex);
   } catch (error) {
-    console.error(`[World] Failed to load dialogues for level ${levelIndex}:`, error);
+    console.error(`[World] Failed to load dialogues for level ${questLevelIndex}:`, error);
     throw new Error(`Failed to load dialogues: ${error.message}`);
   }
 

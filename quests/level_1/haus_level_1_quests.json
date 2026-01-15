@@ -27,6 +27,11 @@
           "autoComplete": true
         },
         {
+          "type": "wait_for_scan",
+          "objectId": "bedroom01_wardrobe_01",
+          "objective": "Laufe zur Kommode"
+        },
+        {
           "type": "ui_highlight",
           "target": "#questlog-panel",
           "dialogueId": "aria_explain_questlog",

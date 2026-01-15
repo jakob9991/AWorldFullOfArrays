@@ -11,7 +11,7 @@ export const RoomConfig = {
       requiredLevel: 1,
       doorId: null, // Startroom, keine Tür
       unlockMessage: 'Willkommen in deinem Zimmer!',
-      position: { x: 96, y: 96 } // Spawn-Position
+      position: { x: 100, y:170 } // Spawn-Position
     },
      foyer: {
       id: 'foyer',
@@ -20,7 +20,7 @@ export const RoomConfig = {
       requiredLevel: 2,
       doorId: 'foyer_door01',
       unlockMessage: 'Der Flur ist nun begehbar!',
-      position: { x: 700, y: 900 }
+      position: { x: 300, y: 900 }
     },
     kitchen: {
       id: 'kitchen',
@@ -29,7 +29,7 @@ export const RoomConfig = {
       requiredLevel: 2,
       doorId: 'kitchen_door01',
       unlockMessage: 'Die Küchentür ist nun offen!',
-      position: { x: 800, y: 800 }
+      position: { x: 675, y:170 }
     },
     bathroom: {
       id: 'bathroom',
@@ -38,23 +38,23 @@ export const RoomConfig = {
       requiredLevel: 3,
       doorId: 'bathroom_door01',
       unlockMessage: 'Das Badezimmer ist zugänglich!',
-      position: { x: 1200, y: 600 }
+      position: { x: 1090, y:170 }
     },
    
     livingRoom: {
       id: 'livingRoom',
       name: 'Wohnzimmer',
       objectPrefix: 'livingRoom_',
-      requiredLevel: 6,
+      requiredLevel: 4,
       doorId: 'livingRoom_door01',
       unlockMessage: 'Willkommen im Wohnzimmer!',
-      position: { x: 1000, y: 1200 }
+      position: { x: 690, y: 745 }
     },
     catroom: {
       id: 'catroom',
       name: 'Katzenzimmer',
       objectPrefix: 'catroom_',
-      requiredLevel: 7,
+      requiredLevel: 5,
       doorId: 'catroom_door01',
       unlockMessage: 'Das Katzenzimmer ist jetzt offen!',
       position: { x: 400, y: 1600 }
@@ -63,7 +63,7 @@ export const RoomConfig = {
       id: 'bedroom02',
       name: 'Schlafzimmer 2',
       objectPrefix: 'bedroom02_',
-      requiredLevel: 8,
+      requiredLevel: 6,
       doorId: 'bedroom02_door01',
       unlockMessage: 'Schlafzimmer 2 freigeschaltet!',
       position: { x: 1400, y: 400 }
@@ -72,7 +72,7 @@ export const RoomConfig = {
       id: 'bedroom03',
       name: 'Schlafzimmer 3',
       objectPrefix: 'bedroom03_',
-      requiredLevel: 9,
+      requiredLevel: 7,
       doorId: 'bedroom03_door01',
       unlockMessage: 'Schlafzimmer 3 freigeschaltet!',
       position: { x: 1400, y: 800 }
@@ -128,11 +128,9 @@ export const LevelQuestMapping = {
   1: 'bedroom01',  // Level 1 = Schlafzimmer Quests
   2: 'kitchen',    // Level 2 = Küchen Quests
   3: 'bathroom',   // Level 3 = Bad Quests
-  4: 'foyer',      // Level 4 = Flur (Map: foyer) Quests
-
-  5: 'livingRoom', // Level 6 = Wohnzimmer Quests
-  6: 'catroom',    // Level 7 = Katzenzimmer Quests
-  7: 'bedroom02',  // Level 8 = Schlafzimmer 2 Quests
-  8: 'bedroom03'   // Level 9 = Schlafzimmer 3 Quests
+  4: 'livingRoom', // Level 6 = Wohnzimmer Quests
+  5: 'catroom',    // Level 7 = Katzenzimmer Quests
+  6: 'bedroom02',  // Level 8 = Schlafzimmer 2 Quests
+  7: 'bedroom03'   // Level 9 = Schlafzimmer 3 Quests
 };
 
