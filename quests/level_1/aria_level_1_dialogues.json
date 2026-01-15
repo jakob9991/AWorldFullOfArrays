@@ -49,7 +49,7 @@
     "aria_explain_execute": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Druecke Strg+Enter oder klicke 'CODE AUSFUEHREN'.", "emotion": "teaching" }
+        { "text": "Drücke Strg+Enter oder klicke 'CODE AUSFUEHREN'.", "emotion": "teaching" }
       ]
     },
     "aria_goto_kommode": {
@@ -96,13 +96,13 @@
       "speaker": "ARIA",
       "messages": [
         { "text": "Items die du aus Arrays entfernst, landen hier.", "emotion": "teaching" },
-        { "text": "Du kannst sie dann per Code woanders hinzufuegen.", "emotion": "neutral" }
+        { "text": "Du kannst sie dann per Code woanders hinzufügen.", "emotion": "neutral" }
       ]
     },
     "aria_explain_pop": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Arrays speichern ist gut. Aber wir muessen sie auch aendern koennen.", "emotion": "teaching" },
+        { "text": "Arrays speichern ist gut. Aber wir müssen sie auch aendern koennen.", "emotion": "teaching" },
         { "text": ".pop() entfernt das letzte Element.", "emotion": "neutral" }
       ]
     },
@@ -122,14 +122,14 @@
     "aria_explain_push": {
       "speaker": "ARIA",
       "messages": [
-        { "text": ".push() fuegt etwas hinten hinzu.", "emotion": "teaching" },
+        { "text": ".push() fügt etwas hinten hinzu.", "emotion": "teaching" },
         { "text": "Schreibe: kommode.push('pasta')", "emotion": "neutral" }
       ]
     },
     "aria_push_success": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Item zurueck in der Kommode.", "emotion": "happy" }
+        { "text": "Item zurück in der Kommode.", "emotion": "happy" }
       ]
     },
     "aria_scan_explore": {
@@ -154,7 +154,7 @@
     "aria_explain_first_index": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Greife zuerst auf das erste Element zu.", "emotion": "teaching" },
+        { "text": "Greife zürst auf das erste Element zu.", "emotion": "teaching" },
         { "text": "Schreibe: console.log(tisch[0])", "emotion": "neutral" }
       ]
     },

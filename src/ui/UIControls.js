@@ -1,11 +1,14 @@
 ﻿
 import { state } from '../game/core/state/state.js';
+import gsap from 'gsap';
+import { slideIn, slideOut, fadeIn, fadeOut } from './motion.js';
 
 export class UIControls {
   constructor() {
     // Elements
     this.terminalBtn = document.getElementById('terminal-btn');
     this.bottomPanel = document.getElementById('bottom-panel');
+    this.rightSidebar = document.querySelector('.right-sidebar');
     this.closeTerminalBtn = document.getElementById('close-terminal');
 
     this.hintsBtn = document.getElementById('hints-btn');
@@ -23,9 +26,13 @@ export class UIControls {
     this.questlogPanel = document.getElementById('questlog-panel');
     this.questlogCollapseBtn = document.getElementById('questlog-collapse-btn');
 
+    this.inventoryPanel = document.getElementById('inventory-panel');
+    this.inventoryToggleBtn = document.getElementById('inventory-toggle-btn-nav');
+
     // State
     this.isTerminalOpen = false;
     this.isQuestlogOpen = false;
+    this.isInventoryOpen = false;
 
     // Store bound handlers for cleanup
     this._handlers = {
@@ -121,6 +128,8 @@ export class UIControls {
     // Keyboard shortcuts
     this.setupKeyboardShortcuts();
 
+    this.syncInitialStates();
+
    // console.log('[UIControls] Initialized');
   }
 
@@ -140,22 +149,36 @@ export class UIControls {
    * Open Terminal Panel
    */
   openTerminal() {
-    if (this.bottomPanel) {
-      this.bottomPanel.classList.remove('closed');
-      this.isTerminalOpen = true;
-     // console.log('[UIControls] Terminal opened');
+    if (!this.rightSidebar) return;
+    this.isTerminalOpen = true;
+    slideIn(this.rightSidebar, {
+      axis: 'y',
+      fromPercent: 120,
+      display: 'flex',
+      removeClass: 'closed'
+    });
+    if (this.terminalBtn) {
+      this.terminalBtn.classList.add('active');
     }
+   // console.log('[UIControls] Terminal opened');
   }
 
   /**
    * Close Terminal Panel
    */
   closeTerminal() {
-    if (this.bottomPanel) {
-      this.bottomPanel.classList.add('closed');
-      this.isTerminalOpen = false;
-   //   console.log('[UIControls] Terminal closed');
+    if (!this.rightSidebar) return;
+    this.isTerminalOpen = false;
+    slideOut(this.rightSidebar, {
+      axis: 'y',
+      toPercent: 120,
+      display: 'none',
+      addClass: 'closed'
+    });
+    if (this.terminalBtn) {
+      this.terminalBtn.classList.remove('active');
     }
+ //   console.log('[UIControls] Terminal closed');
   }
 
   /**
@@ -163,7 +186,16 @@ export class UIControls {
    */
   openHints() {
     if (this.hintOverlay) {
-      this.hintOverlay.classList.remove('hidden');
+      const modalContent = this.hintOverlay.querySelector('.modal-content');
+      fadeIn(this.hintOverlay, { display: 'flex', removeClass: 'hidden', duration: 0.2 });
+      if (modalContent) {
+        gsap.killTweensOf(modalContent);
+        gsap.fromTo(
+          modalContent,
+          { y: 16, scale: 0.98, autoAlpha: 0 },
+          { y: 0, scale: 1, autoAlpha: 1, duration: 0.25, ease: 'power2.out' }
+        );
+      }
      // console.log('[UIControls] Hints modal opened');
     }
   }
@@ -173,7 +205,22 @@ export class UIControls {
    */
   closeHints() {
     if (this.hintOverlay) {
-      this.hintOverlay.classList.add('hidden');
+      const modalContent = this.hintOverlay.querySelector('.modal-content');
+      if (modalContent) {
+        gsap.killTweensOf(modalContent);
+        gsap.to(modalContent, {
+          y: 16,
+          scale: 0.98,
+          autoAlpha: 0,
+          duration: 0.2,
+          ease: 'power2.in'
+        });
+      }
+      fadeOut(this.hintOverlay, {
+        display: 'none',
+        duration: 0.2,
+        addHidden: true
+      });
      // console.log('[UIControls] Hints modal closed');
     }
   }
@@ -251,9 +298,25 @@ export class UIControls {
     if (this.questlogPanel) {
       this.isQuestlogOpen = !this.isQuestlogOpen;
       if (this.isQuestlogOpen) {
-        this.questlogPanel.classList.remove('closed');
+        slideIn(this.questlogPanel, {
+          axis: 'x',
+          fromPercent: -120,
+          display: 'flex',
+          removeClass: 'closed'
+        });
+        if (this.questlogBtn) {
+          this.questlogBtn.classList.add('active');
+        }
       } else {
-        this.questlogPanel.classList.add('closed');
+        slideOut(this.questlogPanel, {
+          axis: 'x',
+          toPercent: -120,
+          display: 'none',
+          addClass: 'closed'
+        });
+        if (this.questlogBtn) {
+          this.questlogBtn.classList.remove('active');
+        }
       }
     }
   }
@@ -263,8 +326,16 @@ export class UIControls {
    */
   openQuestLog() {
     if (this.questlogPanel) {
-      this.questlogPanel.classList.remove('closed');
+      slideIn(this.questlogPanel, {
+        axis: 'x',
+        fromPercent: -120,
+        display: 'flex',
+        removeClass: 'closed'
+      });
       this.isQuestlogOpen = true;
+      if (this.questlogBtn) {
+        this.questlogBtn.classList.add('active');
+      }
     }
   }
 
@@ -273,8 +344,16 @@ export class UIControls {
    */
   closeQuestLog() {
     if (this.questlogPanel) {
-      this.questlogPanel.classList.add('closed');
+      slideOut(this.questlogPanel, {
+        axis: 'x',
+        toPercent: -120,
+        display: 'none',
+        addClass: 'closed'
+      });
       this.isQuestlogOpen = false;
+      if (this.questlogBtn) {
+        this.questlogBtn.classList.remove('active');
+      }
     }
   }
 
@@ -282,13 +361,16 @@ export class UIControls {
    * Open Inventory Panel
    */
   openInventory() {
-    const inventoryPanel = document.getElementById('inventory-panel');
-    const inventoryToggleBtn = document.getElementById('inventory-toggle-btn-nav');
-    if (inventoryPanel) {
-      inventoryPanel.classList.remove('hidden');
-      if (inventoryToggleBtn) {
-        inventoryToggleBtn.classList.add('active');
-      }
+    if (!this.inventoryPanel) return;
+    this.isInventoryOpen = true;
+    slideIn(this.inventoryPanel, {
+      axis: 'y',
+      fromPercent: 120,
+      display: 'block',
+      removeClass: 'hidden'
+    });
+    if (this.inventoryToggleBtn) {
+      this.inventoryToggleBtn.classList.add('active');
     }
   }
 
@@ -296,9 +378,27 @@ export class UIControls {
    * Close Inventory Panel
    */
   closeInventory() {
-    const inventoryPanel = document.getElementById('inventory-panel');
-    if (inventoryPanel) {
-      inventoryPanel.classList.add('hidden');
+    if (!this.inventoryPanel) return;
+    this.isInventoryOpen = false;
+    slideOut(this.inventoryPanel, {
+      axis: 'y',
+      toPercent: 120,
+      display: 'none',
+      addHidden: true
+    });
+    if (this.inventoryToggleBtn) {
+      this.inventoryToggleBtn.classList.remove('active');
+    }
+  }
+
+  /**
+   * Toggle Inventory Panel
+   */
+  toggleInventory() {
+    if (this.isInventoryOpen) {
+      this.closeInventory();
+    } else {
+      this.openInventory();
     }
   }
 
@@ -307,6 +407,32 @@ export class UIControls {
    */
   setupKeyboardShortcuts() {
     document.addEventListener('keydown', this._handlers.keydown);
+  }
+
+  /**
+   * Sync initial open states to button styling
+   */
+  syncInitialStates() {
+    if (this.rightSidebar) {
+      this.isTerminalOpen = !this.rightSidebar.classList.contains('closed');
+      if (this.terminalBtn) {
+        this.terminalBtn.classList.toggle('active', this.isTerminalOpen);
+      }
+    }
+
+    if (this.questlogPanel) {
+      this.isQuestlogOpen = !this.questlogPanel.classList.contains('closed');
+      if (this.questlogBtn) {
+        this.questlogBtn.classList.toggle('active', this.isQuestlogOpen);
+      }
+    }
+
+    if (this.inventoryPanel) {
+      this.isInventoryOpen = !this.inventoryPanel.classList.contains('hidden');
+      if (this.inventoryToggleBtn) {
+        this.inventoryToggleBtn.classList.toggle('active', this.isInventoryOpen);
+      }
+    }
   }
 
   /**

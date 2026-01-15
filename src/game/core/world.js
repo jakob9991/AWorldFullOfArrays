@@ -136,8 +136,12 @@ function setupInventoryToggle() {
 
   // Toggle inventory visibility
   toggleBtn.addEventListener('click', () => {
-    inventoryPanel.classList.toggle('hidden');
-    toggleBtn.classList.toggle('active');
+    if (state.uiControls?.toggleInventory) {
+      state.uiControls.toggleInventory();
+    } else {
+      inventoryPanel.classList.toggle('hidden');
+      toggleBtn.classList.toggle('active');
+    }
   });
 
   // Keyboard shortcut: I key
@@ -146,8 +150,12 @@ function setupInventoryToggle() {
 
     if (e.key === 'i' || e.key === 'I') {
       e.preventDefault();
-      inventoryPanel.classList.toggle('hidden');
-      toggleBtn.classList.toggle('active');
+      if (state.uiControls?.toggleInventory) {
+        state.uiControls.toggleInventory();
+      } else {
+        inventoryPanel.classList.toggle('hidden');
+        toggleBtn.classList.toggle('active');
+      }
     }
   });
 

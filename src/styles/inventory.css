@@ -6,11 +6,12 @@
     position: fixed;
     bottom: 20px;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translateX(-50%) translateY(0);
     width: auto;
     padding: 10px;
     z-index: 50;
-    
+    opacity: 1;
+
     /* Design: Solide Leiste (kein Blur, echter Pixel-Look) */
     background-color: var(--bg-medium);     /* #d4b896 */
     border: 4px solid var(--primary-brown); /* #8b5a2b */
@@ -21,11 +22,10 @@
         inset -2px -2px 0px var(--dark-brown),/* Schatten innen unten/rechts */
         0px 6px 0px rgba(0,0,0,0.5);          /* Harter Schlagschatten */
 
-    transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    transition: none;
 }
 
 .inventory-panel.hidden {
-    transform: translateX(-50%) translateY(200%); /* Nach unten wegfahren */
     pointer-events: none;
 }
 

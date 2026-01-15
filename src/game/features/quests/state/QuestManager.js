@@ -589,11 +589,6 @@ export default class QuestManager {
     // Speziell für Inventar: Öffnen und sicherstellen dass es sichtbar ist
     if (phase.target === '#inventory-panel' && state.uiControls?.openInventory) {
       state.uiControls.openInventory();
-      // Zusätzlich direkt die hidden-Klasse entfernen für den Fall dass sie gesetzt ist
-      const inventoryPanel = document.getElementById('inventory-panel');
-      if (inventoryPanel) {
-        inventoryPanel.classList.remove('hidden');
-      }
     }
 
     // Zeige Spotlight auf das Element

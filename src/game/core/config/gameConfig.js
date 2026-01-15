@@ -3,7 +3,7 @@
  */
 export const gameConfig = {
   // Map-Datei
-  mapFile: '/maps/haus.tmj',
+  mapFile: '/maps/Haus.tmj',
 
   // Spawn-Position
   spawn: {

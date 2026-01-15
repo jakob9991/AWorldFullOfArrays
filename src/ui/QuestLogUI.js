@@ -1,3 +1,6 @@
+import { state } from '../game/core/state/state.js';
+import { slideIn, slideOut } from './motion.js';
+
 export class QuestLogUI{
     constructor(){
         this.questlogBtn = document.getElementById('questlog-btn');
@@ -11,8 +14,10 @@ export class QuestLogUI{
             closeQuestlog: () => this.closeQuestlog()
         };
 
-        this.questlogBtn.addEventListener('click', this._handlers.toggleQuestlog);
-        this.questlogCollapseBtn.addEventListener('click', this._handlers.closeQuestlog);
+        if (!state.uiControls) {
+            this.questlogBtn.addEventListener('click', this._handlers.toggleQuestlog);
+            this.questlogCollapseBtn.addEventListener('click', this._handlers.closeQuestlog);
+        }
 
         this.questLog = [];
         this.isQuestlogOpen = false;
@@ -26,12 +31,28 @@ export class QuestLogUI{
     }
   }
     openQuestLog(){
-          this.questlogPanel.classList.remove('closed');
+      slideIn(this.questlogPanel, {
+        axis: 'x',
+        fromPercent: -120,
+        display: 'flex',
+        removeClass: 'closed'
+      });
       this.isQuestlogOpen = true;
+      if (this.questlogBtn) {
+        this.questlogBtn.classList.add('active');
+      }
     }
     closeQuestlog(){
-          this.questlogPanel.classList.add('closed');
-            this.isQuestlogOpen = false;
+      slideOut(this.questlogPanel, {
+        axis: 'x',
+        toPercent: -120,
+        display: 'none',
+        addClass: 'closed'
+      });
+      this.isQuestlogOpen = false;
+      if (this.questlogBtn) {
+        this.questlogBtn.classList.remove('active');
+      }
     }
     /**
      * Fügt eine neue Quest zum Quest-Log hinzu

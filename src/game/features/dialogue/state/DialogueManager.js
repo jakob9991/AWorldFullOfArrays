@@ -1,3 +1,5 @@
+import { slideIn, slideOut } from '../../../../ui/motion.js';
+
 export default class DialogueManager {
   constructor() {
     this.dialogues = null;
@@ -100,7 +102,12 @@ export default class DialogueManager {
     this.renderCurrentMessage();
 
     // Box einblenden (NACHDEM der Content gesetzt ist)
-    this.elements.box.classList.remove('hidden');
+    slideIn(this.elements.box, {
+      axis: 'y',
+      fromPercent: 20,
+      display: 'block',
+      removeClass: 'hidden'
+    });
   }
 
   // 4. Nachricht rendern (mit Typewriter Setup)
@@ -206,7 +213,12 @@ export default class DialogueManager {
 
     // Reset state
     this.isShowing = false;
-    this.elements.box.classList.add('hidden');
+    slideOut(this.elements.box, {
+      axis: 'y',
+      toPercent: 20,
+      display: 'none',
+      addHidden: true
+    });
     this.currentDialogue = null;
     this.onCompleteCallback = null;
 

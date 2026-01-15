@@ -11,13 +11,10 @@
     max-height: 70vh;
     display: flex;
     flex-direction: column;
-    transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.3s;
     z-index: 100;
 }
 
 .right-sidebar.closed {
-    transform: translateY(120%);
-    opacity: 0;
     pointer-events: none;
 }
 

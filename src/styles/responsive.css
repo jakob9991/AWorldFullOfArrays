@@ -179,7 +179,7 @@
     }
 
     .inventory-panel.hidden {
-        transform: translateY(-50%) translateX(150%);
+        pointer-events: none;
     }
 
     .inventory-grid {
