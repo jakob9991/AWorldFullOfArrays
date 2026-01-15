@@ -22,6 +22,9 @@ export const state = {
   isEditorFocused: false,
   interactiveObjects: [],
   objectIndex: null, // Fast O(1) lookup for objects (ObjectIndex instance)
+  interactiveGrid: null,
+  collisionGrid: null,
+  spatialCellSize: 128,
   inventory: [], // objectId array
   itemCatalog: {}, // objectId -> { name, objectId, ... } für Anzeige/Lookup nach Reload
   collisionRects: [],

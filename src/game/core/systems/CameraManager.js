@@ -56,7 +56,11 @@ export default class CameraManager {
   apply(ctx) {
     ctx.save();
     ctx.scale(SCALE, SCALE);
-    ctx.translate(-this.x, -this.y);
+    
+      ctx.translate(
+        -Math.floor(this.x), 
+        -Math.floor(this.y)
+    );
   }
 
   // Setzt die Transformation zurück

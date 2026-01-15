@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { state } from '../../../core/state/state.js';
 import { scanNearbyObjects } from './objectDetection.js';
 import { getItemsArray } from '../systems/itemHelpers.js';
+import { perfCountArrayPanelUpdate } from '../../../core/utils/perf.js';
 
 /**
  * Array Panel Manager
@@ -260,6 +261,7 @@ function handleFurnitureCodePersistence() {
 // ===== MAIN FUNCTION =====
 
 export function updateArrayPanel() {
+  perfCountArrayPanelUpdate();
   // PERFORMANCE: Consolidated single-pass object detection (3 scans → 1 scan)
   const scanResults = scanNearbyObjects(
     state.adam.x,

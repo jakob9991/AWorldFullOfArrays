@@ -1,5 +1,6 @@
 import { state } from '../../../core/state/state.js';
 import { setItemsArray } from '../../items/systems/itemHelpers.js';
+import { rebuildCollisionGrid, rebuildInteractiveGrid } from '../../../core/utils/spatialIndex.js';
 
 // Lädt Tilesets automatisch aus der Map-Datei
 export async function loadTilesetImages() {
@@ -172,6 +173,8 @@ export function loadCollisionRects() {
     });
   }
 
+  rebuildCollisionGrid();
+
 }
 
 // Interaktive Objekte laden
@@ -238,6 +241,8 @@ export function loadInteractiveObjects() {
       }
     });
   }
+
+  rebuildInteractiveGrid();
 
 }
 

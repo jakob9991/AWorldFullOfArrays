@@ -16,6 +16,7 @@ import { InventoryUI } from '../../ui/InventoryUI.js';
 import { FurnitureCodeManager } from '../features/code/systems/FurnitureCodeManager.js';
 import { loadWorldState, applyWorldState } from './state/worldStateStorage.js';
 import { ObjectIndex } from './state/objectIndexing.js';
+import { rebuildInteractiveGrid } from './utils/spatialIndex.js';
 
 export async function initWorld(canvasElement) {
   state.canvas = canvasElement;
@@ -67,6 +68,8 @@ export async function initWorld(canvasElement) {
       applyWorldState(savedWorldState);
     }
   }
+
+  rebuildInteractiveGrid();
 
   state.doorSystem = new DoorSystem(state.roomManager);
 

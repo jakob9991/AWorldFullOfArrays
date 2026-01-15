@@ -1,6 +1,7 @@
 import { state } from '../../../core/state/state.js';
 import { addItemToContainer, removeItemFromContainer } from './itemHelpers.js';
 import { saveWorldState } from '../../../core/state/worldStateStorage.js';
+import { rebuildInteractiveGrid } from '../../../core/utils/spatialIndex.js';
 
 function persistWorldState() {
   if (state.worldStateManager) {
@@ -123,6 +124,7 @@ export function moveItem({ itemId, from, to, fromContainer, toContainer, positio
       state.inventory.push(itemId);
     }
     persistWorldState();
+    rebuildInteractiveGrid();
     return itemObject;
   }
 
@@ -136,6 +138,7 @@ export function moveItem({ itemId, from, to, fromContainer, toContainer, positio
     itemObject.x = toContainer.x + toContainer.width / 2 - itemW / 2;
     itemObject.y = toContainer.y + toContainer.height / 2 - itemH / 2;
     persistWorldState();
+    rebuildInteractiveGrid();
     return itemObject;
   }
 
@@ -146,6 +149,7 @@ export function moveItem({ itemId, from, to, fromContainer, toContainer, positio
     itemObject.y = position.y;
     ensureRuntimeMapObject(itemObject, position);
     persistWorldState();
+    rebuildInteractiveGrid();
     return itemObject;
   }
 

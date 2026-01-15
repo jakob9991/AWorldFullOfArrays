@@ -8,6 +8,7 @@ import { QuestLogUI } from './ui/QuestLogUI.js';
 import { AudioManager } from './game/core/systems/AudioManager.js';
 import { WorldStateManager } from './game/core/state/WorldStateManager.js';
 import { CodeContext } from './game/features/code/systems/CodeContext.js';
+import { initPerfControls } from './game/core/utils/perf.js';
 
 async function boot() {
   try {
@@ -46,6 +47,7 @@ async function boot() {
 
     // Code Runner aktivieren
     setupCodeRunner(editor, 'execute-button');
+    initPerfControls();
 
     // Welt initialisieren (lädt Quests, die dann das UI updaten)
     await initWorld(canvas);

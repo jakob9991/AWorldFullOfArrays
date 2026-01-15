@@ -1,4 +1,6 @@
 import { state } from '../../../core/state/state.js';
+import { perfCountObjectsScanned } from '../../../core/utils/perf.js';
+import { querySpatialGrid } from '../../../core/utils/spatialIndex.js';
 
 /**
  * Object Detection
@@ -19,6 +21,16 @@ export function scanNearbyObjects(playerX, playerY, playerWidth, playerHeight, d
 
   const playerCenterX = playerX + playerWidth / 2;
   const playerCenterY = playerY + playerHeight / 2;
+  const maxRadius = Math.max(nearbyRadius, arrayRadius) + directionalBonus;
+  const scanBounds = {
+    x: playerCenterX - maxRadius,
+    y: playerCenterY - maxRadius,
+    width: maxRadius * 2,
+    height: maxRadius * 2
+  };
+  const candidates = state.interactiveGrid
+    ? querySpatialGrid(state.interactiveGrid, scanBounds)
+    : state.interactiveObjects;
 
   // Setup check rectangle for "in front" detection
   const checkDistance = 50;
@@ -57,8 +69,9 @@ export function scanNearbyObjects(playerX, playerY, playerWidth, playerHeight, d
   }
 
   // PERFORMANCE: Single pass through all objects, checking all conditions
-  for (const obj of state.interactiveObjects) {
+  for (const obj of candidates) {
     if (obj.visible === false) continue;
+    perfCountObjectsScanned();
 
     // Calculate once for all distance-based checks
     const objCenterX = obj.x + obj.width / 2;
@@ -173,8 +186,13 @@ export function getObjectInFront(playerX, playerY, playerWidth, playerHeight, di
   let objects = [];
 
   // Prüfe AABB (Axis-Aligned Bounding Box) Kollision mit allen interaktiven Objekten
-  for (const obj of state.interactiveObjects) {
+  const candidates = state.interactiveGrid
+    ? querySpatialGrid(state.interactiveGrid, checkRect)
+    : state.interactiveObjects;
+
+  for (const obj of candidates) {
     if (obj.visible === false) continue;
+    perfCountObjectsScanned();
     // AABB Kollisionserkennung
     const collides = checkRect.x < obj.x + obj.width &&
                      checkRect.x + checkRect.width > obj.x &&
@@ -196,11 +214,22 @@ export function getNearbyObjects(playerX, playerY, playerWidth, playerHeight, ra
   const nearbyObjects = [];
   const playerCenterX = playerX + playerWidth / 2;
   const playerCenterY = playerY + playerHeight / 2;
+  const maxRadius = radius + directionalBonus;
+  const scanBounds = {
+    x: playerCenterX - maxRadius,
+    y: playerCenterY - maxRadius,
+    width: maxRadius * 2,
+    height: maxRadius * 2
+  };
+  const candidates = state.interactiveGrid
+    ? querySpatialGrid(state.interactiveGrid, scanBounds)
+    : state.interactiveObjects;
 
-  for (const obj of state.interactiveObjects) {
+  for (const obj of candidates) {
     // Nur removable Objekte (einsammelbare Items) anzeigen
     if (!obj.removable) continue;
     if (obj.visible === false) continue;
+    perfCountObjectsScanned();
 
     const objCenterX = obj.x + obj.width / 2;
     const objCenterY = obj.y + obj.height / 2;
@@ -248,9 +277,20 @@ export function getObjectsWithArraysInRadius(playerX, playerY, playerWidth, play
   const objectsWithArrays = [];
   const playerCenterX = playerX + playerWidth / 2;
   const playerCenterY = playerY + playerHeight / 2;
+  const maxRadius = radius + directionalBonus;
+  const scanBounds = {
+    x: playerCenterX - maxRadius,
+    y: playerCenterY - maxRadius,
+    width: maxRadius * 2,
+    height: maxRadius * 2
+  };
+  const candidates = state.interactiveGrid
+    ? querySpatialGrid(state.interactiveGrid, scanBounds)
+    : state.interactiveObjects;
 
-  for (const obj of state.interactiveObjects) {
+  for (const obj of candidates) {
     if (obj.visible === false) continue;
+    perfCountObjectsScanned();
     // Check if object has id and items properties
     const hasId = obj.properties?.some(p => p.name === 'id');
     const hasItems = obj.properties?.some(p => p.name === 'items');

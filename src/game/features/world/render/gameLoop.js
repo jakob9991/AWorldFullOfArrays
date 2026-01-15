@@ -4,6 +4,7 @@ import { updateArrayPanelIfNeeded, drawObjectTooltips } from '../../items/intera
 import { drawQuestHighlights } from '../../quests/render/questHighlighting.js';
 import { drawDropZoneHighlights } from '../../quests/interaction/dropZones.js';
 import { SCALE } from '../../../core/constants/scale.js';
+import { perfFrameStart, perfFrameEnd } from '../../../core/utils/perf.js';
 
 /**
  * Game Loop
@@ -52,6 +53,8 @@ export function startGameLoop() {
       animationFrameId = requestAnimationFrame(loop);
       return;
     }
+
+    perfFrameStart();
 
     // Background Schwarz
     state.ctx.fillStyle = '#000';
@@ -108,6 +111,8 @@ export function startGameLoop() {
       lastFpsTime = now;
     }
     drawFps(state.ctx, fps);
+
+    perfFrameEnd(deltaTime);
 
     animationFrameId = requestAnimationFrame(loop);
   }
