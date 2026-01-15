@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="./src/styles/inventory.css">
     <link rel="stylesheet" href="./src/styles/ui-highlighting.css">
     <link rel="stylesheet" href="./src/styles/responsive.css">
+    <link rel="stylesheet" href="./src/styles/settings-menu.css">
     <link rel="stylesheet" href="./src/styles/pause-overlay.css">
 </head>
 <body>
@@ -69,6 +70,9 @@
 
                 <!-- Right: Settings -->
                 <div class="top-nav-right">
+                    <button id="nav-toggle" class="pixel-btn nav-toggle" title="Menu">
+                        <span class="btn-emoji">&#9776;</span>
+                    </button>
                     <button id="settings-btn" class="pixel-btn" title="Pause/Settings [ESC]">
                         <span class="btn-emoji">&#9881;</span>
                     </button>
@@ -162,55 +166,115 @@
             </div>
         </div>
 
-        <!-- MODAL: Settings Overlay -->
+        <!-- MODAL: Pause Overlay -->
         <div id="settings-overlay" class="modal-overlay hidden">
-    
-    <!-- Der Container (Die beige Box) -->
-    <div class="pause-menu-container">
-        
-        <!-- Header -->
-        <div class="pause-header">
-            <h2 class="pause-title">SYSTEM PAUSE</h2>
-            <div class="pause-subtitle">WAITING FOR INPUT...</div>
-        </div>
-
-        <!-- Buttons (Müssen untereinander sein) -->
-        <div class="pause-options">
-            
-            <!-- 1. Weiterspielen -->
-            <button id="settings-resume" class="menu-btn btn-primary" onclick="document.getElementById('settings-overlay').classList.add('hidden')">
-                <div class="btn-row">
-                    <span class="btn-bracket">[</span>
-                    <span>WEITERSPIELEN</span>
-                    <span class="btn-bracket">]</span>
+            <div class="pause-menu-container">
+                <div class="pause-header">
+                    <h2 class="pause-title">SYSTEM PAUSE</h2>
+                    <div class="pause-subtitle">WAITING FOR INPUT...</div>
                 </div>
-            </button>
-
-            <!-- 2. Einstellungen -->
-            <button id="settings-open" class="menu-btn">
-                EINSTELLUNGEN
-            </button>
-
-            <!-- 3. Hauptmenü -->
-            <button id="settings-back-menu" class="menu-btn">
-                ZUM HAUPTMENÜ
-            </button>
-
-            <!-- Trenner -->
-            <div class="pause-divider"></div>
-
-            <!-- 4. Reset -->
-            <button id="settings-reset" class="menu-btn btn-danger">
-                <span>⚠️ LEVEL NEUSTARTEN</span>
-            </button>
-
+                <div class="pause-options">
+                    <button id="settings-resume" class="menu-btn btn-primary">
+                        WEITERSPIELEN
+                    </button>
+                    <button id="settings-open" class="menu-btn">
+                        EINSTELLUNGEN
+                    </button>
+                    <button id="settings-back-menu" class="menu-btn">
+                        ZUM HAUPTMENÜ
+                    </button>
+                    <div class="pause-divider"></div>
+                    <button id="settings-reset" class="menu-btn btn-danger">
+                        LEVEL RESET
+                    </button>
+                </div>
+            </div>
         </div>
 
-        <div class="pause-footer">
-            ARCH_OS v2.1 • SESSION ID: 0x8F4A
+        <!-- MODAL: Full Settings -->
+        <div id="game-settings-overlay" class="modal-overlay hidden">
+            <div class="settings-panel">
+                <div class="settings-header">
+                    <h2 class="settings-title">SYSTEM KONFIGURATION</h2>
+                    <button id="close-game-settings" class="icon-btn-small">&times;</button>
+                </div>
+
+                <div class="settings-content-scroll">
+                    <div class="settings-group">
+                        <h3 class="group-title">AUDIO</h3>
+                        <div class="setting-row">
+                            <label for="set-vol-master" class="setting-label">GESAMT</label>
+                            <div class="slider-container">
+                                <input type="range" id="set-vol-master" min="0" max="100" value="80" class="pixel-slider">
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <label for="set-vol-music" class="setting-label">MUSIK</label>
+                            <div class="slider-container">
+                                <input type="range" id="set-vol-music" min="0" max="100" value="60" class="pixel-slider">
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <label for="set-vol-sfx" class="setting-label">EFFEKTE</label>
+                            <div class="slider-container">
+                                <input type="range" id="set-vol-sfx" min="0" max="100" value="100" class="pixel-slider">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-divider"></div>
+
+                    <div class="settings-group">
+                        <h3 class="group-title">GAMEPLAY</h3>
+                        <div class="setting-row">
+                            <label class="setting-label">TEXT TEMPO</label>
+                            <div class="toggle-group">
+                                <button id="set-text-slow" class="pixel-toggle">LANGSAM</button>
+                                <button id="set-text-norm" class="pixel-toggle active">NORMAL</button>
+                                <button id="set-text-fast" class="pixel-toggle">SCHNELL</button>
+                            </div>
+                        </div>
+                        <div class="setting-row checkbox-row">
+                            <label for="set-auto-advance" class="setting-label">AUTO WEITER</label>
+                            <div class="pixel-checkbox-wrapper">
+                                <input type="checkbox" id="set-auto-advance">
+                                <span class="pixel-checkmark"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-divider"></div>
+
+                    <div class="settings-group">
+                        <h3 class="group-title">SYSTEM</h3>
+                        <div class="setting-row">
+                            <label class="setting-label">SPRACHE</label>
+                            <button id="set-language" class="pixel-select-locked">DEUTSCH</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-footer-actions">
+                    <button id="settings-save-btn" class="menu-btn btn-primary small">
+                        SPEICHERN & ZURUECK
+                    </button>
+                </div>
+            </div>
         </div>
-    </div>
-</div>
+
+        <!-- Settings Text Speed Preview -->
+        <div id="settings-text-preview" class="dialogue-panel hidden settings-preview">
+            <div class="dialogue-content">
+                <div class="avatar-container">
+                    <div class="avatar-placeholder" id="settings-preview-avatar">S</div>
+                </div>
+                <div class="text-container">
+                    <h4 id="settings-preview-speaker" class="dialogue-speaker">SYSTEM</h4>
+                    <p id="settings-preview-message" class="dialogue-message"></p>
+                </div>
+                <button id="settings-preview-close" class="close-dialogue-btn">&times;</button>
+            </div>
+        </div>
 
 <!-- CENTER BOTTOM: Dialogue Box (when active) -->
         <div id="dialogue-box" class="dialogue-panel hidden">

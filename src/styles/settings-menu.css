@@ -1,0 +1,284 @@
+/* =========================================
+   FULL SETTINGS MENU
+   ========================================= */
+.settings-panel {
+    width: 500px;
+    max-width: 95vw;
+    height: auto;
+    max-height: 85vh;
+    background-color: var(--bg-light);
+    border: 4px solid var(--primary-brown);
+    display: flex;
+    flex-direction: column;
+    box-shadow:
+        inset 0 0 0 4px rgba(255,255,255,0.3),
+        0 20px 60px rgba(0,0,0,0.8);
+    animation: popIn 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+.settings-header {
+    background-color: var(--bg-medium);
+    border-bottom: 4px solid var(--primary-brown);
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.settings-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 16px;
+    color: var(--text-dark);
+    margin: 0;
+    text-shadow: 2px 2px 0 rgba(255,255,255,0.5);
+}
+
+.settings-content-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary-brown) var(--bg-light);
+}
+
+.settings-content-scroll::-webkit-scrollbar { width: 8px; }
+.settings-content-scroll::-webkit-scrollbar-thumb {
+    background: var(--primary-brown);
+    border-radius: 4px;
+}
+
+.group-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
+    color: var(--accent-orange);
+    margin-bottom: 16px;
+    border-bottom: 2px dashed var(--primary-brown);
+    padding-bottom: 4px;
+    display: inline-block;
+}
+
+.setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.checkbox-row {
+    align-items: center;
+}
+
+.setting-label {
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--text-dark);
+}
+
+.settings-divider {
+    height: 2px;
+    background-color: var(--primary-brown);
+    opacity: 0.2;
+    margin: 8px 0;
+}
+
+.pixel-checkbox-wrapper {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+}
+
+.pixel-checkbox-wrapper input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.pixel-checkmark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 24px;
+    width: 24px;
+    background-color: var(--bg-medium);
+    border: 3px solid var(--text-dark);
+    transition: all 0.1s;
+}
+
+.pixel-checkbox-wrapper:hover .pixel-checkmark {
+    background-color: #fff;
+}
+
+.pixel-checkbox-wrapper input:checked ~ .pixel-checkmark {
+    background-color: var(--accent-orange);
+}
+
+.pixel-checkbox-wrapper input:checked ~ .pixel-checkmark::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 6px;
+    height: 12px;
+    border: solid var(--text-dark);
+    border-width: 0 3px 3px 0;
+    transform: rotate(45deg);
+}
+
+.slider-container {
+    width: 180px;
+    display: flex;
+    align-items: center;
+}
+
+.pixel-slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 12px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.pixel-slider::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 8px;
+    background: var(--primary-brown);
+    border: 2px solid var(--text-dark);
+    border-radius: 0;
+    box-shadow: inset 1px 1px 0 rgba(0,0,0,0.3);
+}
+
+.pixel-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 18px;
+    width: 10px;
+    background: var(--accent-orange);
+    border: 2px solid var(--text-dark);
+    margin-top: -7px;
+    border-radius: 0;
+    box-shadow: inset 1px 1px 0 rgba(255,255,255,0.5);
+    transition: transform 0.1s;
+}
+
+.pixel-slider:hover::-webkit-slider-thumb {
+    background: var(--accent-orange-light);
+    transform: scale(1.1);
+}
+
+.pixel-slider::-moz-range-track {
+    width: 100%;
+    height: 8px;
+    background: var(--primary-brown);
+    border: 2px solid var(--text-dark);
+}
+
+.pixel-slider::-moz-range-thumb {
+    height: 18px;
+    width: 10px;
+    background: var(--accent-orange);
+    border: 2px solid var(--text-dark);
+    border-radius: 0;
+}
+
+.toggle-group {
+    display: flex;
+    gap: 4px;
+}
+
+.pixel-toggle {
+    background: var(--bg-medium);
+    border: 2px solid var(--primary-brown);
+    color: var(--text-dark);
+    font-family: 'Fira Code', monospace;
+    font-size: 9px;
+    padding: 4px 8px;
+    cursor: pointer;
+}
+
+.pixel-toggle:hover {
+    background: #fff;
+}
+
+.pixel-toggle.active {
+    background: var(--accent-orange);
+    color: var(--text-light);
+    border-color: var(--text-dark);
+    box-shadow: inset 2px 2px 0 rgba(0,0,0,0.2);
+}
+
+.pixel-select-locked {
+    background: var(--bg-medium);
+    border: 2px solid var(--primary-brown);
+    color: var(--primary-brown);
+    padding: 6px 12px;
+    font-family: 'Fira Code', monospace;
+    font-size: 10px;
+    opacity: 0.7;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.settings-footer-actions {
+    padding: 16px;
+    border-top: 4px solid var(--primary-brown);
+    background-color: var(--bg-medium);
+    display: flex;
+    justify-content: center;
+}
+
+.settings-panel .menu-btn {
+    position: relative;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
+    text-transform: uppercase;
+    cursor: pointer;
+    background-color: var(--bg-medium);
+    color: var(--text-dark);
+    border: 4px solid var(--primary-brown);
+    box-shadow:
+        inset 2px 2px 0 rgba(255,255,255,0.5),
+        0 6px 0 var(--dark-brown),
+        0 12px 10px rgba(0,0,0,0.15);
+    transition: all 0.1s;
+}
+
+.settings-panel .menu-btn:hover {
+    transform: translateY(-2px);
+    background-color: #fff;
+}
+
+.settings-panel .menu-btn.btn-primary {
+    background-color: var(--accent-orange);
+    color: var(--text-light);
+    border-color: var(--text-dark);
+}
+
+.menu-btn.small {
+    padding: 12px 24px;
+    font-size: 10px;
+    width: auto;
+}
+
+/* Dialogue-style preview for text speed */
+.settings-preview {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 220;
+}
+
+@media (max-width: 600px) {
+    .settings-panel { width: 100%; height: 100%; border: none; }
+    .slider-container { width: 120px; }
+}

@@ -1,6 +1,7 @@
 ﻿
 import { state } from '../game/core/state/state.js';
 import { SaveManager } from '../game/core/state/SaveManager.js';
+import { SettingsManager } from '../game/core/state/SettingsManager.js';
 import { slideIn, slideOut, fadeIn, fadeOut, modalPopIn, modalPopOut } from './motion.js';
 
 export class UIControls {
@@ -21,6 +22,26 @@ export class UIControls {
     this.settingsBackBtn = document.getElementById('settings-back-menu');
     this.settingsOpenBtn = document.getElementById('settings-open');
     this.settingsResetBtn = document.getElementById('settings-reset');
+    this.settingsResumeBtn = document.getElementById('settings-resume');
+    this.fullSettingsOverlay = document.getElementById('game-settings-overlay');
+    this.closeFullSettingsBtn = document.getElementById('close-game-settings');
+    this.settingsSaveBtn = document.getElementById('settings-save-btn');
+    this.masterSlider = document.getElementById('set-vol-master');
+    this.musicSlider = document.getElementById('set-vol-music');
+    this.sfxSlider = document.getElementById('set-vol-sfx');
+    this.textSlowBtn = document.getElementById('set-text-slow');
+    this.textNormBtn = document.getElementById('set-text-norm');
+    this.textFastBtn = document.getElementById('set-text-fast');
+    this.autoAdvanceToggle = document.getElementById('set-auto-advance');
+    this.languageBtn = document.getElementById('set-language');
+    this.previewPanel = document.getElementById('settings-text-preview');
+    this.previewMessage = document.getElementById('settings-preview-message');
+    this.previewCloseBtn = document.getElementById('settings-preview-close');
+    this._previewInterval = null;
+    this._previewDismissHandler = null;
+
+    this.settingsManager = state.settingsManager || new SettingsManager();
+    if (!state.settingsManager) state.settingsManager = this.settingsManager;
 
     this.debugResetBtn = document.getElementById('debug-reset');
     this.levelResetBtn = document.getElementById('level-reset');
@@ -53,6 +74,12 @@ export class UIControls {
       settingsBack: () => this.goToMainMenu(),
       settingsOpen: () => this.openSettingsMenu(),
       settingsReset: () => this.handleLevelReset(),
+      settingsSave: () => this.handleSettingsSave(),
+      previewClose: () => this.hideTextPreview(),
+      autoAdvanceChange: (e) => this.handleAutoAdvanceChange(e),
+      settingsResume: () => this.closeSettings(),
+      openFullSettings: () => this.openFullSettings(),
+      closeFullSettings: () => this.closeFullSettings(),
       debugReset: () => this.handleDebugReset(),
       levelReset: () => this.handleLevelReset(),
       questStepBack: () => this.handleQuestStepBack(),
@@ -72,6 +99,10 @@ export class UIControls {
         if (e.key === 'Escape') {
           if (this.hintOverlay && !this.hintOverlay.classList.contains('hidden')) {
             this.closeHints();
+            return;
+          }
+          if (this.fullSettingsOverlay && !this.fullSettingsOverlay.classList.contains('hidden')) {
+            this.closeFullSettings();
             return;
           }
           if (this.settingsOverlay && !this.settingsOverlay.classList.contains('hidden')) {
@@ -159,11 +190,93 @@ export class UIControls {
     }
 
     if (this.settingsOpenBtn) {
-      this.settingsOpenBtn.addEventListener('click', this._handlers.settingsOpen);
+      this.settingsOpenBtn.addEventListener('click', this._handlers.openFullSettings);
     }
 
     if (this.settingsResetBtn) {
       this.settingsResetBtn.addEventListener('click', this._handlers.settingsReset);
+    }
+
+    if (this.settingsSaveBtn) {
+      this.settingsSaveBtn.addEventListener('click', this._handlers.settingsSave);
+    }
+
+    if (this.settingsResumeBtn) {
+      this.settingsResumeBtn.addEventListener('click', this._handlers.settingsResume);
+    }
+
+    if (this.closeFullSettingsBtn) {
+      this.closeFullSettingsBtn.addEventListener('click', this._handlers.closeFullSettings);
+    }
+
+    if (this.fullSettingsOverlay) {
+      this.fullSettingsOverlay.addEventListener('click', (e) => {
+        if (e.target === this.fullSettingsOverlay) {
+          this.closeFullSettings();
+        }
+      });
+    }
+
+    if (this.masterSlider) {
+      this.masterSlider.addEventListener('input', (e) => {
+        this.settingsManager.setVolume('masterVolume', e.target.value);
+        this.applySettingsToGame();
+      });
+    }
+
+    if (this.musicSlider) {
+      this.musicSlider.addEventListener('input', (e) => {
+        this.settingsManager.setVolume('musicVolume', e.target.value);
+        this.applySettingsToGame();
+      });
+    }
+
+    if (this.sfxSlider) {
+      this.sfxSlider.addEventListener('input', (e) => {
+        this.settingsManager.setVolume('sfxVolume', e.target.value);
+        this.applySettingsToGame();
+      });
+    }
+
+    if (this.textSlowBtn) {
+      this.textSlowBtn.addEventListener('click', () => {
+        this.settingsManager.setTextSpeed('slow');
+        this.setActiveTextSpeed('slow');
+        this.applySettingsToGame();
+        this.startTextPreview(this.settingsManager.getTypingSpeedMs());
+      });
+    }
+
+    if (this.textNormBtn) {
+      this.textNormBtn.addEventListener('click', () => {
+        this.settingsManager.setTextSpeed('normal');
+        this.setActiveTextSpeed('normal');
+        this.applySettingsToGame();
+        this.startTextPreview(this.settingsManager.getTypingSpeedMs());
+      });
+    }
+
+    if (this.textFastBtn) {
+      this.textFastBtn.addEventListener('click', () => {
+        this.settingsManager.setTextSpeed('fast');
+        this.setActiveTextSpeed('fast');
+        this.applySettingsToGame();
+        this.startTextPreview(this.settingsManager.getTypingSpeedMs());
+      });
+    }
+
+    if (this.autoAdvanceToggle) {
+      this.autoAdvanceToggle.addEventListener('change', this._handlers.autoAdvanceChange);
+    }
+
+    if (this.languageBtn) {
+      this.languageBtn.addEventListener('click', () => {
+        alert('Verfuegbare Sprachen: Deutsch');
+      });
+    }
+
+    if (this.previewCloseBtn) {
+      this.previewCloseBtn.addEventListener('click', this._handlers.previewClose);
     }
 
     // Debug reset
@@ -274,7 +387,9 @@ export class UIControls {
     if (this.settingsOverlay) {
       state.isPaused = true;
       state.keys = {};
-      const modalContent = this.settingsOverlay.querySelector('.modal-content');
+      const modalContent = this.settingsOverlay.querySelector('.modal-content, .settings-panel, .pause-menu-container');
+      this.applySettingsToUI();
+      this.applySettingsToGame();
       fadeIn(this.settingsOverlay, { display: 'flex', removeClass: 'hidden', duration: 0.2 });
       modalPopIn(modalContent);
     }
@@ -286,7 +401,7 @@ export class UIControls {
   closeSettings() {
     if (this.settingsOverlay) {
       state.isPaused = false;
-      const modalContent = this.settingsOverlay.querySelector('.modal-content');
+      const modalContent = this.settingsOverlay.querySelector('.modal-content, .settings-panel, .pause-menu-container');
       modalPopOut(modalContent);
       fadeOut(this.settingsOverlay, {
         display: 'none',
@@ -294,6 +409,7 @@ export class UIControls {
         addHidden: true
       });
     }
+    this.hideTextPreview();
   }
 
   /**
@@ -308,6 +424,125 @@ export class UIControls {
    */
   openSettingsMenu() {
     alert('Settings folgen noch.');
+  }
+
+  openFullSettings() {
+    if (!this.fullSettingsOverlay) return;
+    if (this.settingsOverlay) this.settingsOverlay.classList.add('hidden');
+    this.applySettingsToUI();
+    this.applySettingsToGame();
+    fadeIn(this.fullSettingsOverlay, { display: 'flex', removeClass: 'hidden', duration: 0.2 });
+    const modalContent = this.fullSettingsOverlay.querySelector('.settings-panel');
+    modalPopIn(modalContent);
+  }
+
+  closeFullSettings() {
+    if (!this.fullSettingsOverlay) return;
+    const modalContent = this.fullSettingsOverlay.querySelector('.settings-panel');
+    modalPopOut(modalContent);
+    fadeOut(this.fullSettingsOverlay, {
+      display: 'none',
+      duration: 0.2,
+      addHidden: true
+    });
+    if (this.settingsOverlay) {
+      this.settingsOverlay.classList.remove('hidden');
+    }
+    this.hideTextPreview();
+  }
+
+  handleSettingsSave() {
+    this.applySettingsToGame();
+    if (this.fullSettingsOverlay && !this.fullSettingsOverlay.classList.contains('hidden')) {
+      this.closeFullSettings();
+      return;
+    }
+    this.closeSettings();
+  }
+
+  setActiveTextSpeed(value) {
+    [this.textSlowBtn, this.textNormBtn, this.textFastBtn].forEach(btn => {
+      if (!btn) return;
+      const isActive = btn.id === `set-text-${value}`;
+      btn.classList.toggle('active', isActive);
+    });
+  }
+
+  applySettingsToUI() {
+    const settings = this.settingsManager.getState();
+    if (this.masterSlider) this.masterSlider.value = String(settings.masterVolume);
+    if (this.musicSlider) this.musicSlider.value = String(settings.musicVolume);
+    if (this.sfxSlider) this.sfxSlider.value = String(settings.sfxVolume);
+    this.setActiveTextSpeed(settings.textSpeed);
+    if (this.autoAdvanceToggle) this.autoAdvanceToggle.checked = Boolean(settings.autoAdvanceDialogue);
+  }
+
+  applySettingsToGame() {
+    const settings = this.settingsManager.getState();
+    const master = (settings.masterVolume || 0) / 100;
+    const music = (settings.musicVolume || 0) / 100;
+    const sfx = (settings.sfxVolume || 0) / 100;
+
+    if (state.audioManager) {
+      state.audioManager.setMasterVolume(master);
+      state.audioManager.setMusicVolume(music);
+      state.audioManager.setSfxVolume(sfx);
+    }
+
+    if (state.dialogueManager) {
+      const speedMs = this.settingsManager.getTypingSpeedMs();
+      state.dialogueManager.setTypingSpeedMs(speedMs);
+      state.dialogueManager.setAutoAdvanceDialogue(settings.autoAdvanceDialogue);
+    }
+  }
+
+  handleAutoAdvanceChange(e) {
+    if (!e || !e.target) return;
+    this.settingsManager.setAutoAdvanceDialogue(e.target.checked);
+    this.applySettingsToGame();
+  }
+
+  startTextPreview(speedMs) {
+    if (!this.previewPanel || !this.previewMessage) return;
+    const text = 'Dies ist ein Demo-Text. So schnell wird der Text geschrieben.';
+    this.previewPanel.classList.remove('hidden');
+    this.previewMessage.textContent = '';
+
+    if (this._previewInterval) {
+      clearInterval(this._previewInterval);
+      this._previewInterval = null;
+    }
+
+    let index = 0;
+    this._previewInterval = setInterval(() => {
+      this.previewMessage.textContent += text.charAt(index);
+      index += 1;
+      if (index >= text.length) {
+        clearInterval(this._previewInterval);
+        this._previewInterval = null;
+      }
+    }, speedMs);
+
+    if (!this._previewDismissHandler) {
+      this._previewDismissHandler = (e) => {
+        if (e.target.closest('#settings-text-preview')) return;
+        if (e.target.closest('.pixel-toggle')) return;
+        this.hideTextPreview();
+      };
+      document.addEventListener('pointerdown', this._previewDismissHandler);
+    }
+  }
+
+  hideTextPreview() {
+    if (this.previewPanel) this.previewPanel.classList.add('hidden');
+    if (this._previewInterval) {
+      clearInterval(this._previewInterval);
+      this._previewInterval = null;
+    }
+    if (this._previewDismissHandler) {
+      document.removeEventListener('pointerdown', this._previewDismissHandler);
+      this._previewDismissHandler = null;
+    }
   }
 
   shouldIgnoreShortcuts(e) {
@@ -585,11 +820,27 @@ export class UIControls {
     }
 
     if (this.settingsOpenBtn) {
-      this.settingsOpenBtn.removeEventListener('click', this._handlers.settingsOpen);
+      this.settingsOpenBtn.removeEventListener('click', this._handlers.openFullSettings);
     }
 
     if (this.settingsResetBtn) {
       this.settingsResetBtn.removeEventListener('click', this._handlers.settingsReset);
+    }
+
+    if (this.settingsSaveBtn) {
+      this.settingsSaveBtn.removeEventListener('click', this._handlers.settingsSave);
+    }
+
+    if (this.settingsResumeBtn) {
+      this.settingsResumeBtn.removeEventListener('click', this._handlers.settingsResume);
+    }
+
+    if (this.closeFullSettingsBtn) {
+      this.closeFullSettingsBtn.removeEventListener('click', this._handlers.closeFullSettings);
+    }
+
+    if (this.previewCloseBtn) {
+      this.previewCloseBtn.removeEventListener('click', this._handlers.previewClose);
     }
 
     if (this.debugResetBtn) {
@@ -608,12 +859,13 @@ export class UIControls {
       this.navToggleBtn.removeEventListener('click', this._handlers.toggleNavMenu);
     }
 
+    if (this.autoAdvanceToggle) {
+      this.autoAdvanceToggle.removeEventListener('change', this._handlers.autoAdvanceChange);
+    }
+
     // Remove keyboard listener
     document.removeEventListener('keydown', this._handlers.keydown);
 
     console.log('[UIControls] Disposed');
   }
 }
-
-
-

@@ -13,6 +13,9 @@ export default class DialogueManager {
     this.typingInterval = null;
     this.isTyping = false;
     this.currentFullText = "";
+    this.autoAdvanceEnabled = false;
+    this.autoAdvanceDelay = 600;
+    this.autoAdvanceTimeout = null;
 
     // UI Elemente Referenzen
     this.elements = {
@@ -145,6 +148,7 @@ export default class DialogueManager {
       return;
     }
 
+    this.clearAutoAdvance();
     this.isTyping = true;
     let index = 0;
 
@@ -175,12 +179,26 @@ export default class DialogueManager {
       this.typingInterval = null;
     }
     this.elements.message.textContent = this.currentFullText;
+
+    if (this.autoAdvanceEnabled) {
+      this.clearAutoAdvance();
+      const isLast = this.currentMessageIndex >= (this.currentDialogue?.messages?.length || 0) - 1;
+      this.autoAdvanceTimeout = setTimeout(() => {
+        if (!this.isShowing || this.isTyping || !this.currentDialogue) return;
+        if (isLast) {
+          this.complete();
+          return;
+        }
+        this.nextMessage();
+      }, this.autoAdvanceDelay);
+    }
   }
 
   // 6. Interaktion (Weiter Button / Klick)
   handleInteract() {
     if (!this.isShowing || !this.currentDialogue) return; // Nur wenn Dialog aktiv ist
 
+    this.clearAutoAdvance();
     if (this.isTyping) {
       // Fall 1: Noch am Tippen? -> Sofort ganzen Text zeigen
       this.finishTyping();
@@ -193,6 +211,7 @@ export default class DialogueManager {
   nextMessage() {
     if (!this.currentDialogue) return; // Schutz gegen Aufruf ohne aktiven Dialog
 
+    this.clearAutoAdvance();
     if (this.currentMessageIndex < this.currentDialogue.messages.length - 1) {
       this.currentMessageIndex++;
       this.renderCurrentMessage();
@@ -210,6 +229,7 @@ export default class DialogueManager {
     // Save callback before resetting
     const callback = this.onCompleteCallback;
 
+    this.clearAutoAdvance();
     // Reset state
     this.isShowing = false;
     slideOut(this.elements.box, {
@@ -241,6 +261,23 @@ export default class DialogueManager {
     // Execute callback AFTER cleanup (so new dialogue can be shown immediately)
     if (callback) {
       callback();
+    }
+  }
+
+  setTypingSpeedMs(ms) {
+    const value = Number(ms);
+    if (!Number.isFinite(value) || value <= 0) return;
+    this.typingSpeed = value;
+  }
+
+  setAutoAdvanceDialogue(enabled) {
+    this.autoAdvanceEnabled = Boolean(enabled);
+  }
+
+  clearAutoAdvance() {
+    if (this.autoAdvanceTimeout) {
+      clearTimeout(this.autoAdvanceTimeout);
+      this.autoAdvanceTimeout = null;
     }
   }
 

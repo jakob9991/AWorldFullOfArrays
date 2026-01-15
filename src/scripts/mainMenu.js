@@ -1,4 +1,5 @@
 import { SaveManager } from '../game/core/state/SaveManager.js';
+import { SettingsManager } from '../game/core/state/SettingsManager.js';
 
 const mainMenu = document.getElementById('main-menu-container');
 const saveLoadScreen = document.getElementById('save-load-screen');
@@ -16,6 +17,24 @@ const settingsBtn = document.getElementById('menu-settings');
 const customScreen = document.getElementById('custom-level-screen');
 const customBackBtn = document.getElementById('custom-back');
 const customLevelList = document.querySelector('.custom-level-list');
+const settingsOverlay = document.getElementById('main-settings-overlay');
+const closeSettingsBtn = document.getElementById('close-main-settings');
+const settingsSaveBtn = document.getElementById('settings-save-btn');
+const masterSlider = document.getElementById('set-vol-master');
+const musicSlider = document.getElementById('set-vol-music');
+const sfxSlider = document.getElementById('set-vol-sfx');
+const textSlowBtn = document.getElementById('set-text-slow');
+const textNormBtn = document.getElementById('set-text-norm');
+const textFastBtn = document.getElementById('set-text-fast');
+const autoAdvanceToggle = document.getElementById('set-auto-advance');
+const languageBtn = document.getElementById('set-language');
+const previewPanel = document.getElementById('settings-text-preview');
+const previewMessage = document.getElementById('settings-preview-message');
+const previewCloseBtn = document.getElementById('settings-preview-close');
+
+const settingsManager = new SettingsManager();
+let previewInterval = null;
+let previewDismissHandler = null;
 
 const CUSTOM_LEVELS = [1, 2, 3, 4, 5];
 
@@ -37,6 +56,20 @@ function showCustomScreen() {
   if (saveLoadScreen) saveLoadScreen.classList.add('hidden');
   if (customScreen) customScreen.classList.remove('hidden');
   renderCustomLevels();
+}
+
+function openMainSettings() {
+  if (mainMenu) mainMenu.classList.add('hidden');
+  if (saveLoadScreen) saveLoadScreen.classList.add('hidden');
+  if (customScreen) customScreen.classList.add('hidden');
+  if (settingsOverlay) settingsOverlay.classList.remove('hidden');
+  applySettingsToUI();
+}
+
+function closeMainSettings() {
+  if (settingsOverlay) settingsOverlay.classList.add('hidden');
+  if (mainMenu) mainMenu.classList.remove('hidden');
+  hideTextPreview();
 }
 
 function startGame() {
@@ -174,6 +207,66 @@ function renderCustomLevels() {
   });
 }
 
+function setActiveTextSpeed(value) {
+  [textSlowBtn, textNormBtn, textFastBtn].forEach(btn => {
+    if (!btn) return;
+    const isActive = btn.id === `set-text-${value}`;
+    btn.classList.toggle('active', isActive);
+  });
+}
+
+function applySettingsToUI() {
+  const state = settingsManager.getState();
+  if (masterSlider) masterSlider.value = String(state.masterVolume);
+  if (musicSlider) musicSlider.value = String(state.musicVolume);
+  if (sfxSlider) sfxSlider.value = String(state.sfxVolume);
+  setActiveTextSpeed(state.textSpeed);
+  if (autoAdvanceToggle) autoAdvanceToggle.checked = Boolean(state.autoAdvanceDialogue);
+}
+
+function startTextPreview(speedMs) {
+  if (!previewPanel || !previewMessage) return;
+  const text = 'Dies ist ein Demo-Text. So schnell wird der Text geschrieben.';
+  previewPanel.classList.remove('hidden');
+  previewMessage.textContent = '';
+
+  if (previewInterval) {
+    clearInterval(previewInterval);
+    previewInterval = null;
+  }
+
+  let index = 0;
+  previewInterval = setInterval(() => {
+    previewMessage.textContent += text.charAt(index);
+    index += 1;
+    if (index >= text.length) {
+      clearInterval(previewInterval);
+      previewInterval = null;
+    }
+  }, speedMs);
+
+  if (!previewDismissHandler) {
+    previewDismissHandler = (e) => {
+      if (e.target.closest('#settings-text-preview')) return;
+      if (e.target.closest('.pixel-toggle')) return;
+      hideTextPreview();
+    };
+    document.addEventListener('pointerdown', previewDismissHandler);
+  }
+}
+
+function hideTextPreview() {
+  if (previewPanel) previewPanel.classList.add('hidden');
+  if (previewInterval) {
+    clearInterval(previewInterval);
+    previewInterval = null;
+  }
+  if (previewDismissHandler) {
+    document.removeEventListener('pointerdown', previewDismissHandler);
+    previewDismissHandler = null;
+  }
+}
+
 function formatDate(timestamp) {
   if (!Number.isFinite(timestamp)) return 'n/a';
   const date = new Date(timestamp);
@@ -216,11 +309,85 @@ if (customBtn) {
 }
 
 if (settingsBtn) {
-  settingsBtn.addEventListener('click', openSettings);
+  settingsBtn.addEventListener('click', openMainSettings);
 }
 
 if (customBackBtn) {
   customBackBtn.addEventListener('click', showMainMenu);
+}
+
+if (closeSettingsBtn) {
+  closeSettingsBtn.addEventListener('click', closeMainSettings);
+}
+
+if (settingsSaveBtn) {
+  settingsSaveBtn.addEventListener('click', closeMainSettings);
+}
+
+if (settingsOverlay) {
+  settingsOverlay.addEventListener('click', (e) => {
+    if (e.target === settingsOverlay) {
+      closeMainSettings();
+    }
+  });
+}
+
+if (masterSlider) {
+  masterSlider.addEventListener('input', (e) => {
+    settingsManager.setVolume('masterVolume', e.target.value);
+  });
+}
+
+if (musicSlider) {
+  musicSlider.addEventListener('input', (e) => {
+    settingsManager.setVolume('musicVolume', e.target.value);
+  });
+}
+
+if (sfxSlider) {
+  sfxSlider.addEventListener('input', (e) => {
+    settingsManager.setVolume('sfxVolume', e.target.value);
+  });
+}
+
+if (textSlowBtn) {
+  textSlowBtn.addEventListener('click', () => {
+    settingsManager.setTextSpeed('slow');
+    setActiveTextSpeed('slow');
+    startTextPreview(settingsManager.getTypingSpeedMs());
+  });
+}
+
+if (textNormBtn) {
+  textNormBtn.addEventListener('click', () => {
+    settingsManager.setTextSpeed('normal');
+    setActiveTextSpeed('normal');
+    startTextPreview(settingsManager.getTypingSpeedMs());
+  });
+}
+
+if (textFastBtn) {
+  textFastBtn.addEventListener('click', () => {
+    settingsManager.setTextSpeed('fast');
+    setActiveTextSpeed('fast');
+    startTextPreview(settingsManager.getTypingSpeedMs());
+  });
+}
+
+if (autoAdvanceToggle) {
+  autoAdvanceToggle.addEventListener('change', (e) => {
+    settingsManager.setAutoAdvanceDialogue(e.target.checked);
+  });
+}
+
+if (previewCloseBtn) {
+  previewCloseBtn.addEventListener('click', hideTextPreview);
+}
+
+if (languageBtn) {
+  languageBtn.addEventListener('click', () => {
+    alert('Verfuegbare Sprachen: Deutsch');
+  });
 }
 
 

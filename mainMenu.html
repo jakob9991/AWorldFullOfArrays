@@ -13,6 +13,8 @@
     <!-- Styles -->
     <link rel="stylesheet" href="./src/styles/base.css">
     <link rel="stylesheet" href="./src/styles/main-menu.css">
+    <link rel="stylesheet" href="./src/styles/settings-menu.css">
+    <link rel="stylesheet" href="./src/styles/dialogue.css">
 </head>
 <body>
 
@@ -101,6 +103,93 @@
                     <h3>LEVEL</h3>
                     <div class="save-slots-list custom-level-list"></div>
                 </div>
+            </div>
+        </div>
+
+        <!-- === SETTINGS MENU (GLOBAL) === -->
+        <div id="main-settings-overlay" class="modal-overlay hidden">
+            <div class="settings-panel">
+                <div class="settings-header">
+                    <h2 class="settings-title">SYSTEM KONFIGURATION</h2>
+                    <button id="close-main-settings" class="icon-btn-small">&times;</button>
+                </div>
+
+                <div class="settings-content-scroll">
+                    <div class="settings-group">
+                        <h3 class="group-title">AUDIO</h3>
+                        <div class="setting-row">
+                            <label for="set-vol-master" class="setting-label">GESAMT</label>
+                            <div class="slider-container">
+                                <input type="range" id="set-vol-master" min="0" max="100" value="80" class="pixel-slider">
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <label for="set-vol-music" class="setting-label">MUSIK</label>
+                            <div class="slider-container">
+                                <input type="range" id="set-vol-music" min="0" max="100" value="60" class="pixel-slider">
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <label for="set-vol-sfx" class="setting-label">EFFEKTE</label>
+                            <div class="slider-container">
+                                <input type="range" id="set-vol-sfx" min="0" max="100" value="100" class="pixel-slider">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-divider"></div>
+
+                    <div class="settings-group">
+                        <h3 class="group-title">GAMEPLAY</h3>
+                        <div class="setting-row">
+                            <label class="setting-label">TEXT TEMPO</label>
+                            <div class="toggle-group">
+                                <button id="set-text-slow" class="pixel-toggle">LANGSAM</button>
+                                <button id="set-text-norm" class="pixel-toggle active">NORMAL</button>
+                                <button id="set-text-fast" class="pixel-toggle">SCHNELL</button>
+                            </div>
+                        </div>
+                        <div class="setting-row checkbox-row">
+                            <label for="set-auto-advance" class="setting-label">AUTO WEITER</label>
+                            <div class="pixel-checkbox-wrapper">
+                                <input type="checkbox" id="set-auto-advance">
+                                <span class="pixel-checkmark"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-divider"></div>
+
+                    <div class="settings-group">
+                        <h3 class="group-title">SYSTEM</h3>
+                        <div class="setting-row">
+                            <label class="setting-label">SPRACHE</label>
+                            <button id="set-language" class="pixel-select-locked">
+                                DEUTSCH
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-footer-actions">
+                    <button id="settings-save-btn" class="menu-btn btn-primary small">
+                        SPEICHERN & ZURUECK
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Text Speed Preview -->
+        <div id="settings-text-preview" class="dialogue-panel hidden settings-preview">
+            <div class="dialogue-content">
+                <div class="avatar-container">
+                    <div class="avatar-placeholder" id="settings-preview-avatar">S</div>
+                </div>
+                <div class="text-container">
+                    <h4 id="settings-preview-speaker" class="dialogue-speaker">SYSTEM</h4>
+                    <p id="settings-preview-message" class="dialogue-message"></p>
+                </div>
+                <button id="settings-preview-close" class="close-dialogue-btn">&times;</button>
             </div>
         </div>
 

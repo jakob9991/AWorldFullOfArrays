@@ -93,7 +93,7 @@
 
 /* Hamburger Menu Button (Standard: Versteckt) */
 .nav-toggle {
-    display: none; 
+    display: none !important;
 }
 
 /* Container für Buttons - Spezifische Schatten */
@@ -120,7 +120,7 @@
 
     /* Hamburger Menu anzeigen */
     .nav-toggle {
-        display: inline-flex;
+        display: inline-flex !important;
     }
 
     /* Das eigentliche Menü verstecken und als Dropdown stylen */
@@ -179,4 +179,7 @@
         width: 8px;
         height: 8px;
     }
+}
+.top-nav-actions #hints-btn {
+    position: relative;
 }

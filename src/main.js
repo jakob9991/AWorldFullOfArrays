@@ -10,6 +10,7 @@ import { WorldStateManager } from './game/core/state/WorldStateManager.js';
 import { CodeContext } from './game/features/code/systems/CodeContext.js';
 import { initPerfControls } from './game/core/utils/perf.js';
 import { SaveManager } from './game/core/state/SaveManager.js';
+import { SettingsManager } from './game/core/state/SettingsManager.js';
 
 async function boot() {
   try {
@@ -22,6 +23,10 @@ async function boot() {
     }
 
 
+    if (!state.settingsManager) {
+      state.settingsManager = new SettingsManager();
+    }
+
     const uiControls = new UIControls();
     state.uiControls = uiControls;
 
@@ -32,6 +37,7 @@ async function boot() {
     const audioManager = new AudioManager();
     state.audioManager = audioManager;
     audioManager.initDefaultSounds();
+    applySettingsToAudio();
 
     // World State Manager initialisieren
     const worldStateManager = new WorldStateManager();
@@ -57,6 +63,17 @@ async function boot() {
     console.error('[Boot] Fatal error during initialization:', error);
     showErrorMessage(`Spiel konnte nicht gestartet werden: ${error.message}`);
   }
+}
+
+function applySettingsToAudio() {
+  const settings = state.settingsManager?.getState?.();
+  if (!settings || !state.audioManager) return;
+  const master = (settings.masterVolume || 0) / 100;
+  const music = (settings.musicVolume || 0) / 100;
+  const sfx = (settings.sfxVolume || 0) / 100;
+  state.audioManager.setMasterVolume(master);
+  state.audioManager.setMusicVolume(music);
+  state.audioManager.setSfxVolume(sfx);
 }
 
 function showErrorMessage(message) {

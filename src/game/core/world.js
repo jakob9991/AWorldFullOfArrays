@@ -102,6 +102,10 @@ export async function initWorld(canvasElement) {
   state.camera = new CameraManager(state.canvas, maxWidth, maxHeight);
 
   state.dialogueManager = new DialogueManager();
+  if (state.settingsManager) {
+    state.dialogueManager.setTypingSpeedMs(state.settingsManager.getTypingSpeedMs());
+    state.dialogueManager.setAutoAdvanceDialogue(state.settingsManager.getState().autoAdvanceDialogue);
+  }
 
   state.questManager = new QuestManager();
 
