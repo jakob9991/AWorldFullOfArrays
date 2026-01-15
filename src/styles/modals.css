@@ -1,144 +1,222 @@
 /* =========================================
-   MODAL OVERLAYS - Retro Style
-   Hints and other fullscreen modals
+   MODAL OVERLAYS - "Essential 8" Style
    ========================================= */
+
+/* Der dunkle Hintergrund, der das Spiel abdeckt */
 .modal-overlay {
     position: fixed;
     top: 0; left: 0;
     width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.85);
-    backdrop-filter: blur(8px);
+    background-color: rgba(44, 24, 16, 0.85); /* --text-dark mit Transparenz */
+    backdrop-filter: blur(4px); /* Leichter Blur für Fokus */
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 200;
     padding: 20px;
+    animation: fadeIn 0.2s ease-out;
 }
 
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Das Fenster selbst (Aktenkoffer-Look) */
 .modal-content {
-    background: var(--retro-bg-panel);
-    border: 4px solid var(--retro-white);
-    box-shadow:
-        -4px 0 0 0 var(--retro-black),
-        4px 0 0 0 var(--retro-black),
-        0 -4px 0 0 var(--retro-black),
-        0 4px 0 0 var(--retro-black),
-        0 16px 48px rgba(0, 0, 0, 0.9);
-    max-width: 800px;
+    background-color: var(--bg-medium);     /* #d4b896 */
+    border: 4px solid var(--primary-brown); /* #8b5a2b */
+    
+    /* Hard Shadow */
+    box-shadow: 
+        inset 2px 2px 0 var(--bg-light),
+        0 10px 30px rgba(0, 0, 0, 0.8);
+        
+    max-width: 700px;
     width: 100%;
     max-height: 80vh;
     display: flex;
     flex-direction: column;
+    position: relative;
 }
 
+/* ------------------------------------------------
+   HEADER
+   ------------------------------------------------ */
 .modal-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 12px 16px;
-    border-bottom: 2px solid rgba(255, 255, 255, 0.4);
-    background: var(--retro-bg-lighter);
+    background-color: var(--text-dark);     /* #2c1810 - Dunkel */
+    border-bottom: 4px solid var(--primary-brown);
 }
 
 .modal-title {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: bold;
-    color: var(--retro-yellow);
+    color: var(--accent-orange);            /* #c67c3b - Gut lesbar auf Dunkel */
     margin: 0;
-    font-family: var(--font-retro);
-    letter-spacing: 1.5px;
+    font-family: 'Press Start 2P', cursive;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 2px 2px 0 var(--dark-brown);
 }
 
+/* Close Button (oben rechts im Header) */
+.icon-btn-small {
+    background: none;
+    border: none;
+    color: var(--bg-medium);
+    font-family: 'Press Start 2P', cursive;
+    font-size: 12px;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.icon-btn-small:hover {
+    color: var(--accent-orange);
+}
+
+/* ------------------------------------------------
+   BODY & LISTE
+   ------------------------------------------------ */
 .modal-body {
     flex: 1;
-    padding: 16px;
+    padding: 20px;
     overflow-y: auto;
+    background-color: var(--dark-brown);    /* Dunkler Hintergrund für Kontrast zu den Karten */
+    
+    /* Scrollbar Styling */
     scrollbar-width: thin;
-    scrollbar-color: var(--retro-green) var(--retro-bg-lighter);
+    scrollbar-color: var(--bg-medium) var(--primary-brown);
 }
 
-/* Hint Modal Specific */
+.modal-body::-webkit-scrollbar {
+    width: 8px;
+}
+.modal-body::-webkit-scrollbar-track {
+    background: var(--primary-brown);
+}
+.modal-body::-webkit-scrollbar-thumb {
+    background: var(--bg-medium);
+    border: 1px solid var(--primary-brown);
+}
+
 .hint-cards-container {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 16px;
 }
 
+/* ------------------------------------------------
+   HINT CARD (Das einzelne Item)
+   ------------------------------------------------ */
 .hint-card {
-    background: var(--retro-bg-lighter);
-    border: 3px solid var(--retro-gray-med);
+    border: 4px solid var(--primary-brown);
     padding: 12px;
-    transition: all 0.2s ease;
-    box-shadow:
-        -3px 0 0 0 var(--retro-black),
-        3px 0 0 0 var(--retro-black),
-        0 -3px 0 0 var(--retro-black),
-        0 3px 0 0 var(--retro-black);
+    transition: transform 0.1s;
+    position: relative;
+    
+    /* Schatten für 3D Effekt */
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.4);
 }
 
+/* === STATE: LOCKED === */
 .hint-card.hint-locked {
-    border-color: var(--retro-gray);
-    opacity: 0.4;
+    background-color: var(--primary-brown); /* Dunkel */
+    border-color: var(--bg-medium);
+    opacity: 0.9;
+    cursor: not-allowed;
 }
 
+/* Text in Locked Cards */
+.hint-card.hint-locked .hint-title {
+    color: var(--bg-medium); /* Beige auf Braun - lesbar, aber "inaktiv" */
+    opacity: 0.7;
+}
+
+.hint-card.hint-locked .hint-content.hint-locked-msg {
+    color: var(--bg-tertiary);
+    font-size: 10px;
+    font-style: italic;
+    opacity: 0.6;
+}
+
+/* === STATE: AVAILABLE (Action!) === */
 .hint-card.hint-available {
-    border-color: var(--retro-green);
-    box-shadow:
-        -3px 0 0 0 var(--retro-black),
-        3px 0 0 0 var(--retro-black),
-        0 -3px 0 0 var(--retro-black),
-        0 3px 0 0 var(--retro-black),
-        0 0 12px rgba(0, 255, 65, 0.4);
+    background-color: var(--bg-light);      /* Helles Papier */
+    border-color: var(--accent-orange);     /* Signal: Hier Klicken! */
     cursor: pointer;
-    animation: hint-pulse 2s infinite;
+    animation: pulse-border 2s infinite;
+}
+
+@keyframes pulse-border {
+    0%, 100% { border-color: var(--accent-orange); }
+    50% { border-color: var(--accent-gold); }
 }
 
 .hint-card.hint-available:hover {
-    box-shadow:
-        -3px 0 0 0 var(--retro-black),
-        3px 0 0 0 var(--retro-black),
-        0 -3px 0 0 var(--retro-black),
-        0 3px 0 0 var(--retro-black),
-        0 0 16px rgba(0, 255, 65, 0.6);
+    transform: translateY(-2px);
+    background-color: #fff; /* Noch heller bei Hover */
+    box-shadow: 4px 6px 0 rgba(0,0,0,0.5);
 }
 
+.hint-card.hint-available .hint-title {
+    color: var(--text-dark); /* Dunkle Tinte auf hellem Papier - Perfekter Kontrast */
+}
+
+.hint-card.hint-available .hint-content.hint-prompt {
+    color: var(--accent-orange); /* Aufforderungstext in Orange */
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 9px;
+    margin-top: 4px;
+}
+
+/* === STATE: REVEALED (Gelesen) === */
 .hint-card.hint-revealed {
-    border-color: var(--retro-white);
-    border-left-width: 6px;
-    border-left-color: var(--retro-green);
-    background: var(--retro-bg-panel);
+    background-color: var(--text-light);    /* Sehr helles Beige/Weiß */
+    border-color: var(--game-bg);           /* Grün: Erledigt */
+    border-left-width: 8px;                 /* Markierung links */
 }
 
+.hint-card.hint-revealed .hint-title {
+    color: var(--text-dark);
+}
+
+/* ------------------------------------------------
+   INNER CONTENT STYLING
+   ------------------------------------------------ */
 .hint-header-row {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
 }
 
 .hint-icon {
-    font-size: 20px;
+    font-size: 16px;
 }
 
 .hint-title {
     flex: 1;
-    font-size: 8px;
+    font-size: 10px;
     font-weight: bold;
-    color: var(--retro-white);
     text-transform: uppercase;
     letter-spacing: 1px;
-    font-family: var(--font-retro);
+    font-family: 'Press Start 2P', cursive;
+    line-height: 1.4;
 }
 
-.hint-state-indicator {
-    font-size: 14px;
-}
-
+/* Der eigentliche Hinweis-Text (versteckt -> sichtbar) */
 .hint-content {
-    font-family: var(--font-code);
-    font-size: 9px;
-    color: var(--retro-green);
-    line-height: 1.6;
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    color: var(--text-dark); /* WICHTIG: Dunkler Text! */
+    line-height: 1.5;
+    
+    /* Animation beim Öffnen */
     opacity: 0;
     max-height: 0;
     overflow: hidden;
@@ -147,84 +225,22 @@
 
 .hint-content.visible {
     opacity: 1;
-    max-height: 500px;
-    margin-top: 8px;
-}
-
-.hint-content.hint-prompt {
-    color: var(--retro-yellow);
-    font-style: italic;
-    opacity: 0.8;
-    max-height: 30px;
-}
-
-.hint-content.hint-locked-msg {
-    color: var(--retro-gray-light);
-    font-style: italic;
-    opacity: 0.6;
-    max-height: 30px;
-}
-
-.hint-card.hint-pulse {
-    animation: hint-pulse 1s ease-in-out 3;
-}
-
-@keyframes hint-pulse {
-    0%, 100% {
-        box-shadow:
-            -3px 0 0 0 var(--retro-black),
-            3px 0 0 0 var(--retro-black),
-            0 -3px 0 0 var(--retro-black),
-            0 3px 0 0 var(--retro-black),
-            0 0 8px rgba(0, 255, 65, 0.3);
-    }
-    50% {
-        box-shadow:
-            -3px 0 0 0 var(--retro-black),
-            3px 0 0 0 var(--retro-black),
-            0 -3px 0 0 var(--retro-black),
-            0 3px 0 0 var(--retro-black),
-            0 0 16px rgba(0, 255, 65, 0.6);
-    }
+    max-height: 500px; /* Genug Platz für Text */
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 2px dashed var(--primary-brown); /* Trennlinie */
 }
 
 /* Responsive */
-@media (max-width: 1023px) {
-    .modal-content {
-        border-width: 3px;
-        box-shadow:
-            -3px 0 0 0 var(--retro-black),
-            3px 0 0 0 var(--retro-black),
-            0 -3px 0 0 var(--retro-black),
-            0 3px 0 0 var(--retro-black),
-            0 12px 36px rgba(0, 0, 0, 0.9);
-    }
-
-    .hint-card {
-        border-width: 2px;
-        box-shadow:
-            -2px 0 0 0 var(--retro-black),
-            2px 0 0 0 var(--retro-black),
-            0 -2px 0 0 var(--retro-black),
-            0 2px 0 0 var(--retro-black);
-    }
-}
-
 @media (max-width: 767px) {
     .modal-content {
+        max-width: 95%;
         border-width: 2px;
-        max-height: 90vh;
     }
-
-    .modal-title {
-        font-size: 8px;
+    .hint-card {
+        padding: 10px;
     }
-
     .hint-title {
-        font-size: 7px;
-    }
-
-    .hint-content {
         font-size: 8px;
     }
 }

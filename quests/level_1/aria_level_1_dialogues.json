@@ -37,7 +37,7 @@
     "aria_explain_scanner": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Wenn du an Objekten vorbeilaeufst, erscheinen sie hier als Arrays.", "emotion": "teaching" }
+        { "text": "Wenn du an Objekten vorbeiläufst, erscheinen sie hier als Arrays.", "emotion": "teaching" }
       ]
     },
     "aria_explain_usercode": {
@@ -102,7 +102,7 @@
     "aria_explain_pop": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Arrays speichern ist gut. Aber wir müssen sie auch aendern koennen.", "emotion": "teaching" },
+        { "text": "Arrays speichern ist gut. Aber wir müssen sie auch ändern koennen.", "emotion": "teaching" },
         { "text": ".pop() entfernt das letzte Element.", "emotion": "neutral" }
       ]
     },
