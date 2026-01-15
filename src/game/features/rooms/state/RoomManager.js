@@ -1,4 +1,5 @@
 import { RoomConfig } from '../config/RoomConfig.js';
+import { SaveManager } from '../../../core/state/SaveManager.js';
 
 /**
  * Room Manager
@@ -7,17 +8,13 @@ import { RoomConfig } from '../config/RoomConfig.js';
 export class RoomManager {
   constructor() {
     this.unlockedRooms = this.loadProgress();
-    this.visibleRooms = new Set(this.unlockedRooms);
     this.currentRoom = null;
 
   }
 
-  /**
-   * Lädt Fortschritt aus localStorage
-   * @returns {Set<string>} Set von freigeschalteten Raum-IDs
-   */
+  
   loadProgress() {
-    const saved = localStorage.getItem('unlockedRooms');
+    const saved = localStorage.getItem(SaveManager.scopedKey('unlockedRooms'));
     if (saved) {
       try {
         const roomIds = JSON.parse(saved);
@@ -36,14 +33,11 @@ export class RoomManager {
    */
   saveProgress() {
     const roomIds = Array.from(this.unlockedRooms);
-    localStorage.setItem('unlockedRooms', JSON.stringify(roomIds));
+    localStorage.setItem(SaveManager.scopedKey('unlockedRooms'), JSON.stringify(roomIds));
+    SaveManager.touchSlot(SaveManager.getActiveSlotId());
   }
 
-  /**
-   * Prüft ob ein Raum freigeschaltet ist
-   * @param {string} roomId - Die Raum-ID
-   * @returns {boolean} true wenn freigeschaltet
-   */
+  
   isRoomUnlocked(roomId) {
     return this.unlockedRooms.has(roomId);
   }
@@ -54,7 +48,7 @@ export class RoomManager {
    * @returns {boolean} true wenn sichtbar
    */
   isRoomVisible(roomId) {
-    return this.visibleRooms.has(roomId);
+    return this.unlockedRooms.has(roomId);
   }
 
   /**
@@ -62,28 +56,7 @@ export class RoomManager {
    * @returns {Set<string>} Set von sichtbaren Raum-IDs
    */
   getVisibleRooms() {
-    return this.visibleRooms;
-  }
-
-  /**
-   * Setzt sichtbare Raeume komplett neu
-   * @param {Array<string>} roomIds - Liste der sichtbaren Raum-IDs
-   */
-  setVisibleRooms(roomIds) {
-    this.visibleRooms = new Set(roomIds);
-  }
-
-  /**
-   * Setzt Sichtbarkeit fuer einzelnen Raum
-   * @param {string} roomId - Die Raum-ID
-   * @param {boolean} isVisible - Sichtbarkeit
-   */
-  setRoomVisible(roomId, isVisible) {
-    if (isVisible) {
-      this.visibleRooms.add(roomId);
-    } else {
-      this.visibleRooms.delete(roomId);
-    }
+    return this.unlockedRooms;
   }
 
   /**
@@ -103,7 +76,6 @@ export class RoomManager {
     }
 
     this.unlockedRooms.add(roomId);
-    this.visibleRooms.add(roomId);
     this.saveProgress();
 
     // Zeige Unlock-Nachricht
@@ -183,7 +155,6 @@ export class RoomManager {
    */
   reset() {
     this.unlockedRooms = new Set(['bedroom01']);
-    this.visibleRooms = new Set(['bedroom01']);
     this.saveProgress();
   }
 }

@@ -1,0 +1,167 @@
+/* =========================================
+   PAUSE MENU - FIXED
+   ========================================= */
+
+/* 1. Das dunkle Overlay */
+#settings-overlay.modal-overlay {
+    background-color: rgba(44, 24, 16, 0.95); /* Fast schwarz/braun */
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000; /* Ganz oben */
+}
+
+/* 2. Die Box (Der Container) - Hier fehlte im Screenshot der Background */
+.pause-menu-container {
+    width: 400px;
+    max-width: 90vw;
+    
+    /* Design */
+    background-color: var(--bg-light);      /* #e8d4a8 */
+    border: 4px solid var(--primary-brown); /* #8b5a2b */
+    padding: 32px;
+    
+    /* Layout Reset */
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center;
+    gap: 24px;
+    
+    /* Schatten */
+    box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    animation: popIn 0.2s ease-out;
+}
+
+@keyframes popIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* 3. Header Text */
+.pause-header {
+    text-align: center;
+    width: 100%;
+    border-bottom: 2px dashed var(--primary-brown);
+    padding-bottom: 16px;
+}
+
+.pause-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 20px;
+    color: var(--text-dark);
+    margin: 0 0 8px 0;
+    text-transform: uppercase;
+}
+
+.pause-subtitle {
+    font-family: 'Fira Code', monospace;
+    font-size: 10px;
+    color: var(--accent-orange);
+    letter-spacing: 2px;
+}
+
+/* 4. Button Liste (Das war im Screenshot kaputt) */
+.pause-options {
+    display: flex !important;
+    flex-direction: column !important; /* ZWINGT sie untereinander */
+    width: 100%;
+    gap: 12px;
+}
+
+/* 5. Die Buttons selbst */
+.pause-options .menu-btn {
+    width: 100%;
+    padding: 16px;
+    
+    /* Flexbox Layout für den Button Inhalt */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
+    text-transform: uppercase;
+    cursor: pointer;
+    
+    /* Farben */
+    background-color: var(--bg-medium);     
+    color: var(--text-dark);                
+    border: 4px solid var(--primary-brown); 
+    
+    transition: transform 0.1s;
+}
+
+.pause-options .menu-btn:hover {
+    transform: translateY(-2px);
+    background-color: #fff;
+    border-color: var(--accent-orange);
+}
+
+/* Spezifisch: Weiterspielen (Orange) */
+.pause-options .menu-btn.btn-primary {
+    background-color: var(--accent-orange);
+    color: var(--text-light);
+    border-color: var(--text-dark);
+    font-size: 12px;
+    padding: 20px;
+}
+
+.pause-options .menu-btn.btn-primary:hover {
+    background-color: var(--accent-orange-light);
+    color: var(--text-dark);
+}
+
+/* Spezifisch: Reset (Rot/Dunkel) */
+.pause-options .menu-btn.btn-danger {
+    margin-top: 8px;
+    background-color: var(--text-dark);
+    color: var(--retro-red, #c67c3b); /* Fallback falls Var fehlt */
+    border-color: var(--dark-brown);
+    font-size: 9px;
+    opacity: 0.9;
+}
+
+.pause-options .menu-btn.btn-danger:hover {
+    background-color: var(--bg-tertiary);
+    border-color: var(--accent-orange);
+    opacity: 1;
+}
+
+/* Trennlinie */
+.pause-divider {
+    height: 2px;
+    background: var(--primary-brown);
+    opacity: 0.3;
+    width: 100%;
+    margin: 4px 0;
+}
+
+/* Footer */
+.pause-footer {
+    font-family: 'Fira Code', monospace;
+    font-size: 9px;
+    color: var(--primary-brown);
+    opacity: 0.6;
+}
+
+/* Helper für Bracket Animation */
+.btn-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+}
+
+.btn-bracket {
+    display: inline-block;
+    opacity: 0;
+    width: 0;
+    overflow: hidden;
+    transition: all 0.2s;
+    color: inherit;
+}
+
+.menu-btn:hover .btn-bracket {
+    opacity: 1;
+    width: 12px;
+}

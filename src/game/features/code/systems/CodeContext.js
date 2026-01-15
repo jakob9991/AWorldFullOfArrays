@@ -1,34 +1,20 @@
-import { state } from '../../../core/state/state.js';
 
-/**
- * CodeContext - Variable Injection System
- * Manages available variables for code execution
- * Automatically injects scanned objects as variables in the code editor
- */
 export class CodeContext {
   constructor() {
-    // Map of variable name -> array data
+ 
     this.availableVariables = new Map();
 
-    // Variables that are always available
-    // NOTE: Inventory is now a visual UI element, not a code variable
-    this.alwaysAvailable = [];
-
     // Name resolution maps (for visual feedback)
-    this.itemNameToObjectMap = new Map(); // "pasta" -> full item object
-    this.furnitureNameToObjectMap = new Map(); // "bedroom01_wardrobe_01" -> furniture object
-    this.dropZoneNameToObjectMap = new Map(); // "bedroom01_wardrobe_02_dropzone" -> DropZoneArray instance
+    this.itemNameToObjectMap = new Map(); 
+    this.furnitureNameToObjectMap = new Map();
+    this.dropZoneNameToObjectMap = new Map(); 
 
     // Incremented whenever availableVariables changes
     this._version = 0;
 
   }
 
-  /**
-   * Register a scanned object as an available variable
-   * @param {string} objectId - The object ID (e.g., "furniture_bed_01")
-   * @param {Object} objectData - The object data with items array OR item object
-   */
+
   registerScannedObject(objectId, objectData) {
     const varName = this.sanitizeVarName(objectId);
     const items = objectData.items || [];
@@ -64,11 +50,6 @@ export class CodeContext {
   unregisterScannedObject(objectId) {
     const varName = this.sanitizeVarName(objectId);
 
-    // Don't remove always-available variables
-    if (this.alwaysAvailable.includes(varName)) {
-      return;
-    }
-
     if (this.availableVariables.has(varName)) {
       this.availableVariables.delete(varName);
       this._version += 1;
@@ -84,10 +65,10 @@ export class CodeContext {
       Array.from(currentlyScannedIds).map(id => this.sanitizeVarName(id))
     );
 
-    // Remove variables that are not in the current scan and not always available
+    // Remove variables that are not in the current scan
     let removed = false;
     for (const varName of this.availableVariables.keys()) {
-      if (!currentVarNames.has(varName) && !this.alwaysAvailable.includes(varName)) {
+      if (!currentVarNames.has(varName)) {
         this.availableVariables.delete(varName);
         removed = true;
       }

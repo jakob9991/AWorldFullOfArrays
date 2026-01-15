@@ -23,11 +23,13 @@
         inset 2px 2px 0 var(--bg-light),    /* Papier Highlight */
         6px 6px 0 var(--dark-brown);        /* Schatten */
 
-    transition: none;
+    /* Animation: Weiches Gleiten */
+    transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.3s;
 }
 
+/* Zustand: Geschlossen */
 .questlog-panel.closed {
-    pointer-events: none;
+    display: none;
 }
 
 /* ------------------------------------------------

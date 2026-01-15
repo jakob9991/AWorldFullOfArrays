@@ -115,16 +115,13 @@ function* walkLayers(layers, inheritedRoom = null) {
   }
 }
 
-function isRoomVisible(roomId) {
+function isRoomUnlocked(roomId) {
   if (!roomId) return true;
   if (!state.roomManager) return true;
-  if (typeof state.roomManager.isRoomVisible === 'function') {
-    return state.roomManager.isRoomVisible(roomId);
-  }
   return state.roomManager.isRoomUnlocked(roomId);
 }
 
-// L\u00e4dt Kollisions-Rechtecke aus allen Object-Layern (neue Struktur: *_objects Layer)
+
 export function loadCollisionRects() {
   state.collisionRects = [];
 
@@ -141,7 +138,7 @@ export function loadCollisionRects() {
     if (!isObjectLayer) continue;
 
     // Prüfe ob der Raum freigeschaltet ist
-    if (!isRoomVisible(room)) {
+    if (!isRoomUnlocked(room)) {
       continue; // Raum nicht freigeschaltet, Kollisionen überspringen
     }
 
@@ -199,7 +196,7 @@ export function loadInteractiveObjects() {
     if (!isObjectLayer) continue;
 
     // Prüfe ob der Raum freigeschaltet ist
-    if (!isRoomVisible(room)) {
+    if (!isRoomUnlocked(room)) {
       skippedRooms.add(room);
       continue; // Raum nicht freigeschaltet, Objekte überspringen
     }

@@ -572,7 +572,7 @@
                                 {
                                  "name":"items",
                                  "type":"string",
-                                 "value":"[\"bedroom01_pasta_01\"]"
+                                 "value":"[\"bedroom01_pasta_01\" , \"bedroom01_socks_01\"]"
                                 }, 
                                 {
                                  "name":"removable",
@@ -1481,7 +1481,7 @@
                          "visible":true,
                          "width":21.3333,
                          "x":1158.34,
-                         "y":831.331333333333
+                         "y":831.331
                         }, 
                         {
                          "height":80,

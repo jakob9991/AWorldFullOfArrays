@@ -33,7 +33,7 @@ function buildHeaderFromContext(context, marker) {
 }
 
 class CodeEditorManager {
-  constructor(containerId = 'code-editor', initialUserCode = '// write Dein code here') {
+  constructor(containerId = 'code-editor', initialUserCode) {
     this.container = document.getElementById(containerId);
     this.bottomPanel = document.getElementById('bottom-panel');
 
@@ -86,7 +86,7 @@ class CodeEditorManager {
     this.showEditor();
   }
 
-  initStaticLineNumbers() {
+    initStaticLineNumbers() {
     if (!this.container || this.container.querySelector('.static-line-numbers')) return;
 
     const staticLines = document.createElement('div');
@@ -168,7 +168,8 @@ class CodeEditorManager {
     extensions.push(
       EditorView.theme({
         '&': { height: '260px' },
-        '.cm-scroller': { overflow: 'auto' }
+        '.cm-scroller': { overflow: 'auto' },
+        '.cm-gutters': { display: 'none' }
       })
     );
 
@@ -331,6 +332,6 @@ class CodeEditorManager {
   }
 }
 
-export function initEditor(containerId = 'code-editor', initialUserCode = '// write Dein code here') {
+export function initEditor(containerId = 'code-editor', initialUserCode = '// Schreibe deinen Code hier') {
   return new CodeEditorManager(containerId, initialUserCode);
 }

@@ -1,5 +1,5 @@
 /* =========================================
-   BUTTONS - "Essential 8" Pixel Palette
+   BUTTONS - "Essential 8" & Cozy Style
    ========================================= */
 
 /* ------------------------------------------------
@@ -10,150 +10,159 @@ button {
     image-rendering: pixelated;
     user-select: none;
     text-transform: uppercase;
+    box-sizing: border-box;
 }
 
 /* ------------------------------------------------
    STANDARD PIXEL BUTTON (.pixel-btn)
-   Verwendung: Top Navigation (Menu, Hints, Inv, etc.)
-   Look: Helles "Stein/Pergament" Design
+   Verwendung: Top Navigation (Menu, Hints, Inv)
+   Look: Stein/Pergament Block
    ------------------------------------------------ */
 .pixel-btn {
-    background-color: var(--bg-medium); /* #d4b896 */
-    color: var(--text-dark);            /* #2c1810 */
-    border: 2px solid var(--dark-brown);/* #5c3a1e */
+    background-color: var(--bg-medium);     /* #d4b896 */
+    color: var(--text-dark);                /* #2c1810 */
+    border: 3px solid var(--primary-brown); /* #8b5a2b - Dickerer Rahmen */
+    
     padding: 8px 10px;
-    font-size: 10px; /* Klein für Retro-Look */
+    font-size: 10px;
     line-height: 1;
     cursor: pointer;
-    position: relative;
+    
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    transition: transform 0.1s;
+    gap: 8px;
     
-    /* 3D Pixel Effekt (Highlight oben/links, Schatten unten/rechts) */
+    transition: all 0.1s;
+    
+    /* 3D Block Effekt */
     box-shadow: 
-        inset 2px 2px 0px var(--bg-light),    /* #e8d4a8 Highlight */
-        inset -2px -2px 0px var(--primary-brown), /* #8b5a2b Schatten */
-        2px 2px 0px var(--text-dark);         /* Schlagschatten außen */
+        inset 2px 2px 0 rgba(255,255,255,0.4), /* Highlight oben/links */
+        0 4px 0 var(--dark-brown);             /* Harter Schatten unten */
 }
 
 .pixel-btn:hover {
-    background-color: var(--bg-light);    /* #e8d4a8 Heller bei Hover */
+    transform: translateY(-2px);
+    background-color: #fff; /* Hell bei Hover */
     box-shadow: 
-        inset 2px 2px 0px #fff,           /* Extra helles Highlight */
-        inset -2px -2px 0px var(--primary-brown),
-        2px 2px 0px var(--text-dark);
+        inset 2px 2px 0 rgba(255,255,255,0.6),
+        0 6px 0 var(--dark-brown);
 }
 
 .pixel-btn:active, 
 .pixel-btn.active {
-    transform: translate(2px, 2px);       /* Drück-Effekt */
-    background-color: var(--bg-tertiary); /* #c9a96e Dunkler */
-    box-shadow: 
-        inset 2px 2px 0px var(--dark-brown), /* Schatten innen oben */
-        0px 0px 0px var(--text-dark);        /* Kein Außenschatten */
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--dark-brown); /* Schatten verschwindet beim Drücken */
+    background-color: var(--bg-tertiary);
 }
 
 .pixel-btn .btn-emoji {
-    font-family: 'Inter', sans-serif; /* Emojis in normaler Font besser lesbar */
+    font-family: 'Inter', sans-serif; /* Emojis besser lesbar */
     font-size: 14px;
-    font-weight: bold;
+    line-height: 1;
 }
 
 /* ------------------------------------------------
    ACTION BUTTON (.execute-btn-inline)
-   Verwendung: Code ausführen
-   Look: "Kupfer/Orange" - Wichtigster Button
+   Verwendung: Code Editor -> Ausführen
+   Look: Orange (Primary Action)
    ------------------------------------------------ */
 .execute-btn-inline {
     background-color: var(--accent-orange);     /* #c67c3b */
     color: var(--text-light);                   /* #f4e4c1 */
-    border: 2px solid var(--text-dark);         /* #2c1810 */
+    border: 3px solid var(--text-dark);         /* Dunkler Rahmen */
+    
     padding: 8px 16px;
     font-size: 10px;
     font-weight: bold;
     cursor: pointer;
+    
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    transition: transform 0.1s;
+    
+    transition: all 0.1s;
 
-    /* Starker 3D Kontrast */
+    /* Starker Kontrast */
     box-shadow: 
-        inset 2px 2px 0px var(--accent-orange-light), /* #d4935a */
-        inset -2px -2px 0px var(--dark-brown),
-        2px 2px 0px var(--text-dark);
+        inset 2px 2px 0 rgba(255,255,255,0.3),
+        0 4px 0 var(--dark-brown);
 }
 
 .execute-btn-inline:hover {
-    filter: brightness(1.1);
+    background-color: var(--accent-orange-light);
+    color: var(--text-dark); /* Text wird dunkel für Kontrast */
+    transform: translateY(-2px);
     box-shadow: 
-        inset 2px 2px 0px var(--accent-gold),       /* Gold Highlight */
-        inset -2px -2px 0px var(--dark-brown),
-        2px 2px 0px var(--text-dark);
+        inset 2px 2px 0 rgba(255,255,255,0.5),
+        0 6px 0 var(--dark-brown);
 }
 
 .execute-btn-inline:active {
-    transform: translate(2px, 2px);
-    box-shadow: inset 2px 2px 0px var(--dark-brown);
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--dark-brown);
 }
 
 /* ------------------------------------------------
    RESET BUTTON (.reset-btn-inline)
-   Verwendung: Input zurücksetzen
-   Look: "Dunkles Holz" - Zurückhaltend
+   Verwendung: Code Editor -> Reset
+   Look: Dunkelbraun (Secondary/Danger)
    ------------------------------------------------ */
 .reset-btn-inline {
     background-color: var(--primary-brown);     /* #8b5a2b */
     color: var(--bg-light);                     /* #e8d4a8 */
-    border: 2px solid var(--text-dark);
+    border: 3px solid var(--text-dark);
+    
     padding: 8px 12px;
     font-size: 10px;
     cursor: pointer;
+    
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: transform 0.1s;
+    transition: all 0.1s;
 
     box-shadow: 
-        inset 2px 2px 0px var(--bg-tertiary),
-        inset -2px -2px 0px var(--dark-brown),
-        2px 2px 0px var(--text-dark);
+        inset 2px 2px 0 rgba(255,255,255,0.1),
+        0 4px 0 var(--dark-brown);
 }
 
 .reset-btn-inline:hover {
-    color: var(--text-light);
     background-color: var(--bg-tertiary);
+    color: var(--text-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--dark-brown);
 }
 
 .reset-btn-inline:active {
-    transform: translate(2px, 2px);
-    box-shadow: inset 2px 2px 0px var(--dark-brown);
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--dark-brown);
 }
 
 /* ------------------------------------------------
    DIALOGUE BUTTONS
-   Look: Klassisches RPG Textbox-Button Design
+   Look: Konsistent mit Main Menu (Orange)
    ------------------------------------------------ */
 .dialogue-button {
-    background-color: var(--text-dark);         /* #2c1810 */
-    color: var(--text-light);                   /* #f4e4c1 */
-    border: 2px solid var(--bg-medium);         /* #d4b896 */
+    background-color: var(--accent-orange);     /* Orange */
+    color: var(--text-light);
+    border: 3px solid var(--text-dark);
+    
     padding: 10px 20px;
     font-size: 10px;
     cursor: pointer;
+    
+    /* Box Shadow wie die anderen Buttons */
     box-shadow: 0 4px 0 var(--dark-brown);
     margin-top: 10px;
     transition: all 0.1s;
 }
 
 .dialogue-button:hover {
-    background-color: var(--primary-brown);
-    border-color: var(--accent-gold);
-    color: var(--accent-gold);
-    transform: translateY(-1px);
+    background-color: var(--accent-orange-light);
+    color: var(--text-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--dark-brown);
 }
 
 .dialogue-button:active {
@@ -161,52 +170,60 @@ button {
     box-shadow: 0 0 0 var(--dark-brown);
 }
 
-/* Close 'X' Buttons (Dialogues, Panels) */
+/* ------------------------------------------------
+   CLOSE & ICON BUTTONS (X)
+   ------------------------------------------------ */
 .close-dialogue-btn, 
 .icon-btn-small {
     background: transparent;
     border: none;
-    color: var(--bg-tertiary);
+    
+    /* Farbe je nach Kontext meist Dunkelbraun */
+    color: var(--primary-brown); 
+    
     font-size: 16px;
     cursor: pointer;
     padding: 4px;
-    font-family: 'Inter', sans-serif;
-    font-weight: bold;
-    transition: color 0.2s;
+    font-family: 'Press Start 2P', cursive;
+    transition: transform 0.2s, color 0.2s;
 }
 
 .close-dialogue-btn:hover, 
 .icon-btn-small:hover {
-    color: var(--accent-orange); /* Error/Close Farbe */
-    text-shadow: 0 0 2px var(--text-dark);
+    color: var(--accent-orange); /* Close ist immer Orange/Rot */
+    transform: scale(1.2);
 }
 
 /* ------------------------------------------------
-   UTILITY & MISC
+   UTILITY & BADGES
    ------------------------------------------------ */
 
-/* Notification Badge (Roter Punkt) */
+/* Notification Badge (Kleiner oranger Punkt) */
 .notification-badge {
     position: absolute;
-    top: -5px;
-    right: -5px;
-    background-color: var(--accent-orange); /* Benutze Orange statt Rot */
-    color: var(--text-dark);
-    font-size: 9px;
+    top: -6px;
+    right: -6px;
+    
+    background-color: var(--accent-orange);
+    color: var(--text-light);
+    border: 2px solid var(--text-dark);
+    
+    font-size: 8px;
     width: 18px;
     height: 18px;
+    
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 2px solid var(--text-light);
-    box-shadow: 1px 1px 0 var(--text-dark);
     z-index: 10;
-    animation: bounceBadge 0.5s infinite alternate;
+    
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+    animation: bounceBadge 2s infinite;
 }
 
 @keyframes bounceBadge {
-    from { transform: translateY(0); }
-    to { transform: translateY(-2px); }
+    0%, 90%, 100% { transform: translateY(0); }
+    95% { transform: translateY(-3px); }
 }
 
 /* Collapse Arrow Button */
@@ -214,18 +231,19 @@ button {
     background: none;
     border: none;
     color: var(--primary-brown);
-    font-size: 12px;
+    font-size: 10px;
     cursor: pointer;
     padding: 4px;
     transition: color 0.2s;
+    font-family: 'Press Start 2P', cursive;
 }
 
 .collapse-btn:hover {
-    color: var(--accent-orange);
+    color: var(--text-light);
 }
 
 /* ------------------------------------------------
-   RESPONSIVE ADJUSTMENTS
+   RESPONSIVE
    ------------------------------------------------ */
 @media (max-width: 1023px) {
     .pixel-btn {
@@ -240,20 +258,21 @@ button {
 }
 
 @media (max-width: 767px) {
+    /* Mobile: Text ausblenden für mehr Platz */
     .pixel-btn .btn-text {
-        display: none; /* Nur Icons auf Mobile für Platz */
+        display: none; 
     }
     .pixel-btn {
         padding: 8px;
-        width: 32px;
-        height: 32px;
+        width: 36px;
+        height: 36px;
     }
     .pixel-btn .btn-emoji {
-        font-size: 12px;
+        font-size: 14px;
         margin: 0;
     }
     
-    /* Ausnahme: Wichtige Buttons behalten Text wenn möglich */
+    /* Terminal Button behält Text nicht */
     #terminal-btn .btn-text {
         display: none; 
     }

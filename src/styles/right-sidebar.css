@@ -1,5 +1,5 @@
 /* =========================================
-   RIGHT SIDEBAR - "Essential 8" Retro Terminal
+   RIGHT SIDEBAR - "Cozy" Notebook Editor
    ========================================= */
 
 .right-sidebar {
@@ -12,30 +12,34 @@
     display: flex;
     flex-direction: column;
     z-index: 100;
+    transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.3s;
 }
 
 .right-sidebar.closed {
+    transform: translateY(120%);
+    opacity: 0;
     pointer-events: none;
 }
 
 /* ------------------------------------------------
-   THE MACHINE CASE (Panel)
+   THE BOOK CASE (Panel)
    ------------------------------------------------ */
 .code-panel {
-    background-color: var(--bg-medium);     /* #d4b896 - Gehäuse */
-    border: 4px solid var(--primary-brown); /* #8b5a2b - Rahmen */
+    /* Design: Ein Buchrücken / Ledermappe */
+    background-color: var(--primary-brown); /* #8b5a2b - Dunkler Rand */
+    border: 4px solid var(--text-dark);     /* #2c1810 - Harter Rahmen */
+    border-radius: 2px;
     
-    /* 3D-Look */
-    box-shadow:
-        inset 2px 2px 0 var(--bg-light),    /* Lichtkante */
-        -4px 4px 0 var(--dark-brown),       /* Harter Schatten */
-        0 10px 20px rgba(0,0,0,0.5);        /* Weicher Umgebungsschatten */
+    /* Tiefer Schatten */
+    box-shadow: 
+        0 10px 20px rgba(0,0,0,0.4),
+        0 4px 0 var(--dark-brown);
         
     display: flex;
     flex-direction: column;
     height: 100%;
     min-height: 400px;
-    transition: all 0.25s ease;
+    padding: 6px; /* Innenabstand für den "Buch-Effekt" */
 }
 
 /* ------------------------------------------------
@@ -45,74 +49,86 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 8px 10px;
-    background-color: var(--primary-brown); /* Dunkler Header */
-    border-bottom: 4px solid var(--dark-brown);
+    padding: 8px 12px;
+    
+    background-color: var(--bg-medium);     /* Beige Header */
+    border-bottom: 2px solid var(--primary-brown);
+    margin-bottom: 4px;
+    
+    /* Abgerundete Ecken oben wie Papier */
+    border-radius: 2px 2px 0 0;
 }
 
 .header-left {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 }
 
-/* Status LED */
+/* Status Indicator (Edelstein statt LED) */
 .status-dot {
-    width: 10px;
-    height: 10px;
-    background-color: var(--a7b682); /* Standard aus */
-    border: 2px solid var(--dark-brown);
-    box-shadow: inset 1px 1px 0 rgba(0,0,0,0.5);
+    width: 12px;
+    height: 12px;
+    background-color: var(--game-bg);       /* Grün */
+    border: 2px solid var(--primary-brown);
+    border-radius: 50%; /* Rund */
+    box-shadow: inset 2px 2px 0 rgba(255,255,255,0.4);
 }
 
-/* Wenn aktiv (wird via JS meist toggled, hier der Style für "An") */
 .status-dot.active {
     background-color: var(--accent-orange);
-    box-shadow: 0 0 6px var(--accent-orange);
-    animation: pulse 2s infinite;
+    box-shadow: 0 0 8px var(--accent-orange);
+    animation: pulseGem 2s infinite;
 }
 
-@keyframes pulse {
-    0%, 100% { opacity: 1; filter: brightness(1.2); }
-    50% { opacity: 0.7; filter: brightness(1); }
+@keyframes pulseGem {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.3); }
 }
 
 .panel-title {
     font-family: 'Press Start 2P', cursive;
-    font-size: 8px;
-    color: var(--bg-light);                 /* Heller Text auf dunklem Header */
+    font-size: 10px;
+    color: var(--text-dark);                /* Dunkler Text */
     text-transform: uppercase;
     letter-spacing: 1px;
-    text-shadow: 2px 2px 0 var(--text-dark);
 }
 
 /* ------------------------------------------------
-   CODE EDITOR SECTION (The "Screen")
+   CODE EDITOR SECTION (The "Paper")
    ------------------------------------------------ */
 .code-section {
     flex: 1;
     display: flex;
     flex-direction: column;
-    background-color: var(--text-dark);     /* #2c1810 - Dunkler "Bildschirm" */
-    border: 4px inset var(--dark-brown);    /* Eingelassen */
-    margin: 4px;                            /* Abstand zum Gehäuse */
+    
+    /* ÄNDERUNG: Helles Papier! */
+    background-color: var(--bg-light);      /* #e8d4a8 */
+    border: 2px solid var(--primary-brown);
+    
     min-height: 0;
     overflow: hidden;
+    position: relative;
+    
+    /* Papier-Struktur Schatten innen */
+    box-shadow: inset 0 0 20px rgba(139, 90, 43, 0.1);
 }
 
 .section-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 6px 10px;
-    background-color: var(--dark-brown);    /* Leiste über dem Code */
-    border-bottom: 2px solid var(--primary-brown);
+    padding: 6px 12px;
+    
+    background-color: rgba(139, 90, 43, 0.1); /* Leicht dunkler als Papier */
+    border-bottom: 1px dashed var(--primary-brown); /* Perforierte Linie */
 }
 
 .section-label {
-    font-family: 'Press Start 2P', cursive;
-    font-size: 7px;
-    color: var(--bg-tertiary);
+    font-family: 'Fira Code', monospace;
+    font-weight: bold;
+    font-size: 10px;
+    color: var(--primary-brown);
     text-transform: uppercase;
 }
 
@@ -121,53 +137,50 @@
     gap: 8px;
 }
 
-/* Code Mirror Container Override */
+/* Code Mirror Container */
 .code-editor-area {
     flex: 1;
     overflow: hidden;
     position: relative;
-    background-color: var(--text-dark);
+    background-color: #fcf4e0 /* Papierfarbe */
 }
 
-/* CodeMirror Internals - Retro Style */
+/* CodeMirror Internals - Light Theme */
 .cm-editor {
     height: 100% !important;
-    background-color: var(--text-dark) !important;
-    color: var(--text-light) !important;    /* #f4e4c1 - Creme Text */
+    background-color: transparent !important; /* Nimmt Papierfarbe an */
+    
+    /* ÄNDERUNG: Dunkle Tinte */
+    color: var(--text-dark) !important;     /* #2c1810 */
     font-family: 'Fira Code', monospace !important;
     font-size: 13px;
+    line-height: 1.6;
 }
 
-.cm-gutters {
-    display: none !important;
+/* CodeMirror token class for variable names (generated class) */
+.cm-editor .cm-content .ͼt {
+    color: #000;
 }
 
 .cm-scroller {
-    padding-left: 42px; /* Platz für Line Numbers */
+    padding-left: 42px; 
 }
 
-/* Cursor & Selection */
-.cm-cursor {
-    border-left-color: var(--accent-orange) !important;
-    border-left-width: 2px !important;
-}
-
-.cm-selectionBackground {
-    background-color: rgba(198, 124, 59, 0.3) !important; /* Orange transparent */
-}
-
-/* Custom Line Numbers Column */
+/* Zeilennummern-Spalte (Linker Rand) */
 .static-line-numbers {
     position: absolute;
     left: 0;
     top: 0;
     bottom: 0;
     width: 40px;
-    background-color: var(--dark-brown);    /* Dunkle Spalte links */
-    border-right: 1px solid var(--primary-brown);
-    color: var(--bg-tertiary);
+    
+    /* Rand-Design */
+    background-color: rgba(139, 90, 43, 0.15); /* Etwas dunklerer Rand */
+    border-right: 2px solid var(--primary-brown); /* Rote Linie am Rand wie Schulheft? Oder Braun */
+    
+    color: var(--primary-brown);
     font-family: 'Fira Code', monospace;
-    font-size: 13px;
+    font-size: 12px;
     padding-top: 4px;
     text-align: right;
     z-index: 5;
@@ -176,58 +189,77 @@
 
 .static-line {
     padding-right: 8px;
-    line-height: 1.55; /* Muss mit CM line-height matchen */
+    line-height: 1.6;
+}
+
+/* Aktive Zeile hervorheben */
+.cm-activeLine {
+    background-color: rgba(198, 124, 59, 0.1) !important; /* Ganz leichtes Orange */
+}
+
+/* Cursor */
+.cm-cursor {
+    border-left-color: var(--text-dark) !important; /* Schwarzer Cursor */
+    border-left-width: 2px !important;
+}
+
+.cm-selectionBackground {
+    background-color: rgba(198, 124, 59, 0.3) !important; /* Text markieren */
 }
 
 /* ------------------------------------------------
-   OUTPUT SECTION
+   OUTPUT SECTION (Bottom Note)
    ------------------------------------------------ */
 .output-section {
-    flex: 0 0 auto; /* Feste Höhe, wächst nicht */
+    flex: 0 0 auto;
     display: flex;
     flex-direction: column;
-    background-color: var(--bg-medium);
+    
+    /* Etwas anderes Papier für den Output */
+    background-color: #fcf4e0; /* Fast weiß/sehr hell */
     border-top: 4px solid var(--primary-brown);
+    
     min-height: 80px;
     max-height: 120px;
-    margin: 0 4px 4px 4px; /* Innerhalb des Gehäuses */
+    margin: 0; 
+    border-radius: 0 0 2px 2px;
 }
 
 .output-console {
     flex: 1;
     font-family: 'Fira Code', monospace;
     font-size: 11px;
-    color: var(--text-dark);                /* Dunkler Text auf Beige */
-    background-color: var(--bg-tertiary);   /* Etwas dunkleres Beige für Output */
-    padding: 8px;
+    color: var(--text-dark);
+    padding: 10px;
     margin: 0;
     overflow-y: auto;
     white-space: pre-wrap;
     
-    /* Inset Look */
-    box-shadow: inset 2px 2px 0 rgba(0,0,0,0.1);
-    
-    /* Scrollbar */
-    scrollbar-width: thin;
-    scrollbar-color: var(--primary-brown) var(--bg-tertiary);
-}
-
-.output-console::-webkit-scrollbar {
-    width: 8px;
-}
-.output-console::-webkit-scrollbar-thumb {
-    background-color: var(--primary-brown);
+    /* Sieht aus wie gestempelt */
+    border-left: 4px solid transparent; 
 }
 
 /* Output States */
 .output-console.error {
-    color: #a00; /* Ausnahme: echtes Rot für harte Fehler, oder Orange */
-    border-left: 4px solid var(--accent-orange);
+    color: #a00;
+    border-left-color: var(--accent-orange);
+    background-color: rgba(255, 0, 0, 0.05);
 }
 
 .output-console.success {
-    color: var(--text-dark);
-    border-left: 4px solid var(--game-bg); /* Grün */
+    color: var(--dark-brown);
+    border-left-color: var(--game-bg);
+}
+
+/* Scrollbars anpassen (Braun) */
+.output-console::-webkit-scrollbar,
+.code-editor-area::-webkit-scrollbar { /* Geht evtl. nicht direkt auf Editor, aber versuchen */
+    width: 8px;
+}
+.output-console::-webkit-scrollbar-thumb {
+    background-color: var(--primary-brown);
+    border: 2px solid var(--bg-light);
+    border-radius: 4px;
 }
 
 /* ------------------------------------------------
@@ -238,9 +270,6 @@
         width: 90%;
         max-width: 500px;
     }
-    .code-panel {
-        min-height: 350px;
-    }
 }
 
 @media (max-width: 767px) {
@@ -250,15 +279,15 @@
         right: 0;
         bottom: 0;
         left: 0;
-        padding: 10px;
+        padding: 5px;
     }
-
+    
     .code-panel {
-        box-shadow: 0 -4px 10px rgba(0,0,0,0.5); /* Schatten nach oben */
         min-height: 300px;
+        box-shadow: 0 -4px 10px rgba(0,0,0,0.3);
     }
-
+    
     .panel-title {
-        display: none; /* Platz sparen */
+        display: none;
     }
 }

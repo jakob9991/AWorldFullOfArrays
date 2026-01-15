@@ -1,6 +1,7 @@
 // worldStateStorage.js - Persistiert Inventar und aufgesammelte Items
 
 import { state } from './state.js';
+import { SaveManager } from './SaveManager.js';
 
 const STORAGE_KEY_PREFIX = 'worldState_';
 
@@ -17,10 +18,11 @@ export function saveWorldState() {
     timestamp: Date.now()
   };
 
-  const key = STORAGE_KEY_PREFIX + state.mapId;
+  const key = SaveManager.scopedKey(STORAGE_KEY_PREFIX + state.mapId);
 
   try {
     localStorage.setItem(key, JSON.stringify(worldState));
+    SaveManager.touchSlot(SaveManager.getActiveSlotId());
   } catch (error) {
     console.error('[worldStateStorage] Failed to save world state:', error);
   }
@@ -32,7 +34,7 @@ export function saveWorldState() {
 export function loadWorldState() {
   if (!state.mapId) return null;
 
-  const key = STORAGE_KEY_PREFIX + state.mapId;
+  const key = SaveManager.scopedKey(STORAGE_KEY_PREFIX + state.mapId);
   const stored = localStorage.getItem(key);
 
   if (!stored) return null;
@@ -106,7 +108,7 @@ function getCollectedItems() {
 export function clearWorldState() {
   if (!state.mapId) return;
 
-  const key = STORAGE_KEY_PREFIX + state.mapId;
+  const key = SaveManager.scopedKey(STORAGE_KEY_PREFIX + state.mapId);
   localStorage.removeItem(key);
   console.log('[worldStateStorage] World state cleared for map:', state.mapId);
 }

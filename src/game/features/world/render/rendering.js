@@ -11,13 +11,13 @@ export function renderLayers(camera) {
   resetTilesetCacheIfNeeded();
   const tileW = state.mapData.tilewidth;
   const tileH = state.mapData.tileheight;
-  const visibleRooms = state.roomManager?.getVisibleRooms
+  const unlockedRooms = state.roomManager?.getVisibleRooms
     ? state.roomManager.getVisibleRooms()
     : null;
 
   const groups = getRenderGroups();
   groups.forEach(({ group, roomId }) => {
-    renderLayerGroup(group, tileW, tileH, camera, visibleRooms, roomId);
+    renderLayerGroup(group, tileW, tileH, camera, unlockedRooms, roomId);
   });
 }
 

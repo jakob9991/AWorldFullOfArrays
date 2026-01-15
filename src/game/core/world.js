@@ -50,6 +50,7 @@ export async function initWorld(canvasElement) {
 
   const mapIdForState = gameConfig.mapFile.split('/').pop().replace('.tmj', '');
   state.mapId = mapIdForState;
+  
 
   state.roomManager = new RoomManager();
 

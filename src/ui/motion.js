@@ -110,3 +110,31 @@ export function fadeOut(el, options = {}) {
     }
   });
 }
+
+export function modalPopIn(el, options = {}) {
+  if (!el) return;
+  const {
+    y = 16,
+    scale = 0.98,
+    duration = 0.25,
+    ease = 'power2.out'
+  } = options;
+  gsap.killTweensOf(el);
+  gsap.fromTo(
+    el,
+    { y, scale, autoAlpha: 0 },
+    { y: 0, scale: 1, autoAlpha: 1, duration, ease }
+  );
+}
+
+export function modalPopOut(el, options = {}) {
+  if (!el) return;
+  const {
+    y = 16,
+    scale = 0.98,
+    duration = 0.2,
+    ease = 'power2.in'
+  } = options;
+  gsap.killTweensOf(el);
+  gsap.to(el, { y, scale, autoAlpha: 0, duration, ease });
+}

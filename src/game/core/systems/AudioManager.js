@@ -30,11 +30,6 @@ export class AudioManager {
 
   }
 
-  /**
-   * Lädt einen Sound-Effekt
-   * @param {string} name - Name des Sound-Effekts
-   * @param {string} path - Pfad zur Audio-Datei
-   */
   loadSoundEffect(name, path) {
     const audio = new Audio(path);
     audio.volume = this.sfxVolume * this.masterVolume;
@@ -280,11 +275,9 @@ export class AudioManager {
    * Initialisiert Standard-Sound-Effekte
    */
   initDefaultSounds() {
-    // Success Sound für Quest-Completion
     this.loadSoundEffect('success', successSfxUrl);
     this.loadSoundEffect('part_success', partSuccessSfxUrl);
     this.loadSoundEffect('error', errorSfxUrl);
-    // Get Item Sound für Item-Sammlung
     this.loadSoundEffect('getItem', getItemSfxUrl);
 
     // Background Music (leise)
@@ -292,9 +285,7 @@ export class AudioManager {
     this.setMusicVolume(0.12);
     this.installAudioUnlock();
 
-    // Hier können weitere Standard-Sounds geladen werden:
-    // this.loadSoundEffect('click', './src/assets/sounds/click.mp3');
-    // this.loadSoundEffect('error', './src/assets/sounds/error.mp3');
+   
   }
 
   /**

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A World Full of Arrays</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="./src/styles/base.css"> 
+    <link rel="stylesheet" href="./src/styles/main-menu.css">
+</head>
+<body>
+
+    <div class="menu-wrapper">
+        
+        <!-- HINTERGRUND: Cozy Grid & Sonnenlicht -->
+        <div class="cozy-grid-bg"></div>
+        <div class="sunlight-overlay"></div>
+
+        <!-- === HAUPTMENÜ === -->
+        <div id="main-menu-container" class="menu-container">
+            
+            <!-- Logo Area -->
+            <div class="game-title">
+                <div class="title-sub">CODING ADVENTURE</div>
+                <h1 class="title-main">A WORLD<br>FULL OF<br>ARRAYS</h1>
+                <div class="title-version">v2.1_STABLE</div>
+    </div>
+
+    <script type="module" src="./src/scripts/mainMenu.js"></script>
+</body>
+</html>
+            <!-- Button List -->
+            <div class="menu-options">
+                
+                <!-- VARIANTE A: NEUES SPIEL (Wird ausgeblendet, wenn Saves existieren) -->
+                <button id="btn-start-new" class="menu-btn btn-primary">
+                    <span class="btn-bracket">[</span>
+                    NEUES ABENTEUER
+                    <span class="btn-bracket">]</span>
+                </button>
+
+                <!-- VARIANTE B: WEITERSPIELEN (Wird eingeblendet, wenn Saves existieren) -->
+                <button id="btn-continue" class="menu-btn btn-primary btn-multiline hidden">
+                    <div class="btn-content-wrapper">
+                        <div class="btn-row">
+                            <span class="btn-bracket">[</span>
+                            <span class="btn-main-text">WEITERSPIELEN</span>
+                            <span class="btn-bracket">]</span>
+                        </div>
+                        <!-- Meta-Daten (werden per JS gefüllt) -->
+                        <span id="continue-meta" class="btn-sub-text">ARIA • LVL 3 • 01:45h</span>
+                    </div>
+                </button>
+
+                <!-- LOAD MENÜ (Nur sichtbar bei Saves) -->
+                <button id="btn-load-menu" class="menu-btn hidden">
+                    ABENTEUER LADEN
+                </button>
+
+                <!-- Standard Optionen -->
+                <button id="menu-custom" class="menu-btn">
+                    BENUTZERDEFINIERT
+                </button>
+
+                <button id="menu-settings" class="menu-btn">
+                    EINSTELLUNGEN
+                </button>
+
+            </div>
+        </div>
+
+        <!-- === SAVE / LOAD SCREEN (Versteckt) === -->
+        <div id="save-load-screen" class="selection-container hidden">
+            
+            <!-- Header -->
+            <div class="selection-header">
+                <button id="back-to-menu" class="back-btn">&lt; ZURÜCK ZUM TITEL</button>
+                <h2 class="selection-title">WÄHLE DEINEN PFAD</h2>
+            </div>
+        
+            <div class="selection-content">
+                
+                <!-- LINKS: Neues Spiel starten -->
+                <div class="card-new-game">
+                    <div class="card-icon">+</div>
+                    <h3>NEUES ABENTEUER</h3>
+                    <p>Beginne eine neue Reise in der Welt der Arrays. Dein alter Spielstand wird nicht überschrieben, solange du einen neuen Slot wählst.</p>
+                    <button class="action-btn btn-start">STARTEN</button>
+                </div>
+        
+                <!-- RECHTS: Slots -->
+                <div class="card-load-game">
+                    <h3>SPIELSTÄNDE</h3>
+                    
+                    <div class="save-slots-list">
+                        <!-- Slot 1 (Belegt) -->
+                        <div class="save-slot used">
+                            <div class="slot-info">
+                                <span class="slot-name">ARIA</span>
+                                <span class="slot-meta">Level 3 • Raum 12</span>
+                            </div>
+                            <button class="load-btn">LADEN</button>
+                        </div>
+        
+                        <!-- Slot 2 (Leer) -->
+                        <div class="save-slot empty">
+                            <span class="slot-empty-text">-- LEER --</span>
+                        </div>
+        
+                        <!-- Slot 3 (Leer) -->
+                        <div class="save-slot empty">
+                            <span class="slot-empty-text">-- LEER --</span>
+                        </div>
+                    </div>
+                </div>
+        
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="menu-footer">
+            &copy; 2024 ARCH_OS SYSTEMS • MADE WITH PIXELS
+        </div>
+
+    </div>

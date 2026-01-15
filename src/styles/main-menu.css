@@ -1,0 +1,505 @@
+/* =========================================
+   MAIN MENU - "Cozy Adventure" Style
+   ========================================= */
+
+/* Basis Container (Fullscreen) */
+.menu-wrapper {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    
+    /* Hintergrund: Warmes Beige */
+    background-color: var(--bg-light); /* #e8d4a8 */
+    
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    user-select: none;
+    z-index: 1000;
+}
+
+/* Helper Class zum Verstecken */
+.hidden {
+    display: none !important;
+}
+
+/* ------------------------------------------------
+   HINTERGRUND EFFEKTE
+   ------------------------------------------------ */
+.cozy-grid-bg {
+    position: absolute;
+    top: -50%; left: -50%; 
+    width: 200%; height: 200%;
+    
+    /* Sanftes Taktik-Raster */
+    background-image: 
+        linear-gradient(rgba(139, 90, 43, 0.15) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 90, 43, 0.15) 1px, transparent 1px);
+    background-size: 40px 40px;
+    
+    /* Langsame Bewegung */
+    animation: mapDrift 60s linear infinite;
+    z-index: 1;
+}
+
+@keyframes mapDrift {
+    0% { transform: rotate(5deg) translate(0, 0); }
+    50% { transform: rotate(5deg) translate(-50px, -50px); }
+    100% { transform: rotate(5deg) translate(0, 0); }
+}
+
+/* Sonnenlicht Vignette */
+.sunlight-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at center, transparent 0%, rgba(92, 58, 30, 0.25) 100%);
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* ------------------------------------------------
+   HAUPTMENÜ CONTAINER
+   ------------------------------------------------ */
+.menu-container {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    padding: 20px;
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ------------------------------------------------
+   TITEL (LOGO)
+   ------------------------------------------------ */
+.game-title {
+    text-align: center;
+    animation: floatTitle 6s ease-in-out infinite;
+}
+
+.title-main {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 48px;
+    line-height: 1.4;
+    color: var(--text-dark);      /* #2c1810 */
+    text-shadow: 
+        4px 4px 0 var(--bg-medium),
+        8px 8px 0 rgba(92, 58, 30, 0.3);
+    margin: 12px 0;
+    letter-spacing: -1px;
+}
+
+.title-sub {
+    font-family: 'Fira Code', monospace;
+    font-size: 14px;
+    color: var(--accent-orange);  /* #c67c3b */
+    letter-spacing: 4px;
+    font-weight: bold;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.5);
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.title-version {
+    font-family: 'Fira Code', monospace;
+    font-size: 10px;
+    color: var(--primary-brown);
+    margin-top: 8px;
+    opacity: 0.7;
+}
+
+@keyframes floatTitle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+/* ------------------------------------------------
+   BUTTONS
+   ------------------------------------------------ */
+.menu-options {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 360px;
+    max-width: 90vw;
+}
+
+.menu-btn {
+    position: relative;
+    width: 100%;
+    padding: 18px;
+    
+    /* Layout */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    
+    font-family: 'Press Start 2P', cursive;
+    font-size: 12px;
+    text-transform: uppercase;
+    cursor: pointer;
+    
+    /* Colors */
+    background-color: var(--bg-medium);     /* #d4b896 */
+    color: var(--text-dark);                /* #2c1810 */
+    border: 4px solid var(--primary-brown); /* #8b5a2b */
+    
+    /* Shadows & 3D */
+    box-shadow: 
+        inset 2px 2px 0 rgba(255,255,255,0.5),
+        0 6px 0 var(--dark-brown),
+        0 12px 10px rgba(0,0,0,0.15);
+        
+    transition: all 0.1s;
+}
+
+.menu-btn:hover {
+    transform: translateY(-2px);
+    background-color: #fff;
+    box-shadow: 
+        inset 2px 2px 0 rgba(255,255,255,0.8),
+        0 8px 0 var(--dark-brown),
+        0 14px 14px rgba(0,0,0,0.2);
+}
+
+.menu-btn:active {
+    transform: translateY(6px);
+    box-shadow: 
+        inset 2px 2px 0 rgba(0,0,0,0.2),
+        0 0 0 var(--dark-brown);
+}
+
+/* Primary Button (Orange) */
+.menu-btn.btn-primary {
+    background-color: var(--accent-orange); 
+    color: var(--text-light);               
+    border-color: var(--text-dark);
+    font-size: 14px; 
+}
+
+.menu-btn.btn-primary:hover {
+    background-color: var(--accent-orange-light);
+    color: var(--text-dark);
+}
+
+/* Multiline Button (Weiterspielen) */
+.menu-btn.btn-multiline {
+    padding: 12px;
+}
+
+.btn-content-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.btn-row {
+    display: flex;
+    align-items: center;
+}
+
+.btn-sub-text {
+    font-family: 'Fira Code', monospace;
+    font-size: 9px;
+    color: rgba(255,255,255,0.9);
+    background: rgba(0,0,0,0.15);
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: 6px;
+    font-weight: normal;
+    letter-spacing: 0;
+}
+
+.menu-btn:hover .btn-sub-text {
+    color: var(--text-dark);
+    background: rgba(255,255,255,0.3);
+}
+
+/* Bracket Animation */
+.btn-bracket {
+    display: inline-block;
+    opacity: 0;
+    width: 0;
+    overflow: hidden;
+    transition: all 0.2s ease;
+    transform: translateX(0);
+}
+
+.menu-btn:hover .btn-bracket {
+    opacity: 1;
+    width: 16px;
+}
+
+.menu-btn .btn-bracket:first-child { margin-right: 0; }
+.menu-btn:hover .btn-bracket:first-child { margin-right: 8px; }
+
+.menu-btn .btn-bracket:last-child { margin-left: 0; }
+.menu-btn:hover .btn-bracket:last-child { margin-left: 8px; }
+
+/* ------------------------------------------------
+   SAVE / LOAD SCREEN
+   ------------------------------------------------ */
+.selection-container {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    width: 800px;
+    max-width: 95vw;
+    animation: slideInUp 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+@keyframes slideInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.selection-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.selection-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 16px;
+    color: var(--text-dark);
+    text-shadow: 2px 2px 0 rgba(255,255,255,0.5);
+    margin: 0;
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    font-family: 'Fira Code', monospace;
+    font-weight: bold;
+    color: var(--primary-brown);
+    cursor: pointer;
+    font-size: 12px;
+    transition: color 0.2s;
+}
+
+.back-btn:hover {
+    color: var(--accent-orange);
+}
+
+.selection-content {
+    display: flex;
+    gap: 24px;
+    width: 100%;
+    height: 400px;
+}
+
+/* Karten Basis */
+.card-new-game, .card-load-game {
+    flex: 1;
+    background-color: var(--bg-medium);
+    border: 4px solid var(--primary-brown);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 
+        inset 2px 2px 0 rgba(255,255,255,0.4),
+        0 10px 20px rgba(92, 58, 30, 0.2);
+}
+
+/* Linke Karte: Neu */
+.card-new-game {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: transform 0.2s;
+}
+
+.card-new-game:hover {
+    background-color: #fff;
+    transform: translateY(-2px);
+}
+
+.card-icon {
+    font-size: 48px;
+    color: var(--accent-orange);
+    margin-bottom: 16px;
+    text-shadow: 2px 2px 0 var(--text-dark);
+}
+
+.card-new-game h3 {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 14px;
+    color: var(--text-dark);
+    margin-bottom: 12px;
+}
+
+.card-new-game p {
+    font-family: 'Fira Code', monospace;
+    font-size: 11px;
+    color: var(--primary-brown);
+    line-height: 1.5;
+    margin-bottom: 24px;
+}
+
+.action-btn {
+    background-color: var(--accent-orange);
+    color: var(--text-light);
+    border: 3px solid var(--text-dark);
+    padding: 12px 24px;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.1s;
+    box-shadow: 4px 4px 0 var(--text-dark);
+}
+
+.action-btn:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--text-dark);
+    background-color: var(--accent-orange-light);
+}
+
+/* Rechte Karte: Slots */
+.card-load-game h3 {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 12px;
+    color: var(--primary-brown);
+    margin-bottom: 16px;
+    text-align: center;
+    border-bottom: 2px dashed var(--primary-brown);
+    padding-bottom: 8px;
+}
+
+.save-slots-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    padding-right: 4px;
+    /* Custom Scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary-brown) var(--bg-medium);
+}
+
+.save-slot {
+    background-color: var(--bg-light);
+    border: 2px solid var(--primary-brown);
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s;
+    min-height: 60px;
+}
+
+.slot-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.save-slot.used {
+    cursor: pointer;
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+}
+
+.save-slot.used:hover {
+    border-color: var(--accent-orange);
+    background-color: #fff;
+    transform: translateX(2px);
+}
+
+.slot-name {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
+    color: var(--text-dark);
+    display: block;
+    margin-bottom: 4px;
+}
+
+.slot-meta {
+    font-family: 'Fira Code', monospace;
+    font-size: 9px;
+    color: var(--primary-brown);
+}
+
+.load-btn {
+    background-color: var(--game-bg);
+    color: var(--text-dark);
+    border: 2px solid var(--dark-brown);
+    font-family: 'Fira Code', monospace;
+    font-size: 9px;
+    font-weight: bold;
+    padding: 4px 8px;
+    cursor: pointer;
+}
+
+.load-btn:hover {
+    filter: brightness(1.1);
+}
+
+.delete-btn {
+    background-color: #b44a2b;
+    color: var(--text-light);
+    border: 2px solid var(--dark-brown);
+    font-family: 'Fira Code', monospace;
+    font-size: 9px;
+    font-weight: bold;
+    padding: 4px 8px;
+    cursor: pointer;
+}
+
+.delete-btn:hover {
+    filter: brightness(1.1);
+}
+
+.save-slot.empty {
+    border-style: dashed;
+    justify-content: center;
+    opacity: 0.6;
+}
+
+.slot-empty-text {
+    font-family: 'Fira Code', monospace;
+    font-size: 10px;
+    color: var(--primary-brown);
+}
+
+/* Footer */
+.menu-footer {
+    position: absolute;
+    bottom: 12px;
+    font-family: 'Fira Code', monospace;
+    font-size: 10px;
+    color: var(--primary-brown);
+    opacity: 0.6;
+}
+
+/* ------------------------------------------------
+   RESPONSIVE
+   ------------------------------------------------ */
+@media (max-width: 767px) {
+    .title-main { font-size: 32px; }
+    .menu-options { width: 280px; }
+    
+    .selection-content {
+        flex-direction: column;
+        height: auto;
+    }
+    .selection-container { width: 320px; }
+    .card-new-game { padding: 16px; }
+    .save-slots-list { max-height: 200px; }
+}

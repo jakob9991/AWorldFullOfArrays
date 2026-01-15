@@ -62,7 +62,7 @@
       "speaker": "ARIA",
       "messages": [
         { "text": "Siehst du? Zwei Strings im Array.", "emotion": "teaching" },
-        { "text": "Arrays koennen alles speichern: Strings, Zahlen, Booleans...", "emotion": "neutral" }
+        { "text": "Arrays können alles speichern: Strings, Zahlen, Booleans...", "emotion": "neutral" }
       ]
     },
     "aria_explain_console_log": {
@@ -82,7 +82,7 @@
     "aria_explain_reset": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Mit 'Reset Input' loeschst du deinen Code.", "emotion": "teaching" },
+        { "text": "Mit 'Reset Input' löschst du deinen Code.", "emotion": "teaching" },
         { "text": "Klicke jetzt darauf.", "emotion": "neutral" }
       ]
     },
@@ -102,7 +102,7 @@
     "aria_explain_pop": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Arrays speichern ist gut. Aber wir müssen sie auch ändern koennen.", "emotion": "teaching" },
+        { "text": "Arrays speichern ist gut. Aber wir müssen sie auch ändern können.", "emotion": "teaching" },
         { "text": ".pop() entfernt das letzte Element.", "emotion": "neutral" }
       ]
     },
@@ -194,7 +194,7 @@
       "speaker": "ARIA",
       "messages": [
         { "text": "Das ist ein besonderes Array.", "emotion": "teaching" },
-        { "text": "Manche Arrays loesen sich auf wenn sie leer sind.", "emotion": "neutral" }
+        { "text": "Manche Arrays lösen sich auf wenn sie leer sind.", "emotion": "neutral" }
       ]
     },
     "aria_box_collected": {

@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="./src/styles/inventory.css">
     <link rel="stylesheet" href="./src/styles/ui-highlighting.css">
     <link rel="stylesheet" href="./src/styles/responsive.css">
+    <link rel="stylesheet" href="./src/styles/pause-overlay.css">
 </head>
 <body>
 
@@ -45,43 +46,32 @@
                     </div>
                 </div>
 
-                <!-- Right: Action Buttons -->
-                <div class="top-nav-right">
-                    <button id="nav-toggle" class="pixel-btn nav-toggle" title="Menu">
-                        <span class="btn-emoji">|||</span>
-                        <span class="btn-text">MENU</span>
+                <!-- Center: Action Buttons -->
+                <div class="top-nav-actions">
+                    <button id="questlog-btn" class="pixel-btn" title="Quest-Log [Q]">
+                        <span class="btn-emoji">Q</span>
+                        <span class="btn-text">MISS</span>
                     </button>
-                    <div class="top-nav-actions">
-                        <button id="debug-reset" class="pixel-btn" title="Fortschritt zuruecksetzen (Debug)">
-                            <span class="btn-emoji">R</span>
-                            <span class="btn-text">RESET</span>
-                        </button>
-                        <button id="level-reset" class="pixel-btn" title="Level-Zustand zuruecksetzen">
-                            <span class="btn-emoji">L</span>
-                            <span class="btn-text">RESET LVL</span>
-                        </button>
-                        <button id="quest-step-back" class="pixel-btn" title="Quest-Schritt zurueck">
-                            <span class="btn-emoji">&lt;</span>
-                            <span class="btn-text">STEP BACK</span>
-                        </button>
-                        <button id="questlog-btn" class="pixel-btn" title="Quest-Log [Q]">
-                            <span class="btn-emoji">Q</span>
-                            <span class="btn-text">MISS</span>
-                        </button>
-                        <button id="inventory-toggle-btn-nav" class="pixel-btn" title="Inventory [I]">
-                            <span class="btn-emoji">I</span>
-                            <span class="btn-text">INV</span>
-                        </button>
-                        <button id="hints-btn" class="pixel-btn" title="Hints oeffnen [H]">
-                            <span class="btn-emoji">H</span>
-                            <span class="btn-text">TIPS</span>
-                            <span id="hints-badge" class="notification-badge hidden">!</span>
-                        </button>
-                        <button id="terminal-btn" class="pixel-btn" title="Terminal oeffnen/schliessen [ESC]">
-                            <span class="btn-emoji">T</span>
-                            <span class="btn-text">TERM</span>
-                        </button>
-                    </div>
+                    <button id="inventory-toggle-btn-nav" class="pixel-btn" title="Inventory [I]">
+                        <span class="btn-emoji">I</span>
+                        <span class="btn-text">INV</span>
+                    </button>
+                    <button id="hints-btn" class="pixel-btn" title="Hints oeffnen [H]">
+                        <span class="btn-emoji">H</span>
+                        <span class="btn-text">TIPS</span>
+                        <span id="hints-badge" class="notification-badge hidden">!</span>
+                    </button>
+                    <button id="terminal-btn" class="pixel-btn" title="Terminal oeffnen/schliessen [T]">
+                        <span class="btn-emoji">T</span>
+                        <span class="btn-text">TERM</span>
+                    </button>
+                </div>
+
+                <!-- Right: Settings -->
+                <div class="top-nav-right">
+                    <button id="settings-btn" class="pixel-btn" title="Pause/Settings [ESC]">
+                        <span class="btn-emoji">&#9881;</span>
+                    </button>
                 </div>
             </div>
         </nav>
@@ -172,7 +162,57 @@
             </div>
         </div>
 
-        <!-- CENTER BOTTOM: Dialogue Box (when active) -->
+        <!-- MODAL: Settings Overlay -->
+        <div id="settings-overlay" class="modal-overlay hidden">
+    
+    <!-- Der Container (Die beige Box) -->
+    <div class="pause-menu-container">
+        
+        <!-- Header -->
+        <div class="pause-header">
+            <h2 class="pause-title">SYSTEM PAUSE</h2>
+            <div class="pause-subtitle">WAITING FOR INPUT...</div>
+        </div>
+
+        <!-- Buttons (Müssen untereinander sein) -->
+        <div class="pause-options">
+            
+            <!-- 1. Weiterspielen -->
+            <button id="settings-resume" class="menu-btn btn-primary" onclick="document.getElementById('settings-overlay').classList.add('hidden')">
+                <div class="btn-row">
+                    <span class="btn-bracket">[</span>
+                    <span>WEITERSPIELEN</span>
+                    <span class="btn-bracket">]</span>
+                </div>
+            </button>
+
+            <!-- 2. Einstellungen -->
+            <button id="settings-open" class="menu-btn">
+                EINSTELLUNGEN
+            </button>
+
+            <!-- 3. Hauptmenü -->
+            <button id="settings-back-menu" class="menu-btn">
+                ZUM HAUPTMENÜ
+            </button>
+
+            <!-- Trenner -->
+            <div class="pause-divider"></div>
+
+            <!-- 4. Reset -->
+            <button id="settings-reset" class="menu-btn btn-danger">
+                <span>⚠️ LEVEL NEUSTARTEN</span>
+            </button>
+
+        </div>
+
+        <div class="pause-footer">
+            ARCH_OS v2.1 • SESSION ID: 0x8F4A
+        </div>
+    </div>
+</div>
+
+<!-- CENTER BOTTOM: Dialogue Box (when active) -->
         <div id="dialogue-box" class="dialogue-panel hidden">
             <div class="dialogue-content">
                 <!-- Avatar -->
@@ -205,7 +245,6 @@
    <script type="module" src="./src/main.js"></script>
 </body>
 </html>
-
 
 
 

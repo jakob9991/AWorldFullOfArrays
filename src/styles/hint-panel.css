@@ -1,81 +1,139 @@
 /* =========================================
-   HINT PANEL - "Essential 8" Secret Files
+   MODAL OVERLAYS - Global System
    ========================================= */
 
-/* Der Container (Modal Content) */
-.hint-panel {
-    height: auto;
-    max-height: 70vh;
+/* Der dunkle Hintergrund (für alle Modals) */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    
+    background-color: rgba(44, 24, 16, 0.9); /* --text-dark mit Transparenz */
+    backdrop-filter: blur(5px);
+    
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    
+    animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* =========================================
+   1. SETTINGS / PAUSE MENU
+   ========================================= */
+
+/* Die Box (Der Container) */
+.pause-menu-container,
+.settings-modal {
+    width: 400px;
+    max-width: 90vw;
+    background-color: var(--bg-light);      /* #e8d4a8 */
+    border: 4px solid var(--primary-brown); /* #8b5a2b */
+    padding: 32px;
+    
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    
+    box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    animation: popIn 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+@keyframes popIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* Header Text */
+.pause-header, .modal-header {
+    text-align: center;
+    width: 100%;
+    border-bottom: 2px dashed var(--primary-brown);
+    padding-bottom: 16px;
+    margin-bottom: 0;
+}
+
+.pause-title, .modal-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 20px;
+    color: var(--text-dark);
+    margin: 0 0 8px 0;
+    text-transform: uppercase;
+}
+
+/* =========================================
+   2. HINT SYSTEM - "Secret Files" Style
+   ========================================= */
+
+/* Der Container (Überschreibt Standard Modal Styles für Hints) */
+.hint-modal {
+    width: 700px;
+    max-width: 95vw;
+    height: 80vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    padding: 0; /* Reset Padding */
     
     /* Design: Aktenkoffer / Buch */
     background-color: var(--bg-medium);     /* #d4b896 */
     border: 4px solid var(--primary-brown); /* #8b5a2b */
+    
     box-shadow: 
         inset 2px 2px 0 var(--bg-light),
-        0 10px 25px rgba(0, 0, 0, 0.7);
+        0 10px 30px rgba(0, 0, 0, 0.8);
 }
 
-/* ------------------------------------------------
-   HEADER
-   ------------------------------------------------ */
-.hint-panel-header {
+/* --- HINT HEADER --- */
+.hint-modal .modal-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 16px;
+    padding: 12px 16px;
     
     background-color: var(--text-dark);     /* #2c1810 - Dunkel */
     border-bottom: 4px solid var(--primary-brown);
+    margin-bottom: 0;
 }
 
-.hint-panel-title {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.hint-panel-title-main {
-    font-size: 10px;
+.hint-modal .modal-title {
     color: var(--accent-orange);            /* #c67c3b */
-    font-weight: bold;
-    font-family: 'Press Start 2P', cursive;
-    text-transform: uppercase;
+    font-size: 12px;
+    text-shadow: 2px 2px 0 var(--dark-brown);
     letter-spacing: 1px;
+    margin: 0;
+    text-align: left;
 }
 
-.hint-panel-title-sub {
-    font-size: 8px;
-    color: var(--bg-tertiary);              /* Abgetöntes Beige */
-    font-family: 'Fira Code', monospace;
-}
-
-/* Close Button (X) */
-.hint-panel-close {
+/* Close Button im Header */
+.icon-btn-small {
     background: none;
     border: none;
+    color: var(--bg-medium);
     font-family: 'Press Start 2P', cursive;
-    font-size: 10px;
-    color: var(--bg-tertiary);
+    font-size: 14px;
     cursor: pointer;
     transition: color 0.2s;
 }
 
-.hint-panel-close:hover {
+.icon-btn-small:hover {
     color: var(--accent-orange);
 }
 
-/* ------------------------------------------------
-   CONTENT AREA
-   ------------------------------------------------ */
-.hint-panel-content {
+/* --- HINT BODY (Das Innere) --- */
+.hint-modal .modal-body {
     flex: 1;
     overflow-y: auto;
     padding: 16px;
     
-    /* Hintergrund: Dunkles "Inneres" */
+    /* Hintergrund: Dunkles "Inneres" der Akte */
     background-color: var(--dark-brown);    /* #5c3a1e */
     
     /* Scrollbar Styling */
@@ -83,23 +141,28 @@
     scrollbar-color: var(--bg-medium) var(--dark-brown);
 }
 
-.hint-panel-content::-webkit-scrollbar {
+.hint-modal .modal-body::-webkit-scrollbar {
     width: 8px;
 }
-.hint-panel-content::-webkit-scrollbar-track {
+.hint-modal .modal-body::-webkit-scrollbar-track {
     background: var(--dark-brown);
 }
-.hint-panel-content::-webkit-scrollbar-thumb {
+.hint-modal .modal-body::-webkit-scrollbar-thumb {
     background: var(--bg-medium);
     border: 1px solid var(--dark-brown);
 }
 
-/* ------------------------------------------------
-   HINT ENTRY (The Card)
-   ------------------------------------------------ */
-.hint-entry {
+/* Container für die Karten */
+.hint-cards-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* --- HINT CARD (Der Eintrag) --- */
+/* WICHTIG: Dein JS muss die Klasse .hint-entry (oder .hint-card) generieren */
+.hint-entry, .hint-card {
     padding: 12px;
-    margin-bottom: 12px;
     transition: all 0.2s;
     position: relative;
     
@@ -109,20 +172,18 @@
     box-shadow: 4px 4px 0 rgba(0,0,0,0.3);
 }
 
-.hint-entry:last-child {
-    margin-bottom: 0;
-}
-
 /* STATE 1: LOCKED (Gesperrt) */
-.hint-entry--locked {
+.hint-entry.hint-locked, 
+.hint-card.hint-locked {
     background-color: var(--primary-brown); /* Dunkel, wirkt inaktiv */
     border-color: var(--dark-brown);
-    opacity: 0.8;
-    color: var(--bg-tertiary);
+    opacity: 0.9;
+    color: var(--bg-light);
 }
 
 /* STATE 2: AVAILABLE (Klickbar) */
-.hint-entry--available {
+.hint-entry.hint-available, 
+.hint-card.hint-available {
     background-color: var(--bg-light);      /* Hell, wirkt einladend */
     border-color: var(--accent-orange);     /* Aufforderung */
     cursor: pointer;
@@ -134,24 +195,24 @@
     50% { box-shadow: 0 0 10px rgba(198, 124, 59, 0.4); transform: scale(1.01); }
 }
 
-.hint-entry--available:hover {
+.hint-entry.hint-available:hover,
+.hint-card.hint-available:hover {
     background-color: #fff; /* Ganz hell bei Hover */
     transform: translateY(-2px);
     box-shadow: 4px 6px 0 rgba(0,0,0,0.4);
 }
 
 /* STATE 3: REVEALED (Offen) */
-.hint-entry--revealed {
+.hint-entry.hint-revealed,
+.hint-card.hint-revealed {
     background-color: var(--text-light);    /* #f4e4c1 - Papierweiß */
     border-color: var(--game-bg);           /* Grün für "Erledigt/Wissen" */
     border-left-width: 6px;                 /* Markierung links */
 }
 
-/* ------------------------------------------------
-   ENTRY INTERNALS
-   ------------------------------------------------ */
+/* --- ENTRY INTERNALS --- */
 
-/* Entry Header */
+/* Header innerhalb der Karte */
 .hint-entry-header {
     display: flex;
     justify-content: space-between;
@@ -161,8 +222,8 @@
     border-bottom: 2px dashed var(--primary-brown);
 }
 
-.hint-entry-label {
-    font-size: 8px;
+.hint-entry-label, .hint-title {
+    font-size: 10px;
     color: var(--text-dark);
     font-weight: bold;
     text-transform: uppercase;
@@ -175,22 +236,18 @@
     font-weight: bold;
 }
 
-.hint-entry-status--revealed { color: var(--game-bg); } /* Gelöst -> Grün */
-.hint-entry-status--locked { color: var(--bg-tertiary); } /* Zu -> Beige */
+.hint-entry-status--revealed { color: var(--game-bg); }
+.hint-entry-status--locked { color: var(--bg-tertiary); }
 
-/* Entry Content Text */
-.hint-entry-content {
+/* Content Text */
+.hint-entry-content, .hint-content {
     font-size: 11px;
     font-family: 'Fira Code', monospace;
     line-height: 1.5;
     color: var(--text-dark);
 }
 
-/* Spezifische Text-Styles je nach Status */
-.hint-entry-content--revealed {
-    color: var(--text-dark);
-}
-
+/* Spezifische Text-Styles */
 .hint-entry-content--available {
     color: var(--accent-orange);
     font-weight: bold;
@@ -202,23 +259,18 @@
 }
 
 .hint-entry-content--locked {
-    color: var(--bg-tertiary);
+    color: var(--bg-light);
     font-style: italic;
     text-align: center;
     font-size: 9px;
-    opacity: 0.6;
+    opacity: 0.7;
     padding: 8px 0;
 }
 
-/* ------------------------------------------------
-   FOOTER
-   ------------------------------------------------ */
-.hint-panel-footer {
-    padding: 8px;
-    background-color: var(--bg-medium);
-    border-top: 4px solid var(--primary-brown);
-    text-align: center;
-    font-size: 8px;
-    color: var(--dark-brown);
+/* --- FOOTER --- */
+.settings-footer {
     font-family: 'Fira Code', monospace;
+    font-size: 9px;
+    color: var(--primary-brown);
+    opacity: 0.5;
 }

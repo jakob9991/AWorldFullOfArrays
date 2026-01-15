@@ -9,6 +9,7 @@ import { AudioManager } from './game/core/systems/AudioManager.js';
 import { WorldStateManager } from './game/core/state/WorldStateManager.js';
 import { CodeContext } from './game/features/code/systems/CodeContext.js';
 import { initPerfControls } from './game/core/utils/perf.js';
+import { SaveManager } from './game/core/state/SaveManager.js';
 
 async function boot() {
   try {
@@ -20,8 +21,7 @@ async function boot() {
       return;
     }
 
-    // UI Controls und QuestLog ZUERST initialisieren (vor initWorld!)
-    // Grund: initWorld lädt Quests, die bereits das QuestLog UI updaten wollen
+
     const uiControls = new UIControls();
     state.uiControls = uiControls;
 
@@ -37,9 +37,10 @@ async function boot() {
     const worldStateManager = new WorldStateManager();
     state.worldStateManager = worldStateManager;
 
-    // Code Context initialisieren (vor initWorld!)
+    // Code Context initialisieren
     const codeContext = new CodeContext();
     state.codeContext = codeContext;
+    SaveManager.ensureActiveSlot();
 
     // Editor initialisieren (vor initWorld, da Quests den Editor brauchen könnten)
     const editor = initEditor('code-editor', '// Schreibe deinen Code hier...');

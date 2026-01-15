@@ -2,8 +2,8 @@
  * World State Manager
  * Verwaltet persistenten Zustand der Spielwelt (Inventar, gesammelte Items, etc.)
  */
-
 import { getItemsArray, setItemsArray } from '../../features/items/systems/itemHelpers.js';
+import { SaveManager } from './SaveManager.js';
 
 export class WorldStateManager {
   constructor() {
@@ -11,7 +11,8 @@ export class WorldStateManager {
   }
 
   getStorageKey(mapId) {
-    return mapId ? `${this.STORAGE_KEY}_${mapId}` : this.STORAGE_KEY;
+    const baseKey = mapId ? `${this.STORAGE_KEY}_${mapId}` : this.STORAGE_KEY;
+    return SaveManager.scopedKey(baseKey);
   }
 
   mergeCollectedItemIds(existingIds, newIds) {
@@ -107,6 +108,7 @@ export class WorldStateManager {
     try {
       const key = this.getStorageKey(mapId);
       localStorage.setItem(key, JSON.stringify(worldState));
+      SaveManager.touchSlot(SaveManager.getActiveSlotId());
     } catch (err) {
       console.error('[WorldStateManager] Failed to save world state:', err);
     }
@@ -123,7 +125,7 @@ export class WorldStateManager {
 
       // Migration: älterer globaler Key -> per-Map Key
       if (!saved && mapId) {
-        const legacyKey = this.getStorageKey();
+        const legacyKey = this.STORAGE_KEY;
         const legacySaved = localStorage.getItem(legacyKey);
         if (legacySaved) {
           try {
@@ -313,5 +315,3 @@ export class WorldStateManager {
     };
   }
 }
-
-

@@ -4,6 +4,8 @@
  * Persists to localStorage for cross-session storage
  */
 
+import { SaveManager } from '../../../core/state/SaveManager.js';
+
 export class FurnitureCodeManager {
   constructor(state) {
     this.state = state;
@@ -16,7 +18,7 @@ export class FurnitureCodeManager {
 
   loadFromLocalStorage() {
     try {
-      const stored = localStorage.getItem(this.STORAGE_KEY);
+      const stored = localStorage.getItem(SaveManager.scopedKey(this.STORAGE_KEY));
       if (stored) {
         const data = JSON.parse(stored);
         // Convert plain object back to Map
@@ -37,7 +39,8 @@ export class FurnitureCodeManager {
       for (const [furnitureId, entry] of this.state.furnitureCodeStorage.entries()) {
         data[furnitureId] = entry;
       }
-      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem(SaveManager.scopedKey(this.STORAGE_KEY), JSON.stringify(data));
+      SaveManager.touchSlot(SaveManager.getActiveSlotId());
     } catch (error) {
       if (error.name === 'QuotaExceededError') {
         console.warn('[FurnitureCodeManager] localStorage quota exceeded');
@@ -116,7 +119,7 @@ export class FurnitureCodeManager {
    */
   clearAll() {
     this.state.furnitureCodeStorage.clear();
-    localStorage.removeItem(this.STORAGE_KEY);
+    localStorage.removeItem(SaveManager.scopedKey(this.STORAGE_KEY));
     console.log('[FurnitureCodeManager] Cleared all furniture code storage');
   }
 

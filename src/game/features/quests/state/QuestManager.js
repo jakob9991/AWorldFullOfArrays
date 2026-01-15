@@ -4,6 +4,7 @@ import { calculateDropZonesForFurniture } from '../interaction/dropZones.js';
 import { showSpotlight, hideSpotlight } from '../../../../ui/UIHighlighting.js';
 import { updateArrayPanelIfNeeded } from '../../items/interaction/index.js';
 import { loadCollisionRects, loadInteractiveObjects } from '../../world/systems/mapLoader.js';
+import { SaveManager } from '../../../core/state/SaveManager.js';
 import { scanNearbyObjects, getObjectInFront } from '../../items/interaction/objectDetection.js';
 
 export default class QuestManager {
@@ -23,7 +24,7 @@ export default class QuestManager {
   }
 
   getProgressFromStorage() {
-    const stored = localStorage.getItem('levelIndex');
+    const stored = localStorage.getItem(SaveManager.scopedKey('levelIndex'));
     if (stored) {
       return parseInt(stored, 10);
     }
@@ -31,7 +32,8 @@ export default class QuestManager {
   }
 
   saveProgress() {
-    localStorage.setItem('levelIndex', this.levelIndex.toString());
+    localStorage.setItem(SaveManager.scopedKey('levelIndex'), this.levelIndex.toString());
+    SaveManager.touchSlot(SaveManager.getActiveSlotId());
   }
 
   // Speichert den aktuellen Quest-Fortschritt
@@ -46,10 +48,11 @@ export default class QuestManager {
       completedQuests: this.completedQuests
     };
 
-    const key = `questProgress_level${this.levelIndex}_${this.mapId}`;
+    const key = SaveManager.scopedKey(`questProgress_level${this.levelIndex}_${this.mapId}`);
 
     try {
       localStorage.setItem(key, JSON.stringify(progressData));
+      SaveManager.touchSlot(SaveManager.getActiveSlotId());
     } catch (error) {
       if (error.name === 'QuotaExceededError') {
         console.warn('[QuestManager] localStorage quota exceeded');
@@ -63,7 +66,7 @@ export default class QuestManager {
   loadQuestProgress() {
     if (!this.mapId) return null;
 
-    const key = `questProgress_level${this.levelIndex}_${this.mapId}`;
+    const key = SaveManager.scopedKey(`questProgress_level${this.levelIndex}_${this.mapId}`);
     const stored = localStorage.getItem(key);
 
     if (stored) {
@@ -82,7 +85,7 @@ export default class QuestManager {
   clearQuestProgress() {
     if (!this.mapId) return;
 
-    const key = `questProgress_level${this.levelIndex}_${this.mapId}`;
+    const key = SaveManager.scopedKey(`questProgress_level${this.levelIndex}_${this.mapId}`);
     localStorage.removeItem(key);
   }
 
@@ -1071,6 +1074,11 @@ export default class QuestManager {
 
     const prevQuest = this.quests[currentIndex - 1];
     if (!prevQuest) return;
+
+    if (state.uiQuestLog) {
+      const idsToRemove = this.quests.slice(currentIndex).map(q => q.id);
+      idsToRemove.forEach(id => state.uiQuestLog.removeQuest?.(id));
+    }
 
     this.completedQuests = this.completedQuests.filter(id => id !== prevQuest.id);
     this.completedQuests = this.completedQuests.filter(id => id !== this.currentQuest.id);

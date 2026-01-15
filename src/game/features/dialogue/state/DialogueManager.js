@@ -31,7 +31,6 @@ export default class DialogueManager {
         e.preventDefault();
         this.handleInteract();
       }
-      if (e.key === 'Escape') this.skip();
     };
 
     this.initUI();

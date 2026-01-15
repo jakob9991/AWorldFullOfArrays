@@ -143,6 +143,7 @@
     opacity: 0.6;
 }
 
+
 /* === STATE: AVAILABLE (Action!) === */
 .hint-card.hint-available {
     background-color: var(--bg-light);      /* Helles Papier */

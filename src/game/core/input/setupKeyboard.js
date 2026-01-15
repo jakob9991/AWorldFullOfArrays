@@ -12,6 +12,7 @@ export function setupKeyboard() {
   const doubleEnterWindow = 350; // ms
 
   keydownHandler = (e) => {
+    if (state.isPaused) return;
     state.keys[e.key] = true;
 
     // E oder Enter für Interaktion mit Objekten
@@ -30,6 +31,7 @@ export function setupKeyboard() {
   };
 
   keyupHandler = (e) => {
+    if (state.isPaused) return;
     state.keys[e.key] = false;
   };
 

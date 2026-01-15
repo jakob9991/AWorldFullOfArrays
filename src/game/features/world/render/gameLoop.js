@@ -13,9 +13,9 @@ import { perfFrameStart, perfFrameEnd } from '../../../core/utils/perf.js';
 let gameLoopRunning = false;
 let animationFrameId = null;
 
-// PERFORMANCE OPTIMIZATION: Frame rate limiting
-const TARGET_FPS = 60;
-const FRAME_TIME = 1000 / TARGET_FPS; // ~16.67ms per frame
+// PERFORMANCE OPTIMIZATION: Frame rate limiting (0 = unlimited)
+const TARGET_FPS = 0;
+const FRAME_TIME = TARGET_FPS > 0 ? 1000 / TARGET_FPS : 0;
 let lastFrameTime = 0;
 let deltaTime = 0;
 
@@ -40,7 +40,7 @@ export function startGameLoop() {
     // PERFORMANCE: Frame rate limiting - only render if enough time has passed
     deltaTime = currentTime - lastFrameTime;
 
-    if (deltaTime < FRAME_TIME) {
+    if (FRAME_TIME && deltaTime < FRAME_TIME) {
       // Not enough time passed, skip this frame
       animationFrameId = requestAnimationFrame(loop);
       return;
@@ -79,7 +79,7 @@ export function startGameLoop() {
     }
 
     if (state.adam) {
-      if (!state.isEditorFocused) {
+      if (!state.isPaused && !state.isEditorFocused) {
         // Pass deltaTime in seconds for frame-independent movement
         // deltaTime is in milliseconds, convert to seconds
         const deltaSeconds = deltaTime / 1000;
@@ -87,11 +87,13 @@ export function startGameLoop() {
       }
       state.adam.draw(state.ctx);
 
-      // Array-Panel nur bei Bewegung/Blickrichtungswechsel aktualisieren
-      updateArrayPanelIfNeeded();
+      if (!state.isPaused) {
+        // Array-Panel nur bei Bewegung/Blickrichtungswechsel aktualisieren
+        updateArrayPanelIfNeeded();
 
-      // Tooltips für nahe Objekte zeichnen
-      drawObjectTooltips();
+        // Tooltips f?r nahe Objekte zeichnen
+        drawObjectTooltips();
+      }
     }
 
     // Kollisionsobjekte rot umranden (Debug)

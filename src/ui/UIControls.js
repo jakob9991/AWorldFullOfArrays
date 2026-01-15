@@ -1,7 +1,7 @@
 ﻿
 import { state } from '../game/core/state/state.js';
-import gsap from 'gsap';
-import { slideIn, slideOut, fadeIn, fadeOut } from './motion.js';
+import { SaveManager } from '../game/core/state/SaveManager.js';
+import { slideIn, slideOut, fadeIn, fadeOut, modalPopIn, modalPopOut } from './motion.js';
 
 export class UIControls {
   constructor() {
@@ -14,6 +14,13 @@ export class UIControls {
     this.hintsBtn = document.getElementById('hints-btn');
     this.hintOverlay = document.getElementById('hint-overlay');
     this.closeHintsBtn = document.getElementById('close-hints');
+
+    this.settingsBtn = document.getElementById('settings-btn');
+    this.settingsOverlay = document.getElementById('settings-overlay');
+    this.closeSettingsBtn = document.getElementById('close-settings');
+    this.settingsBackBtn = document.getElementById('settings-back-menu');
+    this.settingsOpenBtn = document.getElementById('settings-open');
+    this.settingsResetBtn = document.getElementById('settings-reset');
 
     this.debugResetBtn = document.getElementById('debug-reset');
     this.levelResetBtn = document.getElementById('level-reset');
@@ -41,6 +48,11 @@ export class UIControls {
       toggleQuestlog: () => this.toggleQuestlog(),
       openHints: () => this.openHints(),
       closeHints: () => this.closeHints(),
+      openSettings: () => this.openSettings(),
+      closeSettings: () => this.closeSettings(),
+      settingsBack: () => this.goToMainMenu(),
+      settingsOpen: () => this.openSettingsMenu(),
+      settingsReset: () => this.handleLevelReset(),
       debugReset: () => this.handleDebugReset(),
       levelReset: () => this.handleLevelReset(),
       questStepBack: () => this.handleQuestStepBack(),
@@ -50,17 +62,38 @@ export class UIControls {
           this.closeHints();
         }
       },
+      settingsOverlayClick: (e) => {
+        if (e.target === this.settingsOverlay) {
+          this.closeSettings();
+        }
+      },
       keydown: (e) => {
-        // ESC - Toggle Terminal
+        // ESC - Pause menu
         if (e.key === 'Escape') {
-          // Close modals first if open
           if (this.hintOverlay && !this.hintOverlay.classList.contains('hidden')) {
             this.closeHints();
             return;
           }
+          if (this.settingsOverlay && !this.settingsOverlay.classList.contains('hidden')) {
+            this.closeSettings();
+            return;
+          }
+          this.openSettings();
+          return;
+        }
 
-          // Otherwise toggle terminal
+        if (this.shouldIgnoreShortcuts(e)) return;
+
+        if (state.isPaused) return;
+
+        // T - Toggle Terminal
+        if (e.key === 't' || e.key === 'T') {
           this.toggleTerminal();
+        }
+
+        // H - Open Hints
+        if (e.key === 'h' || e.key === 'H') {
+          this.openHints();
         }
 
         // Q - Toggle Quest Log
@@ -106,6 +139,31 @@ export class UIControls {
     // Click outside to close hints
     if (this.hintOverlay) {
       this.hintOverlay.addEventListener('click', this._handlers.hintOverlayClick);
+    }
+
+    // Settings modal
+    if (this.settingsBtn) {
+      this.settingsBtn.addEventListener('click', this._handlers.openSettings);
+    }
+
+    if (this.closeSettingsBtn) {
+      this.closeSettingsBtn.addEventListener('click', this._handlers.closeSettings);
+    }
+
+    if (this.settingsOverlay) {
+      this.settingsOverlay.addEventListener('click', this._handlers.settingsOverlayClick);
+    }
+
+    if (this.settingsBackBtn) {
+      this.settingsBackBtn.addEventListener('click', this._handlers.settingsBack);
+    }
+
+    if (this.settingsOpenBtn) {
+      this.settingsOpenBtn.addEventListener('click', this._handlers.settingsOpen);
+    }
+
+    if (this.settingsResetBtn) {
+      this.settingsResetBtn.addEventListener('click', this._handlers.settingsReset);
     }
 
     // Debug reset
@@ -188,14 +246,7 @@ export class UIControls {
     if (this.hintOverlay) {
       const modalContent = this.hintOverlay.querySelector('.modal-content');
       fadeIn(this.hintOverlay, { display: 'flex', removeClass: 'hidden', duration: 0.2 });
-      if (modalContent) {
-        gsap.killTweensOf(modalContent);
-        gsap.fromTo(
-          modalContent,
-          { y: 16, scale: 0.98, autoAlpha: 0 },
-          { y: 0, scale: 1, autoAlpha: 1, duration: 0.25, ease: 'power2.out' }
-        );
-      }
+      modalPopIn(modalContent);
      // console.log('[UIControls] Hints modal opened');
     }
   }
@@ -206,16 +257,7 @@ export class UIControls {
   closeHints() {
     if (this.hintOverlay) {
       const modalContent = this.hintOverlay.querySelector('.modal-content');
-      if (modalContent) {
-        gsap.killTweensOf(modalContent);
-        gsap.to(modalContent, {
-          y: 16,
-          scale: 0.98,
-          autoAlpha: 0,
-          duration: 0.2,
-          ease: 'power2.in'
-        });
-      }
+      modalPopOut(modalContent);
       fadeOut(this.hintOverlay, {
         display: 'none',
         duration: 0.2,
@@ -223,6 +265,57 @@ export class UIControls {
       });
      // console.log('[UIControls] Hints modal closed');
     }
+  }
+
+  /**
+   * Open Settings Modal
+   */
+  openSettings() {
+    if (this.settingsOverlay) {
+      state.isPaused = true;
+      state.keys = {};
+      const modalContent = this.settingsOverlay.querySelector('.modal-content');
+      fadeIn(this.settingsOverlay, { display: 'flex', removeClass: 'hidden', duration: 0.2 });
+      modalPopIn(modalContent);
+    }
+  }
+
+  /**
+   * Close Settings Modal
+   */
+  closeSettings() {
+    if (this.settingsOverlay) {
+      state.isPaused = false;
+      const modalContent = this.settingsOverlay.querySelector('.modal-content');
+      modalPopOut(modalContent);
+      fadeOut(this.settingsOverlay, {
+        display: 'none',
+        duration: 0.2,
+        addHidden: true
+      });
+    }
+  }
+
+  /**
+   * Leave game and go to main menu
+   */
+  goToMainMenu() {
+    window.location.href = 'mainMenu.html';
+  }
+
+  /**
+   * Placeholder for future settings screen
+   */
+  openSettingsMenu() {
+    alert('Settings folgen noch.');
+  }
+
+  shouldIgnoreShortcuts(e) {
+    if (state.isEditorFocused) return true;
+    const target = e.target;
+    if (!target) return false;
+    const tag = target.tagName;
+    return target.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
   }
 
   /**
@@ -237,7 +330,13 @@ export class UIControls {
       const keysToRemove = [];
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && (key.startsWith('questProgress_') || key.startsWith('worldState') || key === 'levelIndex' || key === 'unlockedRooms' || key === 'furnitureCodeStorage')) {
+        if (key && (key.includes('questProgress_') ||
+          key.includes('worldState') ||
+          key.endsWith('levelIndex') ||
+          key.endsWith('unlockedRooms') ||
+          key.endsWith('furnitureCodeStorage') ||
+          key === 'saveSlots' ||
+          key === 'activeSaveSlot')) {
           keysToRemove.push(key);
         }
       }
@@ -259,9 +358,10 @@ export class UIControls {
     if (!confirmed) return;
 
     const keysToRemove = [];
+    const scopedPrefix = SaveManager.getStoragePrefix();
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && key.startsWith('worldState_')) {
+      if (key && scopedPrefix && key.startsWith(scopedPrefix + 'worldState_')) {
         keysToRemove.push(key);
       }
     }
@@ -468,6 +568,30 @@ export class UIControls {
       this.hintOverlay.removeEventListener('click', this._handlers.hintOverlayClick);
     }
 
+    if (this.settingsBtn) {
+      this.settingsBtn.removeEventListener('click', this._handlers.openSettings);
+    }
+
+    if (this.closeSettingsBtn) {
+      this.closeSettingsBtn.removeEventListener('click', this._handlers.closeSettings);
+    }
+
+    if (this.settingsOverlay) {
+      this.settingsOverlay.removeEventListener('click', this._handlers.settingsOverlayClick);
+    }
+
+    if (this.settingsBackBtn) {
+      this.settingsBackBtn.removeEventListener('click', this._handlers.settingsBack);
+    }
+
+    if (this.settingsOpenBtn) {
+      this.settingsOpenBtn.removeEventListener('click', this._handlers.settingsOpen);
+    }
+
+    if (this.settingsResetBtn) {
+      this.settingsResetBtn.removeEventListener('click', this._handlers.settingsReset);
+    }
+
     if (this.debugResetBtn) {
       this.debugResetBtn.removeEventListener('click', this._handlers.debugReset);
     }
@@ -490,12 +614,6 @@ export class UIControls {
     console.log('[UIControls] Disposed');
   }
 }
-
-
-
-
-
-
 
 
 
