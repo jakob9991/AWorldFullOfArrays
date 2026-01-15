@@ -96,6 +96,10 @@ export function startGameLoop() {
       }
     }
 
+    if (state.sceneTransition) {
+      state.sceneTransition.update();
+    }
+
     // Kollisionsobjekte rot umranden (Debug)
     //drawCollisionBoxes(SCALE);
 
@@ -113,6 +117,10 @@ export function startGameLoop() {
       lastFpsTime = now;
     }
     drawFps(state.ctx, fps);
+
+    if (state.sceneTransition) {
+      state.sceneTransition.draw(state.ctx);
+    }
 
     perfFrameEnd(deltaTime);
 

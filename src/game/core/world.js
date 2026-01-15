@@ -19,6 +19,7 @@ import { ObjectIndex } from './state/objectIndexing.js';
 import { rebuildInteractiveGrid } from './utils/spatialIndex.js';
 import { SaveManager } from './state/SaveManager.js';
 import { RoomConfig, LevelQuestMapping } from '../features/rooms/config/RoomConfig.js';
+import { SceneTransition } from '../SceneTransition.js';
 
 function getSpawnPosition(levelIndex) {
   const spawnRoomId = LevelQuestMapping[levelIndex];
@@ -100,6 +101,11 @@ export async function initWorld(canvasElement) {
   state.adam = new Character(spawnPosition.x, spawnPosition.y);
 
   state.camera = new CameraManager(state.canvas, maxWidth, maxHeight);
+  if (state.adam) {
+    state.camera.follow(state.adam.x, state.adam.y, state.adam.width, state.adam.height);
+    state.camera.x = state.camera.targetX;
+    state.camera.y = state.camera.targetY;
+  }
 
   state.dialogueManager = new DialogueManager();
   if (state.settingsManager) {
@@ -147,6 +153,11 @@ export async function initWorld(canvasElement) {
 
   // Inventory should be visible by default
   state.uiControls?.openInventory?.();
+
+  if (!state.sceneTransition) {
+    state.sceneTransition = new SceneTransition();
+  }
+  state.sceneTransition.start('tiles', 0.01);
 
   startGameLoop();
 }

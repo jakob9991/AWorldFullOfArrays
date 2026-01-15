@@ -8,6 +8,7 @@ export const state = {
   camera: null,
   questManager: null,
   dialogueManager: null,
+  sceneTransition: null,
 
   roomManager: null,
   doorSystem: null,
