@@ -223,7 +223,16 @@ export class WorldStateManager {
           const itemObject = state.objectIndex?.getByObjectId(itemId);
           if (!itemObject) return;
           itemObject.parentObject = container.objectId || container.name || null;
-          itemObject.visible = true;
+          const visibleProp = itemObject.properties?.find(p => p.name === 'visible');
+          const showTextureProp = itemObject.properties?.find(p => p.name === 'showTexture');
+          const isVisible = visibleProp !== undefined
+            ? visibleProp.value === true || visibleProp.value === 'true'
+            : itemObject.visible !== false;
+          const showTexture = showTextureProp !== undefined
+            ? showTextureProp.value === true || showTextureProp.value === 'true'
+            : itemObject.showTexture !== false;
+          itemObject.visible = isVisible;
+          itemObject.showTexture = showTexture;
           const itemW = itemObject.width || state.mapData?.tilewidth || 32;
           const itemH = itemObject.height || state.mapData?.tileheight || 32;
           const isInitialItem = Array.isArray(container._initialItems) &&
@@ -266,6 +275,7 @@ export class WorldStateManager {
 
       obj.visible = false;
       obj.parentObject = null;
+      obj.showTexture = false;
       removedObjects.push(obj);
     });
 

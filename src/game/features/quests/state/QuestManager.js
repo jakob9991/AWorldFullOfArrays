@@ -7,7 +7,7 @@ import { loadCollisionRects, loadInteractiveObjects } from '../../world/systems/
 import { SaveManager } from '../../../core/state/SaveManager.js';
 import { scanNearbyObjects, getObjectInFront } from '../../items/interaction/objectDetection.js';
 import { QuestStepStateManager } from './QuestStepStateManager.js';
-import { setObjectVisible } from '../../items/systems/itemHelpers.js';
+import { setItemsArray, setObjectVisible } from '../../items/systems/itemHelpers.js';
 
 export default class QuestManager {
   constructor() {
@@ -144,6 +144,10 @@ export default class QuestManager {
                     state.uiQuestLog.completeObjective(quest.id, objectiveIndex);
                   }
                 }
+              }
+
+              if (this.stepStateManager.hasSnapshotFor(this.currentQuest.id)) {
+                this.stepStateManager.restoreSnapshotForPhaseStart(this.currentQuest.id, this.currentPhaseIndex);
               }
 
               // Execute current phase
@@ -337,6 +341,7 @@ export default class QuestManager {
     if (state.codeEditor && state.furnitureCodeManager) {
       if (state.codeContext && phase.tempVariables) {
         state.codeContext.setTempVariables(phase.tempVariables);
+        updateArrayPanelIfNeeded(true);
       }
       // Get target furniture ID - prefer phase.objectId, fallback to previous logic
       const targetFurnitureId = phase.objectId || this.findTargetFurnitureForQuest();
@@ -374,6 +379,7 @@ export default class QuestManager {
           this.applyPhaseSuccessActions(phase);
           if (state.codeContext && phase.tempVariables) {
             state.codeContext.clearTempVariables();
+            updateArrayPanelIfNeeded(true);
           }
       // Save quest code to the target furniture and keep it in the editor
       if (targetFurnitureId && state.codeEditor) {
@@ -407,9 +413,26 @@ export default class QuestManager {
       if (!action || !action.type) return;
 
       if (action.type === 'setVisible' && action.objectId) {
-        const target = state.objectIndex?.getByObjectId(action.objectId);
-        if (target) {
-          target.visible = action.visible !== false;
+        setObjectVisible(action.objectId, action.visible !== false, state);
+      }
+
+      if (action.type === 'setContainerItems' && action.containerId && Array.isArray(action.items)) {
+        const container = state.objectIndex?.getByObjectId(action.containerId) ||
+          state.interactiveObjects?.find(obj => obj.objectId === action.containerId);
+        if (container) {
+          setItemsArray(container, action.items);
+          action.items.forEach((itemId) => {
+            const itemObj = state.objectIndex?.getByObjectId(itemId);
+            if (!itemObj) return;
+            itemObj.parentObject = container.objectId || container.name || null;
+            itemObj.visible = true;
+            itemObj.showTexture = true;
+
+            const visibleProp = itemObj.properties?.find(p => p.name === 'visible');
+            if (visibleProp) visibleProp.value = true;
+            const showTextureProp = itemObj.properties?.find(p => p.name === 'showTexture');
+            if (showTextureProp) showTextureProp.value = true;
+          });
         }
       }
 
@@ -434,6 +457,7 @@ export default class QuestManager {
     if (state.inventoryUI) {
       state.inventoryUI.updateItems(state.inventory || [], state.itemCatalog || {});
     }
+    updateArrayPanelIfNeeded(true);
   }
 
   /**
@@ -1246,9 +1270,11 @@ export default class QuestManager {
       this.giveReward(this.currentQuest.reward);
     }
 
-    // Completion dialogue
-    if (this.currentQuest.completionDialogueId && state.dialogueManager) {
-      state.dialogueManager.show(this.currentQuest.completionDialogueId);
+    // Completion dialogue (avoid duplicate if last phase already showed it)
+    const completionDialogueId = this.currentQuest.completionDialogueId;
+    const lastPhaseDialogueId = this.currentQuest.phases?.[this.currentQuest.phases.length - 1]?.dialogueId;
+    if (completionDialogueId && state.dialogueManager && completionDialogueId !== lastPhaseDialogueId) {
+      state.dialogueManager.show(completionDialogueId);
     }
 
     // NEW: Handle onComplete actions

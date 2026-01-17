@@ -71,6 +71,7 @@ export function applyWorldState(worldState) {
       const itemObject = state.objectIndex?.getByObjectId(itemId);
       if (itemObject) {
         itemObject.visible = false;
+        itemObject.showTexture = false;
         itemObject.x = -9999;
         itemObject.y = -9999;
       }

@@ -418,7 +418,7 @@
           "type": "code_challenge",
           "challengeType": "full-code",
           "objective": "Erstelle const fruehstueck mit [\"eier\",\"salz\",\"pfeffer\",\"kaffee\"] und gib es aus per console.log",
-          "codeTemplate": "// Zeile 1: const fruehstueck = ['eier', 'salz', 'pfeffer', 'kaffee']\n// Zeile 2: console.log(fruestueck)\n\n",
+          "codeTemplate": "// Zeile 1: const fruehstueck = ['eier', 'salz', 'pfeffer', 'kaffee']\n// Zeile 2: console.log(fruehstueck)\n\n",
           "maxUserLines": 2,
           "expectedOutput": "[\"eier\",\"salz\",\"pfeffer\",\"kaffee\"]",
           "hints": {
@@ -740,6 +740,23 @@
               "visible": true
             },
             {
+              "type": "setContainerItems",
+              "containerId": "kitchen_furnace_01",
+              "items": [
+                "kitchen01_panWithEgg_01"
+              ]
+            },
+            {
+              "type": "setVisible",
+              "objectId": "kitchen_pan_01",
+              "visible": false
+            },
+            {
+              "type": "setVisible",
+              "objectId": "kitchen01_eggs_01",
+              "visible": false
+            },
+            {
               "type": "removeInventoryItem",
               "objectId": "kitchen_pan_01"
             },
@@ -857,18 +874,20 @@
         {
           "type": "wait_for_scan",
           "objectId": "kitchen_table_02",
-          "objective": "Zum anderen Tisch"
+          "objective": "Zum anderen Tisch",
+             "blurScannedVariables": true
         },
         {
           "type": "dialogue",
           "dialogueId": "aria_includes_kaffee_tisch",
-          "autoComplete": true
+          "autoComplete": true,
+               "blurScannedVariables": true
         },
         {
           "type": "code_challenge",
           "challengeType": "full-code",
           "objectId": "kitchen_table_02",
-          "objective": "Prüfe Kaffee: tisch.includes('kaffee')",
+          "objective": "Prüfe Kaffee: tisch.includes('kaffeetasse')",
           "codeTemplate": "// Ist Kaffee auf dem Tisch?\n\n",
           "blurScannedVariables": true,
           "expectedOutput": "true",
@@ -879,7 +898,7 @@
               "type": "conceptual"
             },
             "level2": {
-              "text": "Schreibe: tisch.includes('kaffee')",
+              "text": "Schreibe: tisch.includes('kaffeetasse')",
               "revealAfter": 20000,
               "type": "syntax"
             },
@@ -914,7 +933,7 @@
           "type": "code_challenge",
           "challengeType": "full-code",
           "objectId": "kitchen_table_02",
-          "objective": "Finde Position: tisch.indexOf('kaffee')",
+          "objective": "Finde Position: tisch.indexOf('kaffeetasse')",
           "codeTemplate": "// Wo steht der Kaffee?\n\n",
           "blurScannedVariables": true,
           "expectedOutput": "0",
@@ -925,7 +944,7 @@
               "type": "conceptual"
             },
             "level2": {
-              "text": "Schreibe: tisch.indexOf('kaffee')",
+              "text": "Schreibe: tisch.indexOf('kaffeetasse')",
               "revealAfter": 20000,
               "type": "syntax"
             },
@@ -961,7 +980,7 @@
           "objective": "Nimm Kaffee: tisch.shift()",
           "objectId": "kitchen_table_02",
           "targetContainer": "tisch",
-          "targetItem": "kaffee",
+          "targetItem": "kaffeetasse",
           "operation": "shift",
           "hints": {
             "level1": {
@@ -1008,10 +1027,10 @@
         },
         {
           "type": "array_manipulation",
-          "objective": "Kaffee hinzufügen: tisch.push('kaffee')",
+          "objective": "Kaffee hinzufügen: tisch.push('kaffeetasse')",
           "objectId": "kitchen_table_01",
           "targetContainer": "tisch",
-          "targetItem": "kaffee",
+          "targetItem": "kaffeetasse",
           "operation": "push",
           "hints": {
             "level1": {
@@ -1020,7 +1039,7 @@
               "type": "conceptual"
             },
             "level2": {
-              "text": "Schreibe: tisch.push('kaffee')",
+              "text": "Schreibe: tisch.push('kaffeetasse')",
               "revealAfter": 20000,
               "type": "syntax"
             },

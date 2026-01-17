@@ -314,6 +314,13 @@ function parseObjectProperties(obj, room) {
     visible = visibleProp.value === true || visibleProp.value === 'true';
   }
 
+  // Optional: independent texture visibility (e.g., hidden but still in arrays)
+  let showTexture = true;
+  const showTextureProp = obj.properties?.find(p => p.name === 'showTexture');
+  if (showTextureProp !== undefined) {
+    showTexture = showTextureProp.value === true || showTextureProp.value === 'true';
+  }
+
   const initialItems = itemsProp ? items.slice() : null;
 
   return {
@@ -335,6 +342,7 @@ function parseObjectProperties(obj, room) {
     interactable: interactable,
     parentObject: parentObject,
     visible: visible,
+    showTexture: showTexture,
     properties: obj.properties || []
   };
 }

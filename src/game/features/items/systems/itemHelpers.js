@@ -80,6 +80,14 @@ export function setObjectVisible(objectId, visible, state) {
     visibleProp.value = visible;
   }
 
+  const showTextureProp = obj.properties?.find(p => p.name === 'showTexture');
+  if (showTextureProp) {
+    showTextureProp.value = visible;
+  }
+  if (Object.prototype.hasOwnProperty.call(obj, 'showTexture')) {
+    obj.showTexture = visible;
+  }
+
   // Optional: Trigger re-render or collision grid update
   if (state.objectIndex?.rebuildInteractiveGrid) {
     state.objectIndex.rebuildInteractiveGrid();

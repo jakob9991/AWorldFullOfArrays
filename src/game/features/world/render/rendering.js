@@ -163,6 +163,7 @@ function drawObjectLayer(layer, tileW, tileH, camera) {
       if (!objectIdSet.has(interactiveObj.id)) continue;
       if (!interactiveObj.gid) continue;
       if (interactiveObj.visible === false) continue;
+      if (interactiveObj.showTexture === false) continue;
 
       const cleanID = interactiveObj.gid & 0x1fffffff;
       const tileset = findTileset(cleanID);
@@ -216,6 +217,7 @@ function drawObjectLayer(layer, tileW, tileH, camera) {
 
     if (!interactiveObj) return;
     if (interactiveObj.visible === false) return;
+    if (interactiveObj.showTexture === false) return;
 
     const cleanID = obj.gid & 0x1fffffff;
     const tileset = findTileset(cleanID);

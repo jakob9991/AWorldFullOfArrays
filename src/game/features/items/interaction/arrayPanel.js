@@ -147,8 +147,14 @@ function getVisibleItemsInFurniture(furniture) {
 
     if (!itemName) return;
 
-    // Skip invisible items in arrays (keep them hidden until revealed)
-    if (itemObj?.visible === false) return;
+    // Skip items that are marked hidden in their properties (kept out of arrays)
+    if (itemObj) {
+      const visibleProp = itemObj.properties?.find(p => p.name === 'visible');
+      const isVisible = visibleProp !== undefined
+        ? visibleProp.value === true || visibleProp.value === 'true'
+        : itemObj.visible !== false;
+      if (!isVisible) return;
+    }
 
     if (itemObj) {
       const itemVarName = state.codeContext.sanitizeVarName(itemName);

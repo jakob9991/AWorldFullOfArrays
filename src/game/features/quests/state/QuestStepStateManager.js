@@ -2,18 +2,23 @@ import { state } from '../../../core/state/state.js';
 import { getItemsArray, setItemsArray } from '../../items/systems/itemHelpers.js';
 import { rebuildInteractiveGrid } from '../../../core/utils/spatialIndex.js';
 import { updateArrayPanelIfNeeded } from '../../items/interaction/index.js';
+import { SaveManager } from '../../../core/state/SaveManager.js';
 
 export class QuestStepStateManager {
   constructor() {
     this._phaseSnapshots = new Map();
+    this._loadedFromStorage = false;
+    this._loadedSlotId = null;
   }
 
   reset() {
     this._phaseSnapshots.clear();
+    this._persistSnapshots();
   }
 
   saveSnapshot(questId, phaseIndex) {
     if (!questId || phaseIndex === null || phaseIndex === undefined) return;
+    this._loadFromStorage();
     const key = `${questId}:${phaseIndex}`;
     if (this._phaseSnapshots.has(key)) return;
     console.log('[QuestStepState] saveSnapshot', { questId, phaseIndex });
@@ -30,6 +35,7 @@ export class QuestStepStateManager {
       if (obj.removable) {
         itemStates[obj.objectId] = {
           visible: obj.visible !== false,
+          showTexture: obj.showTexture !== false,
           parentObject: obj.parentObject || null,
           x: obj.x,
           y: obj.y
@@ -50,11 +56,13 @@ export class QuestStepStateManager {
       itemStates,
       player
     });
+    this._persistSnapshots();
     console.log('[QuestStepState] snapshot stored', { key, containers: Object.keys(containers).length, items: Object.keys(itemStates).length, inventory: state.inventory?.length });
   }
 
   restoreSnapshot(questId, phaseIndex) {
     if (!questId || phaseIndex === null || phaseIndex === undefined) return;
+    this._loadFromStorage();
     const key = `${questId}:${phaseIndex}`;
     const snapshot = this._phaseSnapshots.get(key);
     console.log('[QuestStepState] restoreSnapshot', { questId, phaseIndex, found: !!snapshot });
@@ -94,6 +102,7 @@ export class QuestStepStateManager {
         const container = itemToContainer.get(itemId);
         if (container) {
           itemObj.visible = itemState.visible !== false;
+          itemObj.showTexture = itemState.showTexture !== false;
           itemObj.parentObject = container.objectId || container.name || null;
           if (itemState.x !== undefined && itemState.y !== undefined) {
             itemObj.x = itemState.x;
@@ -115,6 +124,7 @@ export class QuestStepStateManager {
       }
 
       itemObj.visible = itemState.visible !== false;
+      itemObj.showTexture = itemState.showTexture !== false;
       itemObj.parentObject = itemState.parentObject || null;
       if (itemState.x !== undefined && itemState.y !== undefined) {
         itemObj.x = itemState.x;
@@ -145,6 +155,7 @@ export class QuestStepStateManager {
 
   restoreSnapshotForPhaseStart(questId, phaseIndex) {
     if (!questId || phaseIndex === null || phaseIndex === undefined) return;
+    this._loadFromStorage();
     const previousIndex = Math.max(phaseIndex - 1, 0);
     const prevKey = `${questId}:${previousIndex}`;
     const currentKey = `${questId}:${phaseIndex}`;
@@ -157,6 +168,63 @@ export class QuestStepStateManager {
     if (this._phaseSnapshots.has(currentKey)) {
       console.log('[QuestStepState] restoreSnapshotForPhaseStart using current', { questId, phaseIndex, currentKey });
       this.restoreSnapshot(questId, phaseIndex);
+    }
+  }
+
+  hasSnapshotFor(questId) {
+    if (!questId) return false;
+    this._loadFromStorage();
+    return Array.from(this._phaseSnapshots.keys()).some(key => key.startsWith(`${questId}:`));
+  }
+
+  _getStorageKey() {
+    if (!state.mapId) return null;
+    const levelIndex = state.questManager?.levelIndex || 1;
+    return SaveManager.scopedKey(`questStepSnapshots_level${levelIndex}_${state.mapId}`);
+  }
+
+  _loadFromStorage() {
+    const currentSlotId = SaveManager.getActiveSlotId();
+    if (this._loadedFromStorage && this._loadedSlotId === currentSlotId) return;
+    if (this._loadedSlotId && this._loadedSlotId !== currentSlotId) {
+      this._phaseSnapshots.clear();
+      this._loadedFromStorage = false;
+    }
+    const key = this._getStorageKey();
+    if (!key) return;
+    const stored = localStorage.getItem(key);
+    if (!stored) {
+      this._loadedFromStorage = true;
+      this._loadedSlotId = currentSlotId;
+      return;
+    }
+    try {
+      const parsed = JSON.parse(stored);
+      Object.entries(parsed || {}).forEach(([snapshotKey, snapshot]) => {
+        if (!this._phaseSnapshots.has(snapshotKey)) {
+          this._phaseSnapshots.set(snapshotKey, snapshot);
+        }
+      });
+    } catch (error) {
+      console.warn('[QuestStepState] Failed to parse stored snapshots:', error);
+    }
+    this._loadedFromStorage = true;
+    this._loadedSlotId = currentSlotId;
+  }
+
+  _persistSnapshots() {
+    const key = this._getStorageKey();
+    if (!key) return;
+    const payload = Object.fromEntries(this._phaseSnapshots.entries());
+    try {
+      localStorage.setItem(key, JSON.stringify(payload));
+      SaveManager.touchSlot(SaveManager.getActiveSlotId());
+    } catch (error) {
+      if (error.name === 'QuotaExceededError') {
+        console.warn('[QuestStepState] localStorage quota exceeded');
+      } else {
+        console.warn('[QuestStepState] Failed to store snapshots:', error);
+      }
     }
   }
 }

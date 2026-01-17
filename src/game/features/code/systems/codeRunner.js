@@ -8,6 +8,7 @@ import { getItemsArray, setObjectVisible } from '../../items/systems/itemHelpers
 let executeHandler = null;
 let executeButton = null;
 let keyboardHandler = null;
+const movementKeys = new Set(['w', 'a', 's', 'd', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 
 export function setupCodeRunner(editorManager, executeButtonId = 'execute-button') {
   cleanupCodeRunner();
@@ -23,6 +24,11 @@ export function setupCodeRunner(editorManager, executeButtonId = 'execute-button
       setOutput(outputBox, ['Bitte beende zuerst den Dialog, bevor du Code ausfuehrst.'], 'error');
       state.audioManager?.playSoundEffect('error');
       return;
+    }
+    if (state.keys) {
+      movementKeys.forEach(key => {
+        state.keys[key] = false;
+      });
     }
     // IMPORTANT: Only execute user code (no header / scanned variables)
     const code = editorManager.getUserCode();
@@ -400,8 +406,10 @@ function applyMovesToGameState(validMoves, context, outputLog) {
             const matchingMove = validMoves.find(move => {
               const itemNameMatches = matchesTargetItem(move.item);
               const operationMatches = move.operation === operation;
-              const containerMatches = move.from === currentPhase.targetContainer ||
-                                       move.from === targetItemId; // Self-referential arrays
+              const expectsAdd = operation === 'push' || operation === 'unshift';
+              const containerMatches = expectsAdd
+                ? move.to === currentPhase.targetContainer
+                : move.from === currentPhase.targetContainer || move.from === targetItemId; // Self-referential arrays
               return itemNameMatches && operationMatches && containerMatches;
             });
 
@@ -415,10 +423,13 @@ function applyMovesToGameState(validMoves, context, outputLog) {
         const matchingMove = validMoves.find(move => {
           const itemNameMatches = matchesTargetItem(move.item);
           const operationMatches = move.operation === operation;
+          const expectsAdd = operation === 'push' || operation === 'unshift';
           // For removable items, check if move.from matches the objectId or targetContainer
-          const containerMatches = move.from === currentPhase.objectId ||
-                                   move.from === currentPhase.targetContainer ||
-                                   move.from === targetItemId;
+          const containerMatches = expectsAdd
+            ? move.to === currentPhase.targetContainer
+            : move.from === currentPhase.objectId ||
+              move.from === currentPhase.targetContainer ||
+              move.from === targetItemId;
           return itemNameMatches && operationMatches && containerMatches;
         });
 
