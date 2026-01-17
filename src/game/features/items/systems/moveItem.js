@@ -137,6 +137,29 @@ export function moveItem({ itemId, from, to, fromContainer, toContainer, positio
     const itemH = itemObject.height || state.mapData?.tileheight || 32;
     itemObject.x = toContainer.x + toContainer.width / 2 - itemW / 2;
     itemObject.y = toContainer.y + toContainer.height / 2 - itemH / 2;
+
+    // Special case: Teller becomes a container when placed on furniture
+    if (itemObject.objectId === 'kitchen_plate_01' && !itemObject.items) {
+      itemObject.items = [];
+
+      // Add items property to object
+      const itemsProp = {
+        name: 'items',
+        type: 'string',
+        value: '[]'
+      };
+
+      if (!itemObject.properties) {
+        itemObject.properties = [];
+      }
+
+      if (!itemObject.properties.find(p => p.name === 'items')) {
+        itemObject.properties.push(itemsProp);
+      }
+
+      console.log('[moveItem] Teller is now a container!');
+    }
+
     persistWorldState();
     rebuildInteractiveGrid();
     return itemObject;

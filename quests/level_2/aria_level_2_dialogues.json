@@ -1,0 +1,1071 @@
+{
+  "dialogues": {
+    "aria_breakfast_intro": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Guten Morgen! Level 2 erreicht.",
+          "emotion": "happy"
+        },
+        {
+          "text": "Zeit für Frühstück in der Küche.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_kitchen_chaos": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Oh nein... Vom gestrigen Abend steht noch alles herum.",
+          "emotion": "concerned"
+        },
+        {
+          "text": "Wir müssen aufräumen bevor wir frühstücken können.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_scan_table": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Scanne den Tisch um zu sehen was darauf steht.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Nutze console.log(tisch)",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_explain_indexOf": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Neue Methode: indexOf()",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Sie gibt die Position eines Elements im Array zurück.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Wenn das Element nicht gefunden wird: -1",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_teach_indexOf": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Syntax: array.indexOf('element')",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Finde die Position des Ketchups auf dem Tisch.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_indexOf_success": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Richtig! Der Ketchup ist an Position 0.",
+          "emotion": "happy"
+        },
+        {
+          "text": "indexOf() ist nützlich um Elemente in Arrays zu finden.",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_explain_shift": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Neue Methode: shift()",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Das Gegenstück zu pop().",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Entfernt das ERSTE Element, nicht das letzte.",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_teach_shift": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Nimm das Weinglas vom Tisch.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Nutze: tisch.shift()",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_shift_success": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Perfekt! Das Weinglas wurde entfernt.",
+          "emotion": "happy"
+        },
+        {
+          "text": "Symmetrie: pop() = Ende, shift() = Anfang",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_explain_unshift": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Neue Methode: unshift()",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Das Gegenstück zu push().",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Fügt am ANFANG hinzu, nicht am Ende.",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_goto_sink": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Gehe zur Spüle.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_teach_unshift": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "In der Spüle liegt schon etwas anderes.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Wir spülen das Weinglas zuerst.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Nutze: spuehle.unshift('weinglas')",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_unshift_success": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Weinglas ist jetzt vorne in der Spüle!",
+          "emotion": "happy"
+        },
+        {
+          "text": "Symmetrie: push() = Ende, unshift() = Anfang",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_explain_includes": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Neue Methode: includes()",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Einfacher als indexOf() für Existenz-Checks.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Gibt true oder false zurück.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Syntax: array.includes('element')",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_goto_freezer": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Ich habe Durst. Gehe zum Kühlschrank.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_check_freezer": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Prüfe ob Milch im Kühlschrank ist.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Nutze includes().",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_freezer_empty": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Keine Milch drin...",
+          "emotion": "concerned"
+        },
+        {
+          "text": "Moment, da steht ja eine Flasche!",
+          "emotion": "happy"
+        }
+      ]
+    },
+    "aria_found_milk": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Nimm die Milch mit .pop()",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Du kennst das bereits aus Level 1.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_milk_collected": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "*sipppp* ... Ahh, erfrischend!",
+          "emotion": "very_happy"
+        },
+        {
+          "text": "Stelle die Milch zurück in den Kühlschrank.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_freezer_organized": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Milch ist wieder im Kühlschrank.",
+          "emotion": "happy"
+        },
+        {
+          "text": "includes() ist sehr nützlich für schnelle Checks.",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_create_recipe": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Jetzt zum Frühstück!",
+          "emotion": "excited"
+        },
+        {
+          "text": "Was brauche ich nochmal?",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Erstelle ein Rezept-Array mit den Zutaten.",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_recipe_created": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Perfektes Rezept!",
+          "emotion": "happy"
+        },
+        {
+          "text": "Moment... Kaffee sollte zuerst kommen.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_teach_recipe_indexOf": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Finde die Position von Kaffee im Rezept.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Nutze indexOf().",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_recipe_indexOf_success": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Richtig! Kaffee ist an Position 3.",
+          "emotion": "happy"
+        },
+        {
+          "text": "Verschiebe ihn nach vorne mit unshift().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_recipe_unshift_success": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Perfekt! Jetzt ist Kaffee zuerst.",
+          "emotion": "happy"
+        },
+        {
+          "text": "Erst Kaffee, dann Kochen!",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_check_eggs": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Sind Eier im Kühlschrank?",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Prüfe mit includes().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_eggs_found": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Ja, Eier sind drin!",
+          "emotion": "happy"
+        },
+        {
+          "text": "Finde ihre Position mit indexOf().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_eggs_position": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Die Eier sind ganz vorne.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Nimm sie mit shift().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_eggs_collected": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Eier im Inventar!",
+          "emotion": "happy"
+        },
+        {
+          "text": "Jetzt brauchen wir noch die Pfanne.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_goto_wardrobe": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Die Pfanne ist im Schrank.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Nimm sie mit shift().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_pan_collected": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Pfanne im Inventar!",
+          "emotion": "happy"
+        },
+        {
+          "text": "Jetzt zum Herd.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_goto_furnace": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Stelle Pfanne und Eier auf den Herd.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Nutze push() zweimal.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_cooking_start": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Brutzelt schon!",
+          "emotion": "very_happy"
+        },
+        {
+          "text": "Die Eier sind in der Pfanne.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_get_plate": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Wir brauchen einen Teller.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Nimm ihn aus dem Schrank mit shift().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_plate_collected": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Teller im Inventar!",
+          "emotion": "happy"
+        },
+        {
+          "text": "Stelle ihn auf den Tisch.",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_plate_placed": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Der Teller ist jetzt ein Container!",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Du kannst Essen darauf legen.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_serve_eggs": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Serviere die Eier auf dem Teller.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Nutze push().",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_eggs_served": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Sieht lecker aus!",
+          "emotion": "very_happy"
+        },
+        {
+          "text": "Jetzt noch den Kaffee holen.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_check_coffee_table": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Ist Kaffee auf dem Tisch?",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Prüfe mit includes().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_coffee_found": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Ja, Kaffee ist auf dem Tisch!",
+          "emotion": "happy"
+        },
+        {
+          "text": "Finde seine Position mit indexOf().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_coffee_position": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Kaffee ist ganz vorne.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Nimm ihn mit shift().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_coffee_collected": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Kaffee im Inventar!",
+          "emotion": "happy"
+        },
+        {
+          "text": "Stelle ihn auf den Tisch mit dem Frühstück.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_coffee_placed": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Perfekt! Frühstück ist fertig!",
+          "emotion": "very_happy"
+        },
+        {
+          "text": "Teller mit Eiern und Kaffee daneben.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_level2_complete": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Level 2 abgeschlossen!",
+          "emotion": "very_happy"
+        },
+        {
+          "text": "Du kennst jetzt: indexOf, includes, shift, unshift",
+          "emotion": "proud"
+        },
+        {
+          "text": "Vier wichtige Array-Methoden gemeistert!",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Die Küche ist aufgeräumt. Weiter geht's.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_indexOf_ketchup": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Wo steht der Ketchup?",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Nutze indexOf() um die Position zu finden.",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_shift_weinglas": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Das Weinglas muss weg.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Nutze shift() um das erste Element zu entfernen.",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_unshift_spuele": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Füge das Weinglas in die Spüle ein.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Nutze unshift() um es vorne hinzuzufügen.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_includes_milch": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Ist Milch im Kühlschrank?",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Prüfe mit includes().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_milch_not_found": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Keine Milch drin...",
+          "emotion": "concerned"
+        },
+        {
+          "text": "Moment, da steht ja eine Flasche auf dem Kühlschrank!",
+          "emotion": "happy"
+        }
+      ]
+    },
+    "aria_shift_milch": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Das Milchglas hat nur ein Element.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Nimm es mit shift().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_drink": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "*sipppp* ... Ahh, erfrischend!",
+          "emotion": "very_happy"
+        }
+      ]
+    },
+    "aria_push_milch": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Stelle die Milch in den Kühlschrank.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Nutze push().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_milch_stored": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Milch ist wieder im Kühlschrank.",
+          "emotion": "happy"
+        }
+      ]
+    },
+    "aria_indexOf_kaffee_recipe": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Wo ist Kaffee im Rezept?",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Nutze indexOf().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_unshift_kaffee": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Kaffee sollte zuerst kommen!",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Nutze unshift() um ihn vorne hinzuzufügen.",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_kaffee_front": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Perfekt! Kaffee ist jetzt zuerst.",
+          "emotion": "happy"
+        },
+        {
+          "text": "Erst Kaffee, dann kochen!",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_includes_eier": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Sind Eier im Kühlschrank?",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Prüfe mit includes().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_eier_found": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Ja, Eier sind drin!",
+          "emotion": "happy"
+        }
+      ]
+    },
+    "aria_indexOf_eier": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Wo sind die Eier?",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Nutze indexOf().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_eier_position": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Die Eier sind ganz vorne!",
+          "emotion": "happy"
+        }
+      ]
+    },
+    "aria_shift_eier": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Nimm die Eier.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Nutze shift().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_eier_taken": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Eier im Inventar!",
+          "emotion": "happy"
+        },
+        {
+          "text": "Jetzt die Pfanne holen.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_shift_teller": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Nimm den Teller aus dem Schrank.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Nutze shift().",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_teller_taken": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Teller im Inventar!",
+          "emotion": "happy"
+        }
+      ]
+    },
+    "aria_pfanne_herd": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Stelle Pfanne und Eier auf den Herd.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Nutze push() zweimal.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_visual_swap": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Brutzelt schon!",
+          "emotion": "very_happy"
+        },
+        {
+          "text": "Die Eier sind in der Pfanne.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_teller_platzieren": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Stelle den Teller auf den Tisch.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Nutze push().",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_teller_container": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Der Teller ist jetzt ein Container!",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Du kannst Essen darauf legen.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_pfanne_auf_teller": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Serviere die Eier auf dem Teller.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Nutze push().",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_essen_serviert": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Sieht lecker aus!",
+          "emotion": "very_happy"
+        },
+        {
+          "text": "Jetzt noch den Kaffee holen.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_includes_kaffee_tisch": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Ist Kaffee auf dem Tisch?",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Prüfe mit includes().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_kaffee_vorhanden": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Ja, Kaffee ist auf dem Tisch!",
+          "emotion": "happy"
+        }
+      ]
+    },
+    "aria_indexOf_kaffee_tisch": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Wo steht der Kaffee?",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Nutze indexOf().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_kaffee_tisch_position": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Kaffee ist ganz vorne!",
+          "emotion": "happy"
+        }
+      ]
+    },
+    "aria_shift_kaffee": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Nimm den Kaffee.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Nutze shift().",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_kaffee_position": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Kaffee im Inventar!",
+          "emotion": "happy"
+        }
+      ]
+    },
+    "aria_push_kaffee": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Stelle den Kaffee auf den Tisch.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Nutze push().",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_kaffee_warm": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Perfekt! Frühstück ist fertig!",
+          "emotion": "very_happy"
+        },
+        {
+          "text": "Teller mit Eiern und Kaffee daneben.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    "aria_breakfast_complete": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Wunderbar! Alles ist fertig.",
+          "emotion": "very_happy"
+        },
+        {
+          "text": "Level 2 komplett!",
+          "emotion": "proud"
+        }
+      ]
+    },
+    "aria_pfanne_schrank": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Die Pfanne liegt im Schrank.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Hol sie mit pop() heraus.",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_pfanne_taken": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Pfanne eingesammelt.",
+          "emotion": "happy"
+        }
+      ]
+    },
+    "aria_pfanne_fertig": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Die Eier sind fertig.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Nimm die Pfanne vom Herd.",
+          "emotion": "teaching"
+        }
+      ]
+    },
+    "aria_pfanne_im_inventar": {
+      "speaker": "ARIA",
+      "messages": [
+        {
+          "text": "Pfanne im Inventar.",
+          "emotion": "happy"
+        }
+      ]
+    }
+  }
+}

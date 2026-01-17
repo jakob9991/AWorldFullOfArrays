@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
     <meta charset="UTF-8">
@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="./src/styles/responsive.css">
     <link rel="stylesheet" href="./src/styles/settings-menu.css">
     <link rel="stylesheet" href="./src/styles/pause-overlay.css">
+    <link rel="stylesheet" href="./src/styles/transitions.css">
 </head>
 <body>
 
@@ -181,9 +182,12 @@
                         EINSTELLUNGEN
                     </button>
                     <button id="settings-back-menu" class="menu-btn">
-                        ZUM HAUPTMENÜ
+                        ZUM HAUPTMEN�
                     </button>
                     <div class="pause-divider"></div>
+                    <button id="quest-step-back" class="menu-btn">
+                        EINEN STEP ZURUECK
+                    </button>
                     <button id="settings-reset" class="menu-btn btn-danger">
                         LEVEL RESET
                     </button>
@@ -305,7 +309,7 @@
         <div id="perf-overlay" class="perf-overlay hidden"></div>
 
     </div>
-
+    <div id="transition-layer" class="transition-overlay"></div>
    <script type="module" src="./src/main.js"></script>
 </body>
 </html>

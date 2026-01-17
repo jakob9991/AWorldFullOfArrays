@@ -142,18 +142,20 @@ function getVisibleItemsInFurniture(furniture) {
   itemIdsArray.forEach(itemId => {
     // OPTIMIZED: Fast O(1) lookup instead of O(n) find
     const itemObj = state.objectIndex?.getByObjectId(itemId);
-    const isVisible = itemObj?.visible !== false;
+    if (!itemObj && !state.itemCatalog?.[itemId]) return;
+    const itemName = getItemName(itemId);
 
-    if (isVisible) {
-      const itemName = itemObj ? itemObj.name : itemId;
+    if (!itemName) return;
 
-      if (itemObj) {
-        const itemVarName = state.codeContext.sanitizeVarName(itemName);
-        state.codeContext.registerItemObject(itemVarName, itemObj);
-      }
+    // Skip invisible items in arrays (keep them hidden until revealed)
+    if (itemObj?.visible === false) return;
 
-      visibleItems.push(itemName);
+    if (itemObj) {
+      const itemVarName = state.codeContext.sanitizeVarName(itemName);
+      state.codeContext.registerItemObject(itemVarName, itemObj);
     }
+
+    visibleItems.push(itemName);
   });
 
   return visibleItems;
@@ -307,7 +309,10 @@ export function updateArrayPanel() {
     const currentVersion = state.codeContext.getVersion?.();
     if (currentVersion !== state.lastCodeContextVersion) {
       const context = state.codeContext.getExecutionContext();
-      state.codeEditor.updateVariableDeclarations(context);
+      const currentQuest = state.questManager?.currentQuest;
+      const currentPhase = state.questManager?.getCurrentPhase?.();
+      const shouldBlur = currentQuest?.blurScannedVariables === true || currentPhase?.blurScannedVariables === true;
+      state.codeEditor.updateVariableDeclarations(context, shouldBlur);
       state.lastCodeContextVersion = currentVersion;
     }
   }

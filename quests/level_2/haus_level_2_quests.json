@@ -1,0 +1,1047 @@
+{
+  "mapId": "haus",
+  "level": 2,
+  "quests": [
+    {
+      "id": "quest_breakfast_01_intro",
+      "name": "Frühstück in der Küche",
+      "description": "Zeit für Frühstück",
+      "triggerObjectId": null,
+      "autoStart": true,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_breakfast_intro",
+          "objective": "Höre ARIA zu",
+          "autoComplete": true
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_kitchen_chaos",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_02_scan_table",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_02_scan_table",
+      "name": "Chaos auf dem Tisch",
+      "description": "Sieh dir an was auf dem Tisch steht",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "wait_for_scan",
+          "objectId": "kitchen_table_02",
+          "objective": "Gehe zum Tisch"
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_scan_table",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "challengeType": "full-code",
+          "objectId": "kitchen_table_02",
+          "objective": "Scanne den Tisch: console.log(tisch)",
+          "codeTemplate": "// Was steht auf dem Tisch?\n\n",
+          "expectedOutput": "[\"weinglas\",\"kaffeetasse\"]",
+          "hints": {
+            "level1": {
+              "text": "Nutze console.log() um Arrays auszugeben",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: console.log(tisch)",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Das kennst du schon aus Level 1!",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        }
+      ],
+      "nextQuestId": "quest_breakfast_03_indexOf_ketchup",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_03_indexOf_ketchup",
+      "name": "indexOf() lernen",
+      "description": "Finde die Position des Ketchups",
+      "triggerObjectId": null,
+      "blurScannedVariables": true,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_explain_indexOf",
+          "objective": "Lerne indexOf()",
+          "autoComplete": true
+        },
+        {
+          "type": "wait_for_scan",
+          "objectId": "kitchen_table_01",
+          "objective": "Gehe zum anderen Tisch",
+          "blurScannedVariables": true
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_indexOf_ketchup",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "challengeType": "full-code",
+          "objectId": "kitchen_table_01",
+          "objective": "Finde Ketchup-Position: tisch.indexOf('ketchup')",
+          "codeTemplate": "// An welcher Position steht der Ketchup?\n\n",
+          "blurScannedVariables": true,
+          "expectedOutput": "0",
+          "hints": {
+            "level1": {
+              "text": "indexOf() gibt die Position zurück (0 = erste Position)",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: tisch.indexOf('ketchup')",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Wenn nicht gefunden, gibt es -1 zurück",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_indexOf_success",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_04_shift_weinglas",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_04_shift_weinglas",
+      "name": "shift() lernen",
+      "description": "Räume das Weinglas weg",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_explain_shift",
+          "objective": "Lerne shift()",
+          "autoComplete": true
+        },
+        {
+          "type": "wait_for_scan",
+          "objectId": "kitchen_table_02",
+          "objective": "Zurück zum ersten Tisch"
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_shift_weinglas",
+          "autoComplete": true
+        },
+        {
+          "type": "array_manipulation",
+          "objective": "Nimm Weinglas: tisch.shift()",
+          "objectId": "kitchen_table_02",
+          "targetContainer": "tisch",
+          "targetItem": "weinglas",
+          "operation": "shift",
+          "hints": {
+            "level1": {
+              "text": "shift() entfernt das ERSTE Element",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: tisch.shift()",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Wie pop(), aber am Anfang statt am Ende",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_shift_success",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_05_unshift_spuele",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_05_unshift_spuele",
+      "name": "unshift() lernen",
+      "description": "Spüle das Weinglas zuerst",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_explain_unshift",
+          "objective": "Lerne unshift()",
+          "autoComplete": true
+        },
+        {
+          "type": "wait_for_scan",
+          "objectId": "kitchen_sink_01",
+          "objective": "Gehe zur Spüle"
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_unshift_spuele",
+          "autoComplete": true
+        },
+        {
+          "type": "array_manipulation",
+          "objective": "Weinglas zuerst: spuehle.unshift('weinglas')",
+          "objectId": "kitchen_sink_01",
+          "targetContainer": "spuehle",
+          "targetItem": "weinglas",
+          "operation": "unshift",
+          "hints": {
+            "level1": {
+              "text": "unshift() fügt am ANFANG hinzu",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: spuehle.unshift('weinglas')",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Wie push(), aber am Anfang statt am Ende",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_unshift_success",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_06_includes_milch",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_06_includes_milch",
+      "name": "includes() lernen",
+      "description": "Prüfe ob Milch im Kühlschrank ist",
+      "triggerObjectId": null,
+      "blurScannedVariables": true,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_explain_includes",
+          "objective": "Lerne includes()",
+          "autoComplete": true
+        },
+        {
+          "type": "wait_for_scan",
+          "objectId": "kitchen_freezer_01",
+          "objective": "Gehe zum Kühlschrank"
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_includes_milch",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "challengeType": "full-code",
+          "objectId": "kitchen_freezer_01",
+          "objective": "Prüfe Milch: kuehlschrank.includes('milchglas')",
+          "codeTemplate": "// Ist Milch im Kühlschrank?\n\n",
+          "blurScannedVariables": true,
+          "expectedOutput": "false",
+          "hints": {
+            "level1": {
+              "text": "includes() gibt true oder false zurück",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: kuehlschrank.includes('milch')",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Der Kühlschrank ist leer, also false",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_milch_not_found",
+          "autoComplete": true
+        }
+      ],
+      "onComplete": {
+        "action": "set_object_visible",
+        "objectId": "kitchen_milkglass_01",
+        "visible": true
+      },
+      "nextQuestId": "quest_breakfast_07_shift_milch",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_07_shift_milch",
+      "name": "Milch nehmen",
+      "description": "Die Milch steht auf dem Kühlschrank",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "wait_for_scan",
+          "objectId": "kitchen_milkglass_01",
+          "objective": "Scanne das Milchglas"
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_shift_milch",
+          "autoComplete": true
+        },
+        {
+          "type": "array_manipulation",
+          "objective": "Nimm Milch: tisch.shift()",
+          "objectId": "kitchen_milkglass_01",
+          "targetContainer": "tisch",
+          "targetItem": "milchglas",
+          "operation": "shift",
+          "hints": {
+            "level1": {
+              "text": "shift() entfernt das erste Element",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: tisch.shift()",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Das Milchglas hat nur ein Element",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_drink",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_08_push_milch",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_08_push_milch",
+      "name": "Milch zurück in Kühlschrank",
+      "description": "Bevor sie warm wird",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "wait_for_scan",
+          "objectId": "kitchen_freezer_01",
+          "objective": "Zurück zum Kühlschrank"
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_push_milch",
+          "autoComplete": true
+        },
+        {
+          "type": "array_manipulation",
+          "objective": "Milch hinzufügen: kuehlschrank.push('milchglas')",
+          "objectId": "kitchen_freezer_01",
+          "targetContainer": "kuehlschrank",
+          "targetItem": "milchglas",
+          "operation": "push",
+          "hints": {
+            "level1": {
+              "text": "Die Milch ist in deinem Inventar",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: kuehlschrank.push('milchglas')",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "push() fügt am Ende hinzu",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_milch_stored",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_09_create_recipe",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_09_create_recipe",
+      "name": "Frühstücks-Rezept",
+      "description": "Erstelle dein Rezept-Array",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_create_recipe",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "challengeType": "full-code",
+          "objective": "Erstelle const fruehstueck mit [\"eier\",\"salz\",\"pfeffer\",\"kaffee\"] und gib es aus per console.log",
+          "codeTemplate": "// Zeile 1: const fruehstueck = ['eier', 'salz', 'pfeffer', 'kaffee']\n// Zeile 2: console.log(fruestueck)\n\n",
+          "maxUserLines": 2,
+          "expectedOutput": "[\"eier\",\"salz\",\"pfeffer\",\"kaffee\"]",
+          "hints": {
+            "level1": {
+              "text": "Arrays werden mit [] erstellt",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Zeile 1: const fruehstueck = ['eier', 'salz', 'pfeffer', 'kaffee']",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Zeile 2: console.log(fruestueck)",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_recipe_created",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_10_indexOf_kaffee",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_10_indexOf_kaffee",
+      "name": "Kaffee-Position im Rezept",
+      "description": "Wo steht der Kaffee?",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_indexOf_kaffee_recipe",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "challengeType": "full-code",
+          "objective": "Finde Position: fruehstueck.indexOf('kaffee')",
+          "codeTemplate": "// An welcher Position steht Kaffee?\n\n",
+          "tempVariables": {
+            "fruehstueck": [
+              "eier",
+              "salz",
+              "pfeffer",
+              "kaffee"
+            ]
+          },
+          "expectedOutput": "3",
+          "hints": {
+            "level1": {
+              "text": "indexOf() durchsucht das Array",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: fruehstueck.indexOf('kaffee')",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Position 3 = viertes Element (0-basiert)",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_kaffee_position",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_12_includes_eier",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_12_includes_eier",
+      "name": "Eier suchen",
+      "description": "Sind Eier im Kühlschrank?",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "wait_for_scan",
+          "objectId": "kitchen_freezer_01",
+          "objective": "Zurück zum Kühlschrank"
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_includes_eier",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "challengeType": "full-code",
+          "objectId": "kitchen_freezer_01",
+          "objective": "Prüfe Eier: kuehlschrank.includes('eier')",
+          "codeTemplate": "// Sind Eier da?\n\n",
+          "blurScannedVariables": true,
+          "expectedOutput": "true",
+          "hints": {
+            "level1": {
+              "text": "includes() prüft ob Element vorhanden ist",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: kuehlschrank.includes('eier')",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Wenn vorhanden: true, sonst false",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_eier_found",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_13_indexOf_eier",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_13_indexOf_eier",
+      "name": "Eier-Position",
+      "description": "Wo liegen die Eier?",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_indexOf_eier",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "challengeType": "full-code",
+          "objectId": "kitchen_freezer_01",
+          "objective": "Finde Position: kuehlschrank.indexOf('eier')",
+          "codeTemplate": "// Wo liegen die Eier?\n\n",
+          "blurScannedVariables": true,
+          "expectedOutput": "0",
+          "hints": {
+            "level1": {
+              "text": "indexOf() gibt die Position zurück",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: kuehlschrank.indexOf('eier')",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Position 0 = ganz vorne",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_eier_position",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_14_shift_eier",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_14_shift_eier",
+      "name": "Eier nehmen",
+      "description": "Nimm die Eier vom Anfang",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_shift_eier",
+          "autoComplete": true
+        },
+        {
+          "type": "array_manipulation",
+          "objective": "Nimm Eier: kuehlschrank.shift()",
+          "objectId": "kitchen_freezer_01",
+          "targetContainer": "kuehlschrank",
+          "targetItem": "eier",
+          "operation": "shift",
+          "hints": {
+            "level1": {
+              "text": "shift() nimmt das erste Element",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: kuehlschrank.shift()",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Die Eier sind jetzt im Inventar",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_eier_taken",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_14_pfanne_schrank",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_14_pfanne_schrank",
+      "name": "Pfanne holen",
+      "description": "Pfanne liegt im Schrank",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "wait_for_scan",
+          "objectId": "kitchen_wardrobe_01",
+          "objective": "Gehe zum Schrank"
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_pfanne_schrank",
+          "autoComplete": true
+        },
+        {
+          "type": "array_manipulation",
+          "objective": "Hole die Pfanne: schrank.pop()",
+          "objectId": "kitchen_wardrobe_01",
+          "targetContainer": "schrank",
+          "targetItem": "pfanne",
+          "operation": "pop",
+          "hints": {
+            "level1": {
+              "text": ".pop() entfernt das letzte Element.",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: schrank.pop()",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Die Pfanne kommt ins Inventar.",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_pfanne_taken",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_15_pfanne_herd",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_15_pfanne_herd",
+      "name": "Pfanne auf Herd",
+      "description": "Zwei Zeilen Code!",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "wait_for_scan",
+          "objectId": "kitchen_furnace_01",
+          "objective": "Gehe zum Herd"
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_pfanne_herd",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "challengeType": "full-code",
+          "objectId": "kitchen_furnace_01",
+          "objective": "Pfanne + Eier: herd.push('pfanne') und herd.push('eier')",
+          "codeTemplate": "// Zwei Zeilen:\n// 1. Pfanne auf Herd\n// 2. Eier in Pfanne\n\n",
+          "maxUserLines": 2,
+          "expectedOutput": "2",
+          "hints": {
+            "level1": {
+              "text": "Zwei push() Operationen nacheinander",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Zeile 1: herd.push('pfanne')\nZeile 2: herd.push('eier')",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Die zweite Operation gibt die neue Länge zurück (2)",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          },
+          "onSuccessActions": [
+            {
+              "type": "setVisible",
+              "objectId": "kitchen01_panWithEgg_01",
+              "visible": true
+            },
+            {
+              "type": "removeInventoryItem",
+              "objectId": "kitchen_pan_01"
+            },
+            {
+              "type": "removeInventoryItem",
+              "objectId": "kitchen01_eggs_01"
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_visual_swap",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_18_pfanne_fertig",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_18_pfanne_fertig",
+      "name": "Pfanne fertig",
+      "description": "Vom Herd nehmen",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_pfanne_fertig",
+          "autoComplete": true
+        },
+        {
+          "type": "array_manipulation",
+          "objective": "Nimm die Pfanne: herd.shift()",
+          "objectId": "kitchen_furnace_01",
+          "targetContainer": "herd",
+          "targetItem": "pfanneMitEi",
+          "operation": "shift",
+          "hints": {
+            "level1": {
+              "text": "shift() nimmt das erste Element",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: herd.shift()",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Die Pfanne landet im Inventar",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_pfanne_im_inventar",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_18_pfanne_auf_teller",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_18_pfanne_auf_teller",
+      "name": "Essen auf Teller",
+      "description": "Pfanne mit Ei auf den Teller",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_pfanne_auf_teller",
+          "autoComplete": true
+        },
+        {
+          "type": "array_manipulation",
+          "objective": "Pfanne auf Teller: teller.push('pfanneMitEi')",
+          "objectId": "kitchen_plate_01",
+          "targetContainer": "teller",
+          "targetItem": "pfanneMitEi",
+          "operation": "push",
+          "hints": {
+            "level1": {
+              "text": "Der Teller ist jetzt ein Container!",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: teller.push('pfanneMitEi')",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Die Pfanne mit Ei ist ein Item",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_essen_serviert",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_19_includes_kaffee",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_19_includes_kaffee",
+      "name": "Kaffee auf Tisch?",
+      "description": "Stand da nicht noch Kaffee?",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "wait_for_scan",
+          "objectId": "kitchen_table_02",
+          "objective": "Zum anderen Tisch"
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_includes_kaffee_tisch",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "challengeType": "full-code",
+          "objectId": "kitchen_table_02",
+          "objective": "Prüfe Kaffee: tisch.includes('kaffee')",
+          "codeTemplate": "// Ist Kaffee auf dem Tisch?\n\n",
+          "blurScannedVariables": true,
+          "expectedOutput": "true",
+          "hints": {
+            "level1": {
+              "text": "includes() prüft Vorhandensein",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: tisch.includes('kaffee')",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Der Kaffee steht noch da: true",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_kaffee_vorhanden",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_20_indexOf_kaffee_tisch",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_20_indexOf_kaffee_tisch",
+      "name": "Kaffee-Position auf Tisch",
+      "description": "Wo steht er genau?",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_indexOf_kaffee_tisch",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "challengeType": "full-code",
+          "objectId": "kitchen_table_02",
+          "objective": "Finde Position: tisch.indexOf('kaffee')",
+          "codeTemplate": "// Wo steht der Kaffee?\n\n",
+          "blurScannedVariables": true,
+          "expectedOutput": "0",
+          "hints": {
+            "level1": {
+              "text": "indexOf() für die Position",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: tisch.indexOf('kaffee')",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Position 0 = ganz vorne (Weinglas weg!)",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_kaffee_tisch_position",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_21_shift_kaffee",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_21_shift_kaffee",
+      "name": "Kaffee nehmen",
+      "description": "Von vorne nehmen mit shift()",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_shift_kaffee",
+          "autoComplete": true
+        },
+        {
+          "type": "array_manipulation",
+          "objective": "Nimm Kaffee: tisch.shift()",
+          "objectId": "kitchen_table_02",
+          "targetContainer": "tisch",
+          "targetItem": "kaffee",
+          "operation": "shift",
+          "hints": {
+            "level1": {
+              "text": "shift() für erstes Element",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: tisch.shift()",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Der Kaffee kommt ins Inventar",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_kaffee_warm",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": "quest_breakfast_22_push_kaffee",
+      "reward": null
+    },
+    {
+      "id": "quest_breakfast_22_push_kaffee",
+      "name": "Kaffee auf Tisch stellen",
+      "description": "Neben den Teller",
+      "triggerObjectId": null,
+      "phases": [
+        {
+          "type": "wait_for_scan",
+          "objectId": "kitchen_table_01",
+          "objective": "Zurück zum Esstisch"
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_push_kaffee",
+          "autoComplete": true
+        },
+        {
+          "type": "array_manipulation",
+          "objective": "Kaffee hinzufügen: tisch.push('kaffee')",
+          "objectId": "kitchen_table_01",
+          "targetContainer": "tisch",
+          "targetItem": "kaffee",
+          "operation": "push",
+          "hints": {
+            "level1": {
+              "text": "push() fügt am Ende hinzu",
+              "revealAfter": 10000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "Schreibe: tisch.push('kaffee')",
+              "revealAfter": 20000,
+              "type": "syntax"
+            },
+            "level3": {
+              "text": "Der Kaffee ist im Inventar",
+              "revealAfter": 30000,
+              "type": "example"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_breakfast_complete",
+          "autoComplete": true
+        }
+      ],
+      "nextQuestId": null,
+      "reward": {
+        "unlockedFeature": "level_3_access"
+      },
+      "completionDialogueId": "aria_breakfast_complete"
+    }
+  ]
+}

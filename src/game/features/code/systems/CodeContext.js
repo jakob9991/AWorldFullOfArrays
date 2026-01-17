@@ -3,6 +3,7 @@ export class CodeContext {
   constructor() {
  
     this.availableVariables = new Map();
+    this.tempVariables = new Set();
 
     // Name resolution maps (for visual feedback)
     this.itemNameToObjectMap = new Map(); 
@@ -64,6 +65,8 @@ export class CodeContext {
     const currentVarNames = new Set(
       Array.from(currentlyScannedIds).map(id => this.sanitizeVarName(id))
     );
+    // Keep temporary variables alive while a quest phase needs them
+    this.tempVariables.forEach((varName) => currentVarNames.add(varName));
 
     // Remove variables that are not in the current scan
     let removed = false;
@@ -152,6 +155,36 @@ export class CodeContext {
     this.itemNameToObjectMap.clear();
     this.furnitureNameToObjectMap.clear();
     this.dropZoneNameToObjectMap.clear();
+    this.tempVariables.clear();
+    this._version += 1;
+  }
+
+  /**
+   * Register temporary variables that should persist during a quest phase.
+   * @param {Object} variables - { name: arrayValue }
+   */
+  setTempVariables(variables) {
+    if (!variables || typeof variables !== 'object') return;
+
+    Object.entries(variables).forEach(([name, value]) => {
+      const varName = this.sanitizeVarName(name);
+      if (Array.isArray(value)) {
+        this.availableVariables.set(varName, value);
+        this.tempVariables.add(varName);
+        this._version += 1;
+      }
+    });
+  }
+
+  /**
+   * Clear temporary variables registered for a quest phase.
+   */
+  clearTempVariables() {
+    if (this.tempVariables.size === 0) return;
+    this.tempVariables.forEach((varName) => {
+      this.availableVariables.delete(varName);
+    });
+    this.tempVariables.clear();
     this._version += 1;
   }
 

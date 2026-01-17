@@ -6,6 +6,8 @@ import { updateArrayPanelIfNeeded } from '../../items/interaction/index.js';
 import { loadCollisionRects, loadInteractiveObjects } from '../../world/systems/mapLoader.js';
 import { SaveManager } from '../../../core/state/SaveManager.js';
 import { scanNearbyObjects, getObjectInFront } from '../../items/interaction/objectDetection.js';
+import { QuestStepStateManager } from './QuestStepStateManager.js';
+import { setObjectVisible } from '../../items/systems/itemHelpers.js';
 
 export default class QuestManager {
   constructor() {
@@ -15,6 +17,8 @@ export default class QuestManager {
     this.completedQuests = [];
     this.questTriggers = new Map();
     this.levelIndex = this.getProgressFromStorage();
+    this.stepStateManager = new QuestStepStateManager();
+    this.suppressImmediateCheck = false;
 
     // Tracking für scan_objects Phase
     this.scannedObjects = new Set(); // IDs der gescannten Objekte
@@ -200,9 +204,17 @@ export default class QuestManager {
     quest.phases.forEach(phase => {
       if (phase.objective) {
         objectives.push(phase.objective);
+        return;
+      }
+      if (phase.type === 'dialogue') {
+        objectives.push('Hoere ARIA zu');
       }
     });
     return objectives;
+  }
+
+  isObjectivePhase(phase) {
+    return Boolean(phase?.objective) || phase?.type === 'dialogue';
   }
 
   // Startet Quest basierend auf Objekt-Interaktion
@@ -223,6 +235,7 @@ export default class QuestManager {
       console.error('[QuestManager] Invalid phase index');
       return;
     }
+
 
 
     switch (phase.type) {
@@ -322,6 +335,9 @@ export default class QuestManager {
     }
 
     if (state.codeEditor && state.furnitureCodeManager) {
+      if (state.codeContext && phase.tempVariables) {
+        state.codeContext.setTempVariables(phase.tempVariables);
+      }
       // Get target furniture ID - prefer phase.objectId, fallback to previous logic
       const targetFurnitureId = phase.objectId || this.findTargetFurnitureForQuest();
 
@@ -355,6 +371,10 @@ export default class QuestManager {
         readOnly: phase.readOnly || false,
         maxUserLines: phase.maxUserLines,
         onSuccess: () => {
+          this.applyPhaseSuccessActions(phase);
+          if (state.codeContext && phase.tempVariables) {
+            state.codeContext.clearTempVariables();
+          }
       // Save quest code to the target furniture and keep it in the editor
       if (targetFurnitureId && state.codeEditor) {
         const questCode = state.codeEditor.getUserCode();
@@ -377,6 +397,42 @@ export default class QuestManager {
       console.warn('[QuestManager] CodeEditor or FurnitureCodeManager not available');
       // Fallback: auto-complete
       this.completeCurrentPhase();
+    }
+  }
+
+  applyPhaseSuccessActions(phase) {
+    if (!phase || !Array.isArray(phase.onSuccessActions)) return;
+
+    phase.onSuccessActions.forEach((action) => {
+      if (!action || !action.type) return;
+
+      if (action.type === 'setVisible' && action.objectId) {
+        const target = state.objectIndex?.getByObjectId(action.objectId);
+        if (target) {
+          target.visible = action.visible !== false;
+        }
+      }
+
+      if (action.type === 'removeInventoryItem') {
+        const itemId = action.objectId;
+        const itemName = action.itemName;
+        let targetId = itemId || null;
+
+        if (!targetId && itemName && state.itemCatalog) {
+          const match = Object.values(state.itemCatalog).find(entry =>
+            entry?.name?.toLowerCase() === String(itemName).toLowerCase()
+          );
+          targetId = match?.objectId || null;
+        }
+
+        if (targetId && Array.isArray(state.inventory)) {
+          state.inventory = state.inventory.filter(id => id !== targetId);
+        }
+      }
+    });
+
+    if (state.inventoryUI) {
+      state.inventoryUI.updateItems(state.inventory || [], state.itemCatalog || {});
     }
   }
 
@@ -444,6 +500,7 @@ export default class QuestManager {
 
     // Phase wird durch onInteractWithObject() abgeschlossen
     if (phase.objectId && state.adam) {
+      if (this.suppressImmediateCheck) return;
       const objects = getObjectInFront(
         state.adam.x,
         state.adam.y,
@@ -525,6 +582,7 @@ export default class QuestManager {
     updateArrayPanelIfNeeded(true);
 
     if (phase.objectId && state.adam) {
+      if (this.suppressImmediateCheck) return;
       const scanResults = scanNearbyObjects(
         state.adam.x,
         state.adam.y,
@@ -1000,7 +1058,7 @@ export default class QuestManager {
 
     // UI Update: Markiere das Objective als abgeschlossen (wenn es eines hat)
     const completedPhase = this.currentQuest.phases[this.currentPhaseIndex];
-    if (completedPhase && completedPhase.objective && state.uiQuestLog) {
+    if (completedPhase && this.isObjectivePhase(completedPhase) && state.uiQuestLog) {
       const willCompleteQuest = this.currentPhaseIndex + 1 >= this.currentQuest.phases.length;
 
       // Finde den Objective-Index basierend auf allen Objectives mit Text
@@ -1014,6 +1072,9 @@ export default class QuestManager {
         }
       }
     }
+
+    // Snapshot AFTER completing this phase (captures end state + player position)
+    this.stepStateManager.saveSnapshot(this.currentQuest.id, this.currentPhaseIndex);
 
     this.currentPhaseIndex++;
 
@@ -1062,7 +1123,10 @@ export default class QuestManager {
     }
     this.currentPhaseIndex = targetPhaseIndex;
     this.syncQuestLogForCurrentPhase();
+    this.suppressImmediateCheck = true;
+    this.stepStateManager.restoreSnapshotForPhaseStart(this.currentQuest.id, this.currentPhaseIndex);
     this.executeCurrentPhase();
+    this.suppressImmediateCheck = false;
     this.saveQuestProgress();
   }
 
@@ -1102,7 +1166,7 @@ export default class QuestManager {
   findPreviousObjectivePhaseIndex(fromIndex) {
     if (!this.currentQuest || !this.currentQuest.phases) return 0;
     for (let i = fromIndex; i >= 0; i--) {
-      if (this.currentQuest.phases[i]?.objective) {
+      if (this.isObjectivePhase(this.currentQuest.phases[i])) {
         return i;
       }
     }
@@ -1112,7 +1176,7 @@ export default class QuestManager {
   findLastObjectivePhaseIndex(quest) {
     if (!quest?.phases) return 0;
     for (let i = quest.phases.length - 1; i >= 0; i--) {
-      if (quest.phases[i]?.objective) {
+      if (this.isObjectivePhase(quest.phases[i])) {
         return i;
       }
     }
@@ -1149,13 +1213,13 @@ export default class QuestManager {
 
     let objectiveIndex = 0;
     for (let i = 0; i < phaseIndex; i++) {
-      if (this.currentQuest.phases[i]?.objective) {
+      if (this.isObjectivePhase(this.currentQuest.phases[i])) {
         objectiveIndex++;
       }
     }
 
     // Prüfe ob die aktuelle Phase ein Objective hat
-    if (this.currentQuest.phases[phaseIndex]?.objective) {
+    if (this.isObjectivePhase(this.currentQuest.phases[phaseIndex])) {
       return objectiveIndex;
     }
     return -1;
@@ -1185,6 +1249,11 @@ export default class QuestManager {
     // Completion dialogue
     if (this.currentQuest.completionDialogueId && state.dialogueManager) {
       state.dialogueManager.show(this.currentQuest.completionDialogueId);
+    }
+
+    // NEW: Handle onComplete actions
+    if (this.currentQuest.onComplete) {
+      this.executeQuestAction(this.currentQuest.onComplete);
     }
 
     // NEU: Prüfe ob alle Quests für aktuelles Level fertig sind
@@ -1299,6 +1368,25 @@ export default class QuestManager {
   // Debug: Skip current phase
   skipPhase() {
     this.completeCurrentPhase();
+  }
+
+  // Execute quest completion actions (like making objects visible)
+  executeQuestAction(action) {
+    if (!action || !action.action) return;
+
+    console.log('[QuestManager] Executing quest action:', action);
+
+    switch (action.action) {
+      case 'set_object_visible':
+        if (action.objectId) {
+          setObjectVisible(action.objectId, action.visible !== false, state);
+          console.log(`[QuestManager] Set ${action.objectId} visible=${action.visible}`);
+        }
+        break;
+
+      default:
+        console.warn('[QuestManager] Unknown quest action:', action.action);
+    }
   }
 
   dispose() {

@@ -197,6 +197,19 @@
     background-color: rgba(198, 124, 59, 0.1) !important; /* Ganz leichtes Orange */
 }
 
+/* Schreibbare Zeilen (User-Code-Bereich) - DEUTLICH highlighten */
+.user-line-allowed {
+    background-color: rgba(255, 255, 255, 0.4) !important; /* Heller Bereich */
+    border-left: 4px solid var(--accent-orange) !important; /* Orange Marker am Rand */
+    box-shadow: inset 0 0 10px rgba(198, 124, 59, 0.15); /* Leuchten */
+}
+
+/* Noch deutlicher wenn aktive Zeile UND schreibbar */
+.cm-activeLine.user-line-allowed {
+    background-color: rgba(255, 255, 255, 0.6) !important;
+    border-left-color: #ff6b35 !important; /* Kräftiges Orange */
+}
+
 /* Cursor */
 .cm-cursor {
     border-left-color: var(--text-dark) !important; /* Schwarzer Cursor */

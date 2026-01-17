@@ -23,7 +23,10 @@ export async function applyVisualChanges(itemMoves, codeContext) {
   // Refresh editor variable declarations to show updated arrays
   if (state.codeEditor) {
     const context = state.codeContext.getExecutionContext();
-    state.codeEditor.updateVariableDeclarations(context);
+    const currentQuest = state.questManager?.currentQuest;
+    const currentPhase = state.questManager?.getCurrentPhase?.();
+    const shouldBlur = currentQuest?.blurScannedVariables === true || currentPhase?.blurScannedVariables === true;
+    state.codeEditor.updateVariableDeclarations(context, shouldBlur);
   }
 
 }

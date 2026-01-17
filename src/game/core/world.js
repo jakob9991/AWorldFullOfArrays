@@ -157,7 +157,7 @@ export async function initWorld(canvasElement) {
   if (!state.sceneTransition) {
     state.sceneTransition = new SceneTransition();
   }
-  state.sceneTransition.start('tiles', 0.01);
+ state.sceneTransition.start('curtains', 0.01, 120);
 
   startGameLoop();
 }

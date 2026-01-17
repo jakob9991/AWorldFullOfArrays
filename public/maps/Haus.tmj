@@ -374,8 +374,8 @@
                          "type":"",
                          "visible":true,
                          "width":32,
-                         "x":137.833,
-                         "y":93.8335
+                         "x":129.833,
+                         "y":95.8335
                         }, 
                         {
                          "gid":1065,
@@ -490,11 +490,44 @@
                          "y":217.333
                         }, 
                         {
+                         "gid":4980,
+                         "height":32,
+                         "id":737,
+                         "name":"handtuch",
+                         "properties":[
+                                {
+                                 "name":"id",
+                                 "type":"string",
+                                 "value":"bedroom01_towel_01"
+                                }, 
+                                {
+                                 "name":"removable",
+                                 "type":"bool",
+                                 "value":true
+                                }, 
+                                {
+                                 "name":"type",
+                                 "type":"string",
+                                 "value":"bedroom01_wardrobe_01"
+                                }],
+                         "rotation":0,
+                         "type":"",
+                         "visible":true,
+                         "width":32,
+                         "x":153.5,
+                         "y":94
+                        }, 
+                        {
                          "gid":612,
                          "height":32,
                          "id":732,
                          "name":"box",
                          "properties":[
+                                {
+                                 "name":"collide",
+                                 "type":"bool",
+                                 "value":true
+                                }, 
                                 {
                                  "name":"id",
                                  "type":"string",
@@ -572,7 +605,7 @@
                                 {
                                  "name":"items",
                                  "type":"string",
-                                 "value":"[\"bedroom01_pasta_01\" , \"bedroom01_socks_01\"]"
+                                 "value":"[\"bedroom01_pasta_01\" , \"bedroom01_towel_01\"]"
                                 }, 
                                 {
                                  "name":"removable",
@@ -720,7 +753,7 @@
                                 {
                                  "name":"items",
                                  "type":"string",
-                                 "value":"[\"bedroom01_books_01\" , \"bedroom01_bowl_01\" ]"
+                                 "value":"[\"bedroom01_books_01\" , \"bedroom01_bowl_01\"]"
                                 }, 
                                 {
                                  "name":"removable",
@@ -2472,7 +2505,7 @@
                 }, 
                 {
                  "data":[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3230, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4464, 4465, 0, 2178, 0, 0, 0, 0, 0, 3262, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4464, 4465, 0, 2178, 0, 1080, 1081, 0, 0, 3262, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4496, 4497, 3804, 3805, 0, 0, 0, 3832, 3833, 3294, 3295, 3295, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4528, 4529, 3828, 3829, 0, 0, 0, 3856, 3857, 3326, 3327, 3327, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -2630,6 +2663,11 @@
                                  "name":"type",
                                  "type":"string",
                                  "value":"kitchen_sink_01"
+                                }, 
+                                {
+                                 "name":"visible",
+                                 "type":"bool",
+                                 "value":false
                                 }],
                          "rotation":0,
                          "type":"",
@@ -2637,6 +2675,95 @@
                          "width":32,
                          "x":545.833,
                          "y":210.417
+                        }, 
+                        {
+                         "gid":5025,
+                         "height":32,
+                         "id":739,
+                         "name":"ketchup",
+                         "properties":[
+                                {
+                                 "name":"id",
+                                 "type":"string",
+                                 "value":"kitchen01_ketchup01"
+                                }, 
+                                {
+                                 "name":"removable",
+                                 "type":"bool",
+                                 "value":true
+                                }, 
+                                {
+                                 "name":"type",
+                                 "type":"string",
+                                 "value":"kitchen_wardrobe_01"
+                                }],
+                         "rotation":0,
+                         "type":"",
+                         "visible":true,
+                         "width":32,
+                         "x":602,
+                         "y":218.5
+                        }, 
+                        {
+                         "gid":2147488662,
+                         "height":32,
+                         "id":745,
+                         "name":"pfanneMitEi",
+                         "properties":[
+                                {
+                                 "name":"id",
+                                 "type":"string",
+                                 "value":"kitchen01_panWithEgg_01"
+                                }, 
+                                {
+                                 "name":"removable",
+                                 "type":"bool",
+                                 "value":true
+                                }, 
+                                {
+                                 "name":"type",
+                                 "type":"string",
+                                 "value":"kitchen_furnace_01"
+                                }, 
+                                {
+                                 "name":"visible",
+                                 "type":"bool",
+                                 "value":false
+                                }],
+                         "rotation":0,
+                         "type":"",
+                         "visible":true,
+                         "width":32,
+                         "x":801.583,
+                         "y":100.5
+                        }, 
+                        {
+                         "gid":5003,
+                         "height":32,
+                         "id":746,
+                         "name":"dreckigerTeller",
+                         "properties":[
+                                {
+                                 "name":"id",
+                                 "type":"string",
+                                 "value":"kitchen01_dirty_dishes_01"
+                                }, 
+                                {
+                                 "name":"removable",
+                                 "type":"bool",
+                                 "value":true
+                                }, 
+                                {
+                                 "name":"type",
+                                 "type":"string",
+                                 "value":"kitchen_sink_01"
+                                }],
+                         "rotation":0,
+                         "type":"",
+                         "visible":true,
+                         "width":32,
+                         "x":705,
+                         "y":99
                         }, 
                         {
                          "gid":5004,
@@ -2667,7 +2794,111 @@
                          "y":270.75
                         }, 
                         {
-                         "height":57.3333,
+                         "gid":4986,
+                         "height":32,
+                         "id":748,
+                         "name":"eier",
+                         "properties":[
+                                {
+                                 "name":"id",
+                                 "type":"string",
+                                 "value":"kitchen01_eggs_01"
+                                }, 
+                                {
+                                 "name":"removable",
+                                 "type":"bool",
+                                 "value":true
+                                }, 
+                                {
+                                 "name":"showTexture",
+                                 "type":"bool",
+                                 "value":false
+                                }, 
+                                {
+                                 "name":"type",
+                                 "type":"string",
+                                 "value":"kitchen_freezer_01"
+                                }, 
+                                {
+                                 "name":"visible",
+                                 "type":"bool",
+                                 "value":true
+                                }],
+                         "rotation":0,
+                         "type":"",
+                         "visible":true,
+                         "width":32,
+                         "x":504.5,
+                         "y":106.5
+                        }, 
+                        {
+                         "gid":5000,
+                         "height":20.5,
+                         "id":749,
+                         "name":"teller",
+                         "properties":[
+                                {
+                                 "name":"id",
+                                 "type":"string",
+                                 "value":"kitchen01_plate_01"
+                                }, 
+                                {
+                                 "name":"items",
+                                 "type":"string",
+                                 "value":"[]"
+                                }, 
+                                {
+                                 "name":"removable",
+                                 "type":"bool",
+                                 "value":true
+                                }, 
+                                {
+                                 "name":"type",
+                                 "type":"string",
+                                 "value":"kitchen_wardrobe_01"
+                                }],
+                         "rotation":0,
+                         "type":"",
+                         "visible":true,
+                         "width":23.5,
+                         "x":577.5,
+                         "y":200
+                        }, 
+                        {
+                         "gid":5003,
+                         "height":32,
+                         "id":750,
+                         "name":"tellerMitEi",
+                         "properties":[
+                                {
+                                 "name":"id",
+                                 "type":"string",
+                                 "value":"kitchen01_plateWithEgg_01"
+                                }, 
+                                {
+                                 "name":"removable",
+                                 "type":"bool",
+                                 "value":true
+                                }, 
+                                {
+                                 "name":"type",
+                                 "type":"string",
+                                 "value":"kitchen_furnace_01"
+                                }, 
+                                {
+                                 "name":"visible",
+                                 "type":"bool",
+                                 "value":false
+                                }],
+                         "rotation":0,
+                         "type":"",
+                         "visible":true,
+                         "width":32,
+                         "x":798,
+                         "y":99
+                        }, 
+                        {
+                         "height":59.0833,
                          "id":647,
                          "name":"tisch",
                          "properties":[
@@ -2684,7 +2915,7 @@
                                 {
                                  "name":"items",
                                  "type":"string",
-                                 "value":"[\"kitchen_milkglass_01\"]"
+                                 "value":"[\"kitchen_milkglass_01\" , \"kitchen01_ketchup01\", \"kitchen01_plate_01\"]"
                                 }, 
                                 {
                                  "name":"removable",
@@ -2700,11 +2931,11 @@
                          "type":"",
                          "visible":true,
                          "width":92.6667,
-                         "x":546.333,
-                         "y":177.667
+                         "x":545.583,
+                         "y":178.917
                         }, 
                         {
-                         "height":57.3333,
+                         "height":58.8333,
                          "id":648,
                          "name":"tisch",
                          "properties":[
@@ -2721,7 +2952,7 @@
                                 {
                                  "name":"items",
                                  "type":"string",
-                                 "value":"[\"kitchen_coffeecup_01\", \"kitchen_wineglas_01\" ]"
+                                 "value":"[\"kitchen_wineglas_01\" , \"kitchen_coffeecup_01\" ]"
                                 }, 
                                 {
                                  "name":"removable",
@@ -2736,14 +2967,14 @@
                          "rotation":0,
                          "type":"",
                          "visible":true,
-                         "width":91.3333,
-                         "x":771.667,
-                         "y":177.001
+                         "width":92.2083,
+                         "x":769.959,
+                         "y":179.126
                         }, 
                         {
                          "height":22,
                          "id":649,
-                         "name":"fach",
+                         "name":"schrank",
                          "properties":[
                                 {
                                  "name":"collide",
@@ -2774,8 +3005,8 @@
                          "type":"",
                          "visible":true,
                          "width":44.6667,
-                         "x":556.333,
-                         "y":93.0002
+                         "x":554.833,
+                         "y":95.5002
                         }, 
                         {
                          "height":26,
@@ -2795,7 +3026,7 @@
                                 {
                                  "name":"items",
                                  "type":"string",
-                                 "value":"[]"
+                                 "value":"[\"kitchen01_eggs_01\"]"
                                 }, 
                                 {
                                  "name":"removable",
@@ -2832,7 +3063,7 @@
                                 {
                                  "name":"items",
                                  "type":"string",
-                                 "value":"[]"
+                                 "value":"[\"kitchen01_dirty_dishes_01\"]"
                                 }, 
                                 {
                                  "name":"removable",
@@ -2854,7 +3085,7 @@
                         {
                          "height":28,
                          "id":652,
-                         "name":"ofen",
+                         "name":"herd",
                          "properties":[
                                 {
                                  "name":"collide",
@@ -2869,7 +3100,7 @@
                                 {
                                  "name":"items",
                                  "type":"string",
-                                 "value":"[]"
+                                 "value":"[\"kitchen01_panWithEgg_01\", \"kitchen01_plateWithEgg_01\"]"
                                 }, 
                                 {
                                  "name":"removable",
@@ -2887,6 +3118,38 @@
                          "width":96.6667,
                          "x":769,
                          "y":93.0002
+                        }, 
+                        {
+                         "height":63.5,
+                         "id":751,
+                         "name":"rezepte",
+                         "properties":[
+                                {
+                                 "name":"id",
+                                 "type":"string",
+                                 "value":"kitchen01_recipes_01"
+                                }, 
+                                {
+                                 "name":"message",
+                                 "type":"string",
+                                 "value":"const fruehstueck =  ['eier', 'salz', 'pfeffer', 'kaffee']"
+                                }, 
+                                {
+                                 "name":"removable",
+                                 "type":"bool",
+                                 "value":false
+                                }, 
+                                {
+                                 "name":"type",
+                                 "type":"string",
+                                 "value":"furniture"
+                                }],
+                         "rotation":0,
+                         "type":"",
+                         "visible":true,
+                         "width":51.3636363636364,
+                         "x":646.136363636364,
+                         "y":32
                         }, 
                         {
                          "height":94.3333,
@@ -5495,7 +5758,7 @@
          "y":0
         }],
  "nextlayerid":61,
- "nextobjectid":734,
+ "nextobjectid":752,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",

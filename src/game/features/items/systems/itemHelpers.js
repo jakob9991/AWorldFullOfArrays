@@ -57,3 +57,34 @@ export function removeItemFromContainer(container, itemId) {
     setItemsArray(container, items);
   }
 }
+
+/**
+ * Sets the visibility of an object in the world
+ * @param {string} objectId - The object's ID
+ * @param {boolean} visible - true to show, false to hide
+ * @param {Object} state - Game state
+ * @returns {boolean} - true if successful, false otherwise
+ */
+export function setObjectVisible(objectId, visible, state) {
+  const obj = state.objectIndex?.getByObjectId(objectId);
+  if (!obj) {
+    console.warn(`[itemHelpers] Object not found: ${objectId}`);
+    return false;
+  }
+
+  obj.visible = visible;
+
+  // Update visibility property if it exists
+  const visibleProp = obj.properties?.find(p => p.name === 'visible');
+  if (visibleProp) {
+    visibleProp.value = visible;
+  }
+
+  // Optional: Trigger re-render or collision grid update
+  if (state.objectIndex?.rebuildInteractiveGrid) {
+    state.objectIndex.rebuildInteractiveGrid();
+  }
+
+  console.log(`[itemHelpers] Set ${objectId} visible=${visible}`);
+  return true;
+}

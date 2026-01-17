@@ -225,6 +225,12 @@ export default class DialogueManager {
     this.complete();
   }
 
+  cancel() {
+    // Dialog schließen ohne onComplete Callback
+    this.onCompleteCallback = null;
+    this.complete();
+  }
+
   complete() {
     // Save callback before resetting
     const callback = this.onCompleteCallback;

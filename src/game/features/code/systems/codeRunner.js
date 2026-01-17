@@ -3,6 +3,7 @@ import { state } from '../../../core/state/state.js';
 import { captureStateBefore, detectChanges, validateChanges } from './CodeStateDiff.js';
 import { moveItem } from '../../items/systems/moveItem.js';
 import { applyVisualChanges } from '../../items/render/VisualItemMover.js';
+import { getItemsArray, setObjectVisible } from '../../items/systems/itemHelpers.js';
 
 let executeHandler = null;
 let executeButton = null;
@@ -110,8 +111,110 @@ function buildExecutionContext(consoleProxy) {
 }
 
 function runUserCode(code, paramNames, paramValues) {
+  // REPL-Style: Letzten Ausdruck automatisch ausgeben wenn kein console.log vorhanden
+  const hasConsoleLog = /console\.log\s*\(/i.test(code);
+
+  if (!hasConsoleLog) {
+    const extracted = extractLastExpression(code);
+    if (extracted && extracted.lastExpression) {
+      const body = extracted.body;
+      const lastExpression = extracted.lastExpression;
+      const fn = new Function(
+        ...paramNames,
+        `"use strict";\nlet __last;\n${body}\n__last = (${lastExpression});\nreturn __last;`
+      );
+      const result = fn(...paramValues);
+
+      // Wenn Result definiert ist, ausgeben über console
+      if (result !== undefined) {
+        const consoleProxy = paramValues[paramValues.length - 1]; // Last param is console
+        if (consoleProxy && consoleProxy.log) {
+          consoleProxy.log(result);
+        }
+      }
+      return;
+    }
+
+    // Fallback: normal ausführen (keine automatische Ausgabe möglich)
+    const fn = new Function(...paramNames, `"use strict";\n${code}`);
+    fn(...paramValues);
+    return;
+  }
+
+  // Normaler Modus mit console.log
   const fn = new Function(...paramNames, `"use strict";\n${code}`);
   fn(...paramValues);
+}
+
+function extractLastExpression(code) {
+  if (!code || !code.trim()) return null;
+
+  const lines = code.split('\n');
+  while (lines.length > 0 && lines[lines.length - 1].trim() === '') {
+    lines.pop();
+  }
+  if (lines.length === 0) return null;
+
+  let lastLine = lines.pop().trim();
+  while (lastLine.startsWith('//') && lines.length > 0) {
+    lastLine = lines.pop().trim();
+  }
+  if (!lastLine) return null;
+
+  const invalidStart = /^(const|let|var|function|class|if|for|while|switch|try|catch|return|throw|break|continue|do)\b/;
+  if (invalidStart.test(lastLine)) return null;
+  if (lastLine.endsWith('{') || lastLine.endsWith('}')) return null;
+
+  if (lastLine.endsWith(';')) {
+    lastLine = lastLine.slice(0, -1).trim();
+  }
+  if (!lastLine) return null;
+
+  return {
+    body: lines.join('\n'),
+    lastExpression: lastLine
+  };
+}
+
+/**
+ * Checks for special item combinations and triggers visual swaps
+ * @param {Array} validMoves - Array of validated item moves
+ */
+function checkSpecialCombinations(validMoves) {
+  // Check for Pfanne + Ei on Herd → trigger PfanneMitEi visual swap
+  const herd = state.objectIndex?.getByObjectId('kitchen_furnace_01');
+  if (!herd) return;
+
+  const items = getItemsArray(herd);
+
+  if (items.includes('kitchen_pan_01') && items.includes('kitchen_egg_01')) {
+    console.log('[codeRunner] Detected Pfanne + Ei combination on Herd!');
+
+    // Remove both items from herd and inventory
+    const pfanneIndex = items.indexOf('kitchen_pan_01');
+    if (pfanneIndex !== -1) items.splice(pfanneIndex, 1);
+
+    const eiIndex = items.indexOf('kitchen_egg_01');
+    if (eiIndex !== -1) items.splice(eiIndex, 1);
+
+    // Update herd items
+    const itemsProp = herd.properties?.find(p => p.name === 'items');
+    if (itemsProp) {
+      itemsProp.value = JSON.stringify(items);
+    }
+
+    // Remove from inventory if present
+    const pfanneInInv = state.inventory.indexOf('kitchen_pan_01');
+    if (pfanneInInv !== -1) state.inventory.splice(pfanneInInv, 1);
+
+    const eiInInv = state.inventory.indexOf('kitchen_egg_01');
+    if (eiInInv !== -1) state.inventory.splice(eiInInv, 1);
+
+    // Show PfanneMitEi
+    setObjectVisible('kitchen01_panWithEgg_01', true, state);
+
+    console.log('[codeRunner] ✓ Pfanne + Ei → PfanneMitEi visual swap complete!');
+  }
 }
 
 function handleVisualDiffAndMoves(stateBefore, context, outputLog, editorManager) {
@@ -223,13 +326,58 @@ function applyMovesToGameState(validMoves, context, outputLog) {
   // Check array_manipulation quests: validate if target item is now in target container
   if (state.questManager) {
     const currentPhase = state.questManager.getCurrentPhase();
+
     if (currentPhase && currentPhase.type === 'array_manipulation' && currentPhase.objectId) {
       // OPTIMIZED: Fast O(1) lookup by furniture ID instead of O(n²) nested find
       const targetFurniture = state.objectIndex?.getByObjectId(currentPhase.objectId);
 
+      const normalize = (value) => String(value || '').toLowerCase();
+      const targetItemName = normalize(currentPhase.targetItem);
+      const targetItemObject = state.codeContext?.resolveItemToObject(currentPhase.targetItem);
+      const catalog = state.itemCatalog || {};
+
+      const targetItemObjectId = targetItemObject?.objectId ||
+        Object.values(catalog).find(entry => normalize(entry?.name) === targetItemName)?.objectId ||
+        null;
+
+      const matchesTargetItem = (moveItemName) => {
+        const moveName = normalize(moveItemName);
+        if (moveName && moveName === targetItemName) return true;
+
+        const moveObject = state.codeContext?.resolveItemToObject(moveItemName);
+        if (moveObject) {
+          if (targetItemObject && moveObject.objectId === targetItemObject.objectId) return true;
+          if (targetItemObjectId && moveObject.objectId === targetItemObjectId) return true;
+          if (normalize(moveObject.name) === targetItemName) return true;
+        }
+
+        const catalogEntry = Object.values(catalog).find(entry => normalize(entry?.name) === moveName);
+        if (catalogEntry && targetItemObjectId && catalogEntry.objectId === targetItemObjectId) return true;
+
+        return false;
+      };
+
+      // Validation strategy:
+      // 1. If furniture exists → validate via items array (with name→id fallback)
+      // 2. If furniture doesn't exist (removable items after pop) → validate via validMoves
+      // 3. Fallback: if target item is now in inventory, accept pop/shift quests
+
+      let validationPassed = false;
+      const targetItemId = currentPhase.targetItem; // e.g., "milch"
+      const operation = currentPhase.operation; // 'push', 'pop', 'shift', 'unshift'
+
+      const isInInventory = targetItemObjectId
+        ? Array.isArray(state.inventory) && state.inventory.includes(targetItemObjectId)
+        : false;
+
+      if (!validationPassed && isInInventory && (operation === 'pop' || operation === 'shift')) {
+        validationPassed = true;
+      }
+
       if (targetFurniture) {
         // Get items property from furniture
         const itemsProperty = targetFurniture.properties?.find(p => p.name === 'items');
+
         if (itemsProperty) {
           let itemsArray = [];
           try {
@@ -238,16 +386,9 @@ function applyMovesToGameState(validMoves, context, outputLog) {
             console.error('[codeRunner] Failed to parse items array:', e);
           }
 
-          const targetItemId = currentPhase.targetItem; // e.g., "box"
-          const targetItemObject = state.codeContext.resolveItemToObject(targetItemId);
-          const operation = currentPhase.operation; // 'push', 'pop', 'shift', 'unshift'
-
-          // Try to validate using item object ID, or fallback to checking validMoves
-          let validationPassed = false;
-
-          if (targetItemObject) {
+          if (targetItemObjectId) {
             // Primary validation: check if item object ID is in container
-            const isInContainer = itemsArray.includes(targetItemObject.objectId);
+            const isInContainer = itemsArray.includes(targetItemObjectId);
 
             if (operation === 'push' || operation === 'unshift') {
               validationPassed = isInContainer;
@@ -256,12 +397,11 @@ function applyMovesToGameState(validMoves, context, outputLog) {
             }
           } else {
             // Fallback: Check if validMoves contains a move matching the expected operation
-            // This handles cases where item is not in itemNameToObjectMap (e.g., box = ["box"])
             const matchingMove = validMoves.find(move => {
-              const itemNameMatches = move.item?.toLowerCase() === targetItemId?.toLowerCase();
+              const itemNameMatches = matchesTargetItem(move.item);
               const operationMatches = move.operation === operation;
               const containerMatches = move.from === currentPhase.targetContainer ||
-                                       move.from === targetItemId; // Self-referential arrays like box = ["box"]
+                                       move.from === targetItemId; // Self-referential arrays
               return itemNameMatches && operationMatches && containerMatches;
             });
 
@@ -269,14 +409,32 @@ function applyMovesToGameState(validMoves, context, outputLog) {
               validationPassed = true;
             }
           }
-
-          if (validationPassed) {
-            state.questManager.onArrayManipulationValidated(currentPhase.objectId, targetItemId, operation);
-          }
         }
+      } else {
+        // Furniture not found (removable item after pop/shift) → validate via validMoves
+        const matchingMove = validMoves.find(move => {
+          const itemNameMatches = matchesTargetItem(move.item);
+          const operationMatches = move.operation === operation;
+          // For removable items, check if move.from matches the objectId or targetContainer
+          const containerMatches = move.from === currentPhase.objectId ||
+                                   move.from === currentPhase.targetContainer ||
+                                   move.from === targetItemId;
+          return itemNameMatches && operationMatches && containerMatches;
+        });
+
+        if (matchingMove) {
+          validationPassed = true;
+        }
+      }
+
+      if (validationPassed) {
+        state.questManager.onArrayManipulationValidated(currentPhase.objectId, targetItemId, operation);
       }
     }
   }
+
+  // Check for special visual swaps (Pfanne + Ei → PfanneMitEi)
+  checkSpecialCombinations(validMoves);
 
   // Visual animations + inventory UI after
   applyVisualChanges(validMoves, state.codeContext)
@@ -289,7 +447,13 @@ function applyMovesToGameState(validMoves, context, outputLog) {
 
 function refreshEditorDeclarations(editorManager) {
   const updatedContext = state.codeContext.getExecutionContext();
-  editorManager.updateVariableDeclarations(updatedContext);
+
+  // Check if current quest or phase has blurScannedVariables flag
+  const currentQuest = state.questManager?.currentQuest;
+  const currentPhase = state.questManager?.getCurrentPhase?.();
+  const shouldBlur = currentQuest?.blurScannedVariables === true || currentPhase?.blurScannedVariables === true;
+
+  editorManager.updateVariableDeclarations(updatedContext, shouldBlur);
 }
 
 function finishOutput(editorManager, outputBox, outputLog) {

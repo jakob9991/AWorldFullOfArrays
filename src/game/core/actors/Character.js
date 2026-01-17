@@ -68,6 +68,11 @@ export default class Character {
     this.idleVariantMaxDuration = 4;
     this.idleMode = 'idle';
     this.idleModeTimer = 0;
+    this.idleVariantCooldown = 1.2;
+    this.idleCooldownTimer = 0;
+    this.idleVariants = ['phone', 'sit'];
+    this.idleVariantHistory = [];
+    this.idleVariantHistorySize = 2;
     this.wasMoving = false;
   }
 
@@ -102,18 +107,30 @@ export default class Character {
       this.idleTime = 0;
       this.idleMode = 'idle';
       this.idleModeTimer = 0;
+      this.idleCooldownTimer = 0;
     } else {
       this.idleTime += deltaTime;
       if (this.idleMode !== 'idle') {
         this.idleModeTimer -= deltaTime;
         if (this.idleModeTimer <= 0) {
           this.idleMode = 'idle';
+          this.idleCooldownTimer = this.idleVariantCooldown;
           this.currentFrame = 0;
           this.frameTimer = 0;
         }
-      } else if (this.idleTime >= this.idleTriggerTime) {
+      } else {
+        if (this.idleCooldownTimer > 0) {
+          this.idleCooldownTimer -= deltaTime;
+        }
+      }
+
+      if (this.idleMode === 'idle' && this.idleTime >= this.idleTriggerTime && this.idleCooldownTimer <= 0) {
         if (Math.random() < this.idleVariantChance * deltaTime) {
-          this.idleMode = Math.random() < 0.5 ? 'phone' : 'sit';
+          const nextMode = this.pickIdleVariant();
+          if (!nextMode) {
+            return;
+          }
+          this.idleMode = nextMode;
           this.idleModeTimer = this.idleVariantMinDuration
             + Math.random() * (this.idleVariantMaxDuration - this.idleVariantMinDuration);
           this.currentFrame = 0;
@@ -197,6 +214,19 @@ export default class Character {
 
     // Array Panel aktualisieren
     updateArrayPanelIfNeeded(true);
+  }
+
+  pickIdleVariant() {
+    const recent = new Set(this.idleVariantHistory);
+    const candidates = this.idleVariants.filter(variant => !recent.has(variant));
+    const pool = candidates.length ? candidates : this.idleVariants;
+    if (!pool.length) return null;
+    const choice = pool[Math.floor(Math.random() * pool.length)];
+    this.idleVariantHistory.unshift(choice);
+    if (this.idleVariantHistory.length > this.idleVariantHistorySize) {
+      this.idleVariantHistory.length = this.idleVariantHistorySize;
+    }
+    return choice;
   }
 
   draw(ctx) {

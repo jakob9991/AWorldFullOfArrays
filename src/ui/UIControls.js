@@ -587,16 +587,31 @@ export class UIControls {
    */
   handleLevelReset() {
     const confirmed = confirm(
-      'WARNUNG: Dies setzt den aktuellen Level-Zustand zurueck (Items/Container).\\n\\nFortfahren?'
+      'WARNUNG: Dies setzt den aktuellen Level-Zustand UND den Quest-Fortschritt zurueck.\\n\\nFortfahren?'
     );
 
     if (!confirmed) return;
 
     const keysToRemove = [];
     const scopedPrefix = SaveManager.getStoragePrefix();
+    const levelIndex = state.questManager?.levelIndex;
+    const mapId = state.mapId;
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && scopedPrefix && key.startsWith(scopedPrefix + 'worldState_')) {
+      if (!key || !scopedPrefix) continue;
+      if (key.startsWith(scopedPrefix + 'worldState_')) {
+        keysToRemove.push(key);
+        continue;
+      }
+      if (key === SaveManager.scopedKey('furnitureCodeStorage')) {
+        keysToRemove.push(key);
+        continue;
+      }
+      if (levelIndex && key.startsWith(scopedPrefix + `questProgress_level${levelIndex}_`)) {
+        keysToRemove.push(key);
+        continue;
+      }
+      if (mapId && key.startsWith(scopedPrefix + `questProgress_level`) && key.includes(`_${mapId}`)) {
         keysToRemove.push(key);
       }
     }
@@ -610,7 +625,10 @@ export class UIControls {
    */
   handleQuestStepBack() {
     if (state.questManager && typeof state.questManager.goToPreviousPhase === 'function') {
+      this.closeSettings();
+      state.dialogueManager?.cancel?.();
       state.questManager.goToPreviousPhase();
+      state.sceneTransition?.start?.('curtains', 0.01, 120);
     }
   }
 

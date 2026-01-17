@@ -18,6 +18,7 @@ function buildHeaderFromContext(context, marker) {
           return JSON.stringify(item);
         })
         .join(', ');
+
       header += `const ${varName} = [${formattedItems}];\n`;
     } else if (typeof value === 'string') {
       header += `const ${varName} = "${value}";\n`;
@@ -44,6 +45,7 @@ class CodeEditorManager {
     this.hintSystem = null;
     this.maxUserLines = 1;
     this.baseUserLines = 1;
+    this.shouldBlur = false; // NEW: Track if we should blur scanned variables
 
     this.headerCode = `// === SCANNED VARIABLES (AUTO-GENERATED) ===\n\n${this.marker}\n`;
     this.userCode = initialUserCode || '';
@@ -64,6 +66,14 @@ class CodeEditorManager {
         const userStart = this.getUserStart(this.view.state.doc);
         if (this.view.state.selection.main.head < userStart) {
           this.view.dispatch({ selection: { anchor: userStart } });
+          e.preventDefault();
+          return;
+        }
+
+        const maxAllowed = Math.max(this.baseUserLines || 1, this.maxUserLines || 1);
+        const userText = this.view.state.doc.sliceString(userStart);
+        const userLines = Math.max(1, userText.split('\n').length);
+        if (userLines >= maxAllowed) {
           e.preventDefault();
         }
       }
@@ -164,6 +174,17 @@ class CodeEditorManager {
 
     extensions.push(userLineHighlightField);
 
+    // Blur StateField - blurs header lines when shouldBlur is true
+    const blurHeaderField = StateField.define({
+      create: state => this.buildBlurDecorations(state),
+      update: (decorations, tr) => {
+        return this.buildBlurDecorations(tr.state);
+      },
+      provide: field => EditorView.decorations.from(field)
+    });
+
+    extensions.push(blurHeaderField);
+
     // Stable editor height (no jumping)
     extensions.push(
       EditorView.theme({
@@ -174,6 +195,39 @@ class CodeEditorManager {
     );
 
     return EditorState.create({ doc, extensions });
+  }
+
+  buildBlurDecorations(state) {
+    const builder = new RangeSetBuilder();
+
+    if (!this.shouldBlur) {
+      return builder.finish();
+    }
+
+    // Find the marker line
+    const text = state.doc.toString();
+    const markerIndex = text.indexOf(this.marker);
+    if (markerIndex === -1) return builder.finish();
+
+    // Blur all lines from line 2 (skip first comment line) until marker
+    const markerLine = state.doc.lineAt(markerIndex).number;
+
+    for (let lineNum = 2; lineNum < markerLine; lineNum++) {
+      if (lineNum > state.doc.lines) break;
+      const line = state.doc.line(lineNum);
+
+      // Only blur lines that contain arrays (lines with "[")
+      const lineText = state.doc.sliceString(line.from, line.to);
+      if (lineText.includes('[') && lineText.includes('const')) {
+        builder.add(
+          line.from,
+          line.from,
+          Decoration.line({ class: 'blurred-variable-line' })
+        );
+      }
+    }
+
+    return builder.finish();
   }
 
   buildUserLineDecorations(state) {
@@ -221,9 +275,13 @@ class CodeEditorManager {
     this.view.setState(this.createState(this.composeDoc()));
   }
 
-  updateVariableDeclarations(context) {
+  updateVariableDeclarations(context, shouldBlur = false) {
     const nextHeader = buildHeaderFromContext(context, this.marker);
-    if (nextHeader === this.headerCode) return;
+    const blurChanged = this.shouldBlur !== shouldBlur;
+    this.shouldBlur = shouldBlur;
+
+    if (nextHeader === this.headerCode && !blurChanged) return;
+
     this.headerCode = nextHeader;
     this.view.setState(this.createState(this.composeDoc()));
   }
@@ -281,6 +339,10 @@ class CodeEditorManager {
 
     if (this.currentChallenge?.onSuccess) this.currentChallenge.onSuccess();
     this.currentChallenge = null;
+    this.maxUserLines = 1;
+    this.userCode = '';
+    this.baseUserLines = 1;
+    this.view.setState(this.createState(this.composeDoc()));
   }
 
   focus() {

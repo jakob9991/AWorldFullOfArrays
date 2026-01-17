@@ -1,0 +1,70 @@
+/* =========================================
+   SCENE TRANSITIONS (GSAP)
+   ========================================= */
+
+.transition-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 9999; /* Über ALLEM */
+    pointer-events: none; /* Klicks gehen durch, wenn unsichtbar */
+    display: flex;
+    flex-wrap: wrap; /* Für Grid Effekte */
+    overflow: hidden;
+}
+
+/* Lade-Text Container */
+.transition-loader {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    z-index: 10000;
+}
+
+.loader-text {
+    font-family: 'Press Start 2P', cursive;
+    color: var(--accent-orange);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.loader-bar-bg {
+    width: 200px;
+    height: 4px;
+    background: var(--dark-brown);
+}
+
+.loader-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent-orange);
+}
+
+/* --- ELEMENTE FÜR EFFEKTE --- */
+
+/* 1. Grid Tiles (Data Blocks) */
+.trans-tile {
+    background-color: var(--text-dark); /* #2c1810 */
+    border: 1px solid rgba(139, 90, 43, 0.1); /* Hauchdünnes Braun */
+    box-sizing: border-box;
+}
+
+/* 2. Full Screen Panel (CRT Effect) */
+.trans-panel {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-color: var(--text-dark);
+}
+
+/* 3. Slices (Streifen) */
+.trans-slice {
+    height: 100%;
+    background-color: var(--text-dark);
+    border-right: 1px solid var(--primary-brown);
+}
