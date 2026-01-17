@@ -89,7 +89,7 @@
           "objectId": "bedroom01_wardrobe_01",
           "objective": "Gib das Array aus mit console.log(kommode)",
           "codeTemplate": "// Gib das Array in der Konsole aus\n\n",
-          "expectedOutput": "[\"socken\",\"pasta\"]",
+          "expectedOutput": "[\"handtuch\",\"pasta\"]",
           "hints": {
             "level1": {
               "text": "console.log() gibt Werte in der Konsole aus.",

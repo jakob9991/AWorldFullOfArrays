@@ -605,7 +605,7 @@
                                 {
                                  "name":"items",
                                  "type":"string",
-                                 "value":"[\"bedroom01_pasta_01\" , \"bedroom01_towel_01\"]"
+                                 "value":"[\"bedroom01_towel_01\" , \"bedroom01_pasta_01\"]"
                                 }, 
                                 {
                                  "name":"removable",
@@ -2724,6 +2724,11 @@
                                  "name":"type",
                                  "type":"string",
                                  "value":"kitchen_furnace_01"
+                                }, 
+                                {
+                                 "name":"showTexture",
+                                 "type":"bool",
+                                 "value":false
                                 }, 
                                 {
                                  "name":"visible",

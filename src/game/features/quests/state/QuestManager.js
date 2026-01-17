@@ -1342,6 +1342,25 @@ export default class QuestManager {
     state.objectIndex?.rebuild(state.interactiveObjects);
     updateArrayPanelIfNeeded(true);
 
+    // Questlog leeren und neue Level-Quests laden
+    if (state.uiQuestLog?.questLog?.length) {
+      const idsToRemove = state.uiQuestLog.questLog.map(q => q.id);
+      idsToRemove.forEach(id => state.uiQuestLog.removeQuest?.(id));
+    }
+
+    this.completedQuests = [];
+    this.currentQuest = null;
+    this.currentPhaseIndex = -1;
+    this.quests = null;
+    this.questTriggers.clear();
+
+    const mapId = this.mapId;
+    if (state.dialogueManager && mapId) {
+      state.dialogueManager.loadDialogues(this.levelIndex)
+        .then(() => this.loadQuests(mapId))
+        .catch(error => console.error('[QuestManager] Failed to load next level quests:', error));
+    }
+
     // Zeige Level-Up Nachricht
     this.showLevelUpMessage();
   }

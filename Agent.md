@@ -67,8 +67,7 @@ Browser RPG that teaches JavaScript arrays by interacting with furniture and ite
 
 ## Controls (In-Game)
 - Move: WASD or arrow keys.
-- Interact: E or Enter (quests and object triggers).
-- Double Enter: place first inventory item in front of player.
+
 - Run code: Ctrl+Enter.
 - Perf overlay: Alt+P.
 
