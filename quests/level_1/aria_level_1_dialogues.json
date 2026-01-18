@@ -18,7 +18,7 @@
       "messages": [
         { "text": "Sieh dir die Kommode an. Sie ist ein Array.", "emotion": "teaching" },
         { "text": "Arrays sind Container. In [] stehen die Werte.", "emotion": "neutral" },
-        { "text": "Beispiel: kommode = [\"socken\", \"pasta\"]", "emotion": "teaching" }
+        { "text": "Beispiel: kommode = [\"handtuch\", \"pasta\"]", "emotion": "teaching" }
       ]
     },
     "aria_explain_questlog": {

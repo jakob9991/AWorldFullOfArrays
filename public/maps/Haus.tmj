@@ -2721,14 +2721,14 @@
                                  "value":true
                                 }, 
                                 {
-                                 "name":"type",
-                                 "type":"string",
-                                 "value":"kitchen_furnace_01"
-                                }, 
-                                {
                                  "name":"showTexture",
                                  "type":"bool",
                                  "value":false
+                                }, 
+                                {
+                                 "name":"type",
+                                 "type":"string",
+                                 "value":"kitchen_furnace_01"
                                 }, 
                                 {
                                  "name":"visible",
@@ -2884,6 +2884,11 @@
                                  "name":"removable",
                                  "type":"bool",
                                  "value":true
+                                }, 
+                                {
+                                 "name":"showTexture",
+                                 "type":"bool",
+                                 "value":false
                                 }, 
                                 {
                                  "name":"type",
@@ -3152,8 +3157,8 @@
                          "rotation":0,
                          "type":"",
                          "visible":true,
-                         "width":51.3636363636364,
-                         "x":646.136363636364,
+                         "width":51.3636,
+                         "x":646.136,
                          "y":32
                         }, 
                         {

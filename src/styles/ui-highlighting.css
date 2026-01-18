@@ -9,8 +9,8 @@
 */
 
 .spotlight-target {
-    position: relative;
-    z-index: 1000; /* Muss über dem Overlay liegen */
+    
+    z-index: 2; /* Muss über dem Overlay liegen */
     
     /* Harter Pixel-Rahmen statt weichem Glow */
     outline: 4px solid var(--accent-orange); /* #c67c3b */
@@ -18,8 +18,7 @@
     
     /* Schatten für Kontrast */
     box-shadow: 
-        0 0 0 6px var(--text-dark), /* Schwarzer Rand um das Orange */
-        0 0 0 10000px rgba(0, 0, 0, 0.6); /* Optional: Verdunkelt den Rest des Screens (Dimmer) */
+        0 0 0 6px var(--text-dark); /* Schwarzer Rand um das Orange */
         
     animation: pixel-blink 1s steps(2) infinite; /* steps(2) macht es zackig an/aus */
     pointer-events: auto; /* Element muss klickbar bleiben */
@@ -45,11 +44,20 @@
     box-shadow: 0 0 0 3px var(--text-dark);
 }
 
+/* Dunkles Overlay, das den Rest des Screens abdunkelt */
+.spotlight-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 1;
+    pointer-events: none;
+}
+
 #inventory-panel.spotlight-target,
 #questlog-panel.spotlight-target {
     position: fixed;
 }
 
 #inventory-panel.spotlight-target {
-    z-index: 140;
+    z-index: 1100;
 }
