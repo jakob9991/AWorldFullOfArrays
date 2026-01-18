@@ -93,9 +93,12 @@
 }
 
 .pixel-checkbox-wrapper input {
+    position: absolute;
     opacity: 0;
-    width: 0;
-    height: 0;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    z-index: 1;
 }
 
 .pixel-checkmark {

@@ -132,6 +132,7 @@ export function moveItem({ itemId, from, to, fromContainer, toContainer, positio
     addItemToContainer(toContainer, itemId);
     itemObject.parentObject = toContainer.objectId || toContainer.name || null;
     itemObject.visible = true;
+    itemObject.showTexture = true;
 
     const itemW = itemObject.width || state.mapData?.tilewidth || 32;
     const itemH = itemObject.height || state.mapData?.tileheight || 32;
@@ -168,6 +169,7 @@ export function moveItem({ itemId, from, to, fromContainer, toContainer, positio
   if (to === 'world' && position) {
     itemObject.parentObject = null;
     itemObject.visible = true;
+    itemObject.showTexture = true;
     itemObject.x = position.x;
     itemObject.y = position.y;
     ensureRuntimeMapObject(itemObject, position);

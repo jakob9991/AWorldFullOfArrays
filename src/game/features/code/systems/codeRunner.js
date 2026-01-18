@@ -102,6 +102,38 @@ function executeCode(code, editorManager, outputBox) {
   }
 }
 
+/**
+ * Wraps an array with a Proxy that validates arguments for shift() and pop()
+ * These methods should not accept any arguments in JavaScript
+ */
+function createValidatedArray(arr) {
+  return new Proxy(arr, {
+    get(target, prop) {
+      if (prop === 'shift') {
+        return function(...args) {
+          if (args.length > 0) {
+            throw new Error('shift() nimmt keine Argumente! Nutze shift() ohne Parameter.');
+          }
+          return Array.prototype.shift.call(target);
+        };
+      }
+      if (prop === 'pop') {
+        return function(...args) {
+          if (args.length > 0) {
+            throw new Error('pop() nimmt keine Argumente! Nutze pop() ohne Parameter.');
+          }
+          return Array.prototype.pop.call(target);
+        };
+      }
+      const value = target[prop];
+      if (typeof value === 'function') {
+        return value.bind(target);
+      }
+      return value;
+    }
+  });
+}
+
 function buildExecutionContext(consoleProxy) {
   let context = {};
   let paramNames = ['console'];
@@ -109,6 +141,14 @@ function buildExecutionContext(consoleProxy) {
 
   if (state.codeContext) {
     context = state.codeContext.getExecutionContext();
+
+    // Wrap all arrays with validation proxy
+    for (const key of Object.keys(context)) {
+      if (Array.isArray(context[key])) {
+        context[key] = createValidatedArray(context[key]);
+      }
+    }
+
     paramNames = [...Object.keys(context), 'console'];
     paramValues = [...Object.values(context), consoleProxy];
   }

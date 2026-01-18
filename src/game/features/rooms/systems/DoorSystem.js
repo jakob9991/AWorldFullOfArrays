@@ -1,5 +1,6 @@
 import { state } from '../../../core/state/state.js';
 import { RoomConfig } from '../config/RoomConfig.js';
+import { rebuildCollisionGrid } from '../../../core/utils/spatialIndex.js';
 
 /**
  * Door System
@@ -138,6 +139,7 @@ export class DoorSystem {
     };
 
     state.collisionRects.push(collisionRect);
+    rebuildCollisionGrid();
   }
 
   /**
@@ -151,6 +153,7 @@ export class DoorSystem {
 
     if (index >= 0) {
       state.collisionRects.splice(index, 1);
+      rebuildCollisionGrid();
     }
   }
 

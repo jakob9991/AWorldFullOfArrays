@@ -1,8 +1,9 @@
 import { basicSetup } from 'codemirror';
 import { javascript } from '@codemirror/lang-javascript';
 import { oneDark } from '@codemirror/theme-one-dark';
-import { EditorView, Decoration } from '@codemirror/view';
+import { EditorView, Decoration, keymap } from '@codemirror/view';
 import { EditorState, RangeSetBuilder, StateField } from '@codemirror/state';
+import { acceptCompletion } from '@codemirror/autocomplete';
 import { setEditorFocused } from '../../../core/world.js';
 import { HintSystem } from '../../../../ui/HintSystem.js';
 
@@ -62,19 +63,36 @@ class CodeEditorManager {
       focusout: () => setEditorFocused(false),
       reset: () => this.resetUserCode(),
       keydown: (e) => {
-        if (e.key !== 'Enter' || !this.view) return;
+        if (!this.view) return;
         const userStart = this.getUserStart(this.view.state.doc);
-        if (this.view.state.selection.main.head < userStart) {
-          this.view.dispatch({ selection: { anchor: userStart } });
+        const cursorPos = this.view.state.selection.main.head;
+
+        // Block Backspace at the start of user area (would delete into protected zone)
+        if (e.key === 'Backspace' && cursorPos <= userStart) {
           e.preventDefault();
           return;
         }
 
-        const maxAllowed = Math.max(this.baseUserLines || 1, this.maxUserLines || 1);
-        const userText = this.view.state.doc.sliceString(userStart);
-        const userLines = Math.max(1, userText.split('\n').length);
-        if (userLines >= maxAllowed) {
+        // Block Delete in protected zone
+        if (e.key === 'Delete' && cursorPos < userStart) {
           e.preventDefault();
+          return;
+        }
+
+        // Handle Enter key
+        if (e.key === 'Enter') {
+          if (cursorPos < userStart) {
+            this.view.dispatch({ selection: { anchor: userStart } });
+            e.preventDefault();
+            return;
+          }
+
+          const maxAllowed = Math.max(this.baseUserLines || 1, this.maxUserLines || 1);
+          const userText = this.view.state.doc.sliceString(userStart);
+          const userLines = Math.max(1, userText.split('\n').length);
+          if (userLines >= maxAllowed) {
+            e.preventDefault();
+          }
         }
       }
     };
@@ -125,6 +143,11 @@ class CodeEditorManager {
   createState(doc) {
     const extensions = [...this.baseExtensions];
 
+    // Add Tab key for autocomplete acceptance
+    extensions.push(keymap.of([
+      { key: 'Tab', run: acceptCompletion }
+    ]));
+
     if (this.readOnly) {
       extensions.push(EditorState.readOnly.of(true));
       extensions.push(EditorView.editable.of(false));
@@ -134,17 +157,21 @@ class CodeEditorManager {
     extensions.push(
       EditorState.transactionFilter.of(tr => {
         if (!tr.docChanged) return tr;
-        const userStart = this.getUserStart(tr.startState.doc);
-        let blocked = false;
 
-        tr.changes.iterChanges((fromA, toA) => {
-          if (fromA < userStart || toA < userStart) blocked = true;
-        });
+        // Get the expected header (everything up to and including the marker line)
+        const expectedHeader = this.headerCode;
 
-        if (blocked) return [];
+        // Check if the new document still starts with the expected header
+        const newDocText = tr.newDoc.toString();
+        if (!newDocText.startsWith(expectedHeader)) {
+          // The header was modified - block this transaction
+          return [];
+        }
 
+        // Check line limit for user code
+        const userStart = expectedHeader.length;
         const maxAllowed = Math.max(this.baseUserLines || 1, this.maxUserLines || 1);
-        const userText = tr.newDoc.sliceString(userStart);
+        const userText = newDocText.slice(userStart);
         const userLines = Math.max(1, userText.split('\n').length);
         if (userLines > maxAllowed) {
           return [];
@@ -316,7 +343,8 @@ class CodeEditorManager {
     else this.hideHintPanel();
 
     this.showEditor();
-    this.focus();
+    // Delay focus to allow panel animation to complete
+    setTimeout(() => this.focus(), 350);
   }
 
   getExpectedOutput() {

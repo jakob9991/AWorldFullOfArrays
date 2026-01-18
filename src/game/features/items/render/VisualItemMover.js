@@ -149,6 +149,7 @@ async function executeItemMove(move, codeContext) {
   // Make item visible for animation (if it was hidden in container)
   const wasVisible = itemObject.visible;
   itemObject.visible = true;
+  itemObject.showTexture = true; // Also set showTexture for rendering
 
   console.log(`[VisualItemMover] ANIMATION START: Item at (${itemObject.x}, ${itemObject.y}) -> Target (${targetX}, ${targetY})`);
 

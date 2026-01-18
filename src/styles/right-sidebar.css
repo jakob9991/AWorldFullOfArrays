@@ -199,14 +199,14 @@
 
 /* Schreibbare Zeilen (User-Code-Bereich) - DEUTLICH highlighten */
 .user-line-allowed {
-    background-color: rgba(255, 255, 255, 0.4) !important; /* Heller Bereich */
+    background-color: rgba(255, 230, 180, 0.7) !important; /* Warmer, sichtbarer Hintergrund */
     border-left: 4px solid var(--accent-orange) !important; /* Orange Marker am Rand */
-    box-shadow: inset 0 0 10px rgba(198, 124, 59, 0.15); /* Leuchten */
+    box-shadow: inset 0 0 15px rgba(198, 124, 59, 0.25); /* Stärkeres Leuchten */
 }
 
 /* Noch deutlicher wenn aktive Zeile UND schreibbar */
 .cm-activeLine.user-line-allowed {
-    background-color: rgba(255, 255, 255, 0.6) !important;
+    background-color: rgba(255, 220, 160, 0.85) !important; /* Noch sichtbarer wenn aktiv */
     border-left-color: #ff6b35 !important; /* Kräftiges Orange */
 }
 

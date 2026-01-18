@@ -42,13 +42,13 @@ export default class QuestManager {
 
   // Speichert den aktuellen Quest-Fortschritt
   saveQuestProgress() {
-    if (!this.currentQuest || !this.mapId) return;
+    if (!this.mapId) return;
 
     const progressData = {
       mapId: this.mapId,
       levelIndex: this.levelIndex,
-      questId: this.currentQuest.id,
-      phaseIndex: this.currentPhaseIndex,
+      questId: this.currentQuest?.id || null,
+      phaseIndex: this.currentQuest ? this.currentPhaseIndex : -1,
       completedQuests: this.completedQuests
     };
 
@@ -111,19 +111,31 @@ export default class QuestManager {
 
       // Versuche gespeicherten Fortschritt zu laden
       const savedProgress = this.loadQuestProgress();
-      if (savedProgress && savedProgress.questId) {
+      if (savedProgress) {
         // Restore completed quests
         this.completedQuests = savedProgress.completedQuests || [];
 
-        // Prüfe ob die gespeicherte Quest bereits abgeschlossen ist
-        if (this.completedQuests.includes(savedProgress.questId)) {
-
+        // Fall 1: Keine aktive Quest gespeichert (zwischen Quests)
+        if (!savedProgress.questId) {
+          // Finde die letzte abgeschlossene Quest und starte deren Nachfolger
+          const lastCompletedId = this.completedQuests[this.completedQuests.length - 1];
+          if (lastCompletedId) {
+            const lastCompletedQuest = this.quests.find(q => q.id === lastCompletedId);
+            if (lastCompletedQuest?.nextQuestId && !this.completedQuests.includes(lastCompletedQuest.nextQuestId)) {
+              this.startQuest(lastCompletedQuest.nextQuestId);
+            }
+          }
+        }
+        // Fall 2: Quest war gespeichert und ist bereits abgeschlossen
+        else if (this.completedQuests.includes(savedProgress.questId)) {
           // Finde die nächste Quest in der Kette
           const completedQuest = this.quests.find(q => q.id === savedProgress.questId);
           if (completedQuest && completedQuest.nextQuestId) {
             this.startQuest(completedQuest.nextQuestId);
           }
-        } else {
+        }
+        // Fall 3: Quest war gespeichert und ist noch nicht abgeschlossen
+        else {
           // Restore current quest (nur wenn nicht abgeschlossen)
           const quest = this.quests.find(q => q.id === savedProgress.questId);
           if (quest) {
@@ -174,6 +186,12 @@ export default class QuestManager {
 
   // Startet eine Quest basierend auf questId
   startQuest(questId) {
+    // Prevent starting a new quest if one is already active
+    if (this.currentQuest) {
+      console.warn(`[QuestManager] Cannot start ${questId} - quest ${this.currentQuest.id} is already active`);
+      return false;
+    }
+
     const quest = this.quests.find(q => q.id === questId);
     if (!quest) {
       console.error(`[QuestManager] Quest not found: ${questId}`);
@@ -1294,9 +1312,12 @@ export default class QuestManager {
     // Check for next quest in chain
     const nextQuestId = this.currentQuest.nextQuestId;
 
-    // Reset current quest BEFORE saving
+    // Reset current quest
     this.currentQuest = null;
     this.currentPhaseIndex = -1;
+
+    // Save progress AFTER reset so completedQuests is persisted
+    this.saveQuestProgress();
 
     if (nextQuestId) {
       // Auto-start next quest after a delay

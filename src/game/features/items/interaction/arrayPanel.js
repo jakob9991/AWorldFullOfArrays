@@ -78,6 +78,25 @@ function getItemsInFurniture(objectsWithArrays) {
   return itemsInFurniture;
 }
 
+/**
+ * Checks if an item belongs to ANY furniture in the scene (not just nearby ones)
+ * This prevents items on furniture from being registered as standalone arrays
+ * when the player is closer to the item than to the furniture
+ */
+function isItemInAnyFurniture(itemId) {
+  // Get all furniture with arrays from the object index
+  const allFurniture = state.objectIndex?.withArrays;
+  if (!allFurniture) return false;
+
+  for (const furniture of allFurniture) {
+    const itemsArray = getItemsArray(furniture);
+    if (itemsArray.includes(itemId)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function processQuestTracking(objectsWithArrays, nearbyItems) {
   if (!state.questManager) return;
 
@@ -284,7 +303,11 @@ export function updateArrayPanel() {
 
   const objectsWithArrays = scanResults.objectsWithArrays;
   const itemsInFurniture = getItemsInFurniture(objectsWithArrays);
-  const nearbyItems = scanResults.nearbyItems.filter(item => !itemsInFurniture.has(item.objectId));
+  // Filter out items that belong to ANY furniture (not just nearby ones)
+  // This prevents items on furniture from being registered as standalone when player is closer to item
+  const nearbyItems = scanResults.nearbyItems.filter(item =>
+    !itemsInFurniture.has(item.objectId) && !isItemInAnyFurniture(item.objectId)
+  );
 
   processQuestTracking(objectsWithArrays, nearbyItems);
   handleQuestAutoInteraction(scanResults);
@@ -313,13 +336,18 @@ export function updateArrayPanel() {
 
   if (state.codeEditor?.updateVariableDeclarations) {
     const currentVersion = state.codeContext.getVersion?.();
-    if (currentVersion !== state.lastCodeContextVersion) {
+    const currentQuest = state.questManager?.currentQuest;
+    const currentPhase = state.questManager?.getCurrentPhase?.();
+    const shouldBlur = currentQuest?.blurScannedVariables === true || currentPhase?.blurScannedVariables === true;
+
+    // Check if version OR blur state changed
+    const blurChanged = state.lastBlurState !== shouldBlur;
+
+    if (currentVersion !== state.lastCodeContextVersion || blurChanged) {
       const context = state.codeContext.getExecutionContext();
-      const currentQuest = state.questManager?.currentQuest;
-      const currentPhase = state.questManager?.getCurrentPhase?.();
-      const shouldBlur = currentQuest?.blurScannedVariables === true || currentPhase?.blurScannedVariables === true;
       state.codeEditor.updateVariableDeclarations(context, shouldBlur);
       state.lastCodeContextVersion = currentVersion;
+      state.lastBlurState = shouldBlur;
     }
   }
 
