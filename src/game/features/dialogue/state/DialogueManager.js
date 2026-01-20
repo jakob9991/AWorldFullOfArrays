@@ -42,7 +42,7 @@ export default class DialogueManager {
   // 1. Lade JSON Daten
   async loadDialogues(levelIndex = 1) {
     try {
-      const response = await fetch(`quests/level_${levelIndex}/aria_level_${levelIndex}_dialogues.json`);
+      const response = await fetch(`${import.meta.env.BASE_URL}quests/level_${levelIndex}/aria_level_${levelIndex}_dialogues.json`);
       const data = await response.json();
 
       this.dialogues = data.dialogues;

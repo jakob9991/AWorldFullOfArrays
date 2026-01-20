@@ -13,11 +13,9 @@ export async function loadTilesetImages() {
 
     // Externes Tileset (.tsj oder .tsx)
     if (tilesetRef.source) {
-      let cuttedPath = tilesetRef.source.split('maps\/')
-     
-      cuttedPath = "/tilesets/" + cuttedPath[1]
-  
-      const tilesetPath = new URL(cuttedPath, window.location.origin + '/maps/').pathname;
+      let cuttedPath = tilesetRef.source.split('maps\/');
+      const tilesetFile = cuttedPath[1];
+      const tilesetPath = `${import.meta.env.BASE_URL}tilesets/${tilesetFile}`;
        // console.log(tilesetPath, window.location.origin)
       const response = await fetch(tilesetPath);
       tilesetData = await response.json();
@@ -35,7 +33,7 @@ export async function loadTilesetImages() {
 
       // Versuche verschiedene Pfade (images/ ist unser Hauptordner)
       const possiblePaths = [
-        `/images/${imageName}`,
+        `${import.meta.env.BASE_URL}images/${imageName}`,
         tilesetData.image
       ];
 

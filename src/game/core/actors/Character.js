@@ -4,6 +4,10 @@ import { state } from "../state/state.js";
 import { getPlayerDropZone } from "../../features/quests/interaction/dropZones.js";
 import { updateArrayPanelIfNeeded } from "../../features/items/interaction/index.js";
 import { moveItem } from "../../features/items/systems/moveItem.js";
+import idleSpriteUrl from "../../../assets/characters/Adam_idle_anim_16x16.png";
+import runSpriteUrl from "../../../assets/characters/Adam_run_16x16.png";
+import phoneSpriteUrl from "../../../assets/characters/Adam_phone_16x16.png";
+import sitSpriteUrl from "../../../assets/characters/Adam_sit3_16x16.png";
 export default class Character {
   constructor(x, y) {
     this.x = x;
@@ -20,13 +24,13 @@ export default class Character {
     // --- BILDER LADEN ---
     this.loaded = false;
     this.idleImage = new Image();
-    this.idleImage.src = 'src/assets/characters/Adam_idle_anim_16x16.png';
+    this.idleImage.src = idleSpriteUrl;
     this.runImage = new Image();
-    this.runImage.src = 'src/assets/characters/Adam_run_16x16.png';
+    this.runImage.src = runSpriteUrl;
     this.phoneImage = new Image();
-    this.phoneImage.src = 'src/assets/characters/Adam_phone_16x16.png';
+    this.phoneImage.src = phoneSpriteUrl;
     this.sitImage = new Image();
-    this.sitImage.src = 'src/assets/characters/Adam_sit3_16x16.png';
+    this.sitImage.src = sitSpriteUrl;
 
     // Warten bis alle Bilder geladen sind
     let imagesLoaded = 0;

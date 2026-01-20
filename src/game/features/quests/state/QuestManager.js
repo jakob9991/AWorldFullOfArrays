@@ -97,7 +97,8 @@ export default class QuestManager {
   // Lädt Quests für eine bestimmte Map
   async loadQuests(mapId) {
     try {
-      const response = await fetch(`quests/level_${this.levelIndex}/${mapId}_level_${this.levelIndex}_quests.json`);
+      const normalizedMapId = String(mapId || '').toLowerCase();
+      const response = await fetch(`${import.meta.env.BASE_URL}quests/level_${this.levelIndex}/${normalizedMapId}_level_${this.levelIndex}_quests.json`);
       const data = await response.json();
       this.quests = data.quests;
       this.mapId = mapId;
