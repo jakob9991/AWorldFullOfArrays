@@ -13,101 +13,130 @@
             <div class="logo">
                 <h1>A WORLD FULL OF ARRAYS</h1>
             </div>
-            <ul class="nav-links">
+            
+            <!-- Desktop Navigation -->
+            <ul class="nav-links desktop-nav">
                 <li><a href="#hero">HOME</a></li>
                 <li><a href="#features">FEATURES</a></li>
                 <li><a href="#levels">LEVELS</a></li>
-                <li><a href="mainMenu.html" class="btn-play">JETZT SPIELEN</a></li>
+                <li><a href="game.html" class="btn-play">JETZT SPIELEN</a></li>
+            </ul>
+
+            <!-- Burger Menu Button -->
+            <button class="burger-menu" aria-label="Menu">
+                <span class="burger-line"></span>
+                <span class="burger-line"></span>
+                <span class="burger-line"></span>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu">
+            <ul>
+                <li><a href="#hero">HOME</a></li>
+                <li><a href="#features">FEATURES</a></li>
+                <li><a href="#levels">LEVELS</a></li>
+                <li><a href="game.html" class="btn-play">JETZT SPIELEN</a></li>
             </ul>
         </div>
     </nav>
 
-  <!-- Hero Section -->
-<section class="hero-section" id="hero">
-    <div class="hero-container">
-        <div class="pixel-border-box">
-            <h1 class="hero-title">
-                <span class="title-line-1">LERNE</span>
-                <span class="title-line-2">JAVASCRIPT</span>
-                <span class="title-line-3">ARRAYS</span>
-            </h1>
-            <p class="hero-subtitle">SPIELERISCH & INTERAKTIV</p>
-            <div class="hero-buttons">
-                <a href="mainMenu.html" class="hero-btn-primary">START GAME</a>
-                <a href="#features" class="hero-btn-secondary">MEHR ERFAHREN</a>
+    <!-- Hero Section -->
+    <section class="hero-section" id="hero">
+        <div class="hero-container">
+            <div class="pixel-border-box">
+                <h1 class="hero-title">
+                    <span class="title-line-1">LERNE</span>
+                    <span class="title-line-2">JAVASCRIPT</span>
+                    <span class="title-line-3">ARRAYS</span>
+                </h1>
+                <p class="hero-subtitle">SPIELERISCH & INTERAKTIV</p>
+                <div class="hero-buttons">
+                    <a href="game.html" class="hero-btn-primary">START GAME</a>
+                    <a href="#features" class="hero-btn-secondary">MEHR ERFAHREN</a>
+                </div>
+            </div>
+            <div class="pixel-decorations">
+                <div class="pixel-star pixel-star-1">★</div>
+                <div class="pixel-star pixel-star-2">★</div>
+                <div class="pixel-star pixel-star-3">★</div>
             </div>
         </div>
-        <div class="pixel-decorations">
-            <div class="pixel-star pixel-star-1">★</div>
-            <div class="pixel-star pixel-star-2">★</div>
-            <div class="pixel-star pixel-star-3">★</div>
-        </div>
-    </div>
-</section>
+    </section>
 
-  <!-- Features Section -->
-<section class="features-section" id="features">
-    <h2 class="section-title">WAS DU LERNEN WIRST</h2>
-    
-    <div class="feature">
-        <div class="feature-image">
-            <p>📊</p>
+    <!-- Features Section -->
+    <section class="features-section" id="features">
+        <h2 class="section-title">WAS DU LERNEN WIRST</h2>
+        
+        <!-- Feature 1: Bild LINKS, Text RECHTS -->
+        <div class="feature">
+            <div class="feature-image">
+                <img src="./images/feature-arrays.png" alt="Arrays verstehen" class="feature-img">
+            </div>
+            <div class="feature-content">
+                <h3>ARRAYS VERSTEHEN</h3>
+                <p>Tauche ein in die Welt der JavaScript Arrays! Lerne durch praktische, interaktive Beispiele, wie Arrays funktionieren. Verstehe grundlegende Konzepte wie Array-Indexierung, das Hinzufügen und Entfernen von Elementen, sowie fortgeschrittene Methoden zur Array-Manipulation. Jede Lektion baut auf der vorherigen auf und bereitet dich optimal auf echte Programmier-Herausforderungen vor.</p>
+            </div>
         </div>
-        <div class="feature-content">
-            <h3>ARRAYS VERSTEHEN</h3>
-            <p>Tauche ein in die Welt der JavaScript Arrays! Lerne durch praktische, interaktive Beispiele, wie Arrays funktionieren. Verstehe grundlegende Konzepte wie Array-Indexierung, das Hinzufügen und Entfernen von Elementen, sowie fortgeschrittene Methoden zur Array-Manipulation. Jede Lektion baut auf der vorherigen auf und bereitet dich optimal auf echte Programmier-Herausforderungen vor.</p>
+        
+        <!-- Feature 2: Bild RECHTS, Text LINKS -->
+        <div class="feature">
+            <div class="feature-content">
+                <h3>INTERAKTIVES LERNEN</h3>
+                <p>Vergiss langweilige Tutorials! Löse spannende Rätsel und Herausforderungen in einer lebendigen 2D-Pixel-Welt. Jedes Level ist sorgfältig designed, um dir neue Array-Methoden und Programmierkonzepte beizubringen. Experimentiere mit echtem Code, sieh sofort die Ergebnisse und lerne durch praktisches Ausprobieren. Das macht nicht nur Spaß, sondern bleibt auch im Gedächtnis!</p>
+            </div>
+            <div class="feature-image">
+                <img src="./images/feature-interactive.png" alt="Interaktives Lernen" class="feature-img">
+            </div>
         </div>
-    </div>
-    
-    <div class="feature">
-        <div class="feature-content">
-            <h3>INTERAKTIVES LERNEN</h3>
-            <p>Vergiss langweilige Tutorials! Löse spannende Rätsel und Herausforderungen in einer lebendigen 2D-Pixel-Welt. Jedes Level ist sorgfältig designed, um dir neue Array-Methoden und Programmierkonzepte beizubringen. Experimentiere mit echtem Code, sieh sofort die Ergebnisse und lerne durch praktisches Ausprobieren. Das macht nicht nur Spaß, sondern bleibt auch im Gedächtnis!</p>
+        
+        <!-- Feature 3: Bild LINKS, Text RECHTS -->
+        <div class="feature">
+            <div class="feature-image">
+                <img src="./images/feature-story.png" alt="Fortschritt durch Story" class="feature-img">
+            </div>
+            <div class="feature-content">
+                <h3>FORTSCHRITT DURCH STORY</h3>
+                <p>Folge einer fesselnden Geschichte durch ein mysteriöses Haus, in dem alles durch Arrays gesteuert wird. Jedes Zimmer bringt neue Herausforderungen und schaltet weitere Bereiche frei. Dein Fortschritt wird automatisch gespeichert, sodass du jederzeit dort weitermachen kannst, wo du aufgehört hast. Sammle Achievements, meistere alle Levels und werde zum Array-Experten!</p>
+            </div>
         </div>
-        <div class="feature-image">
-            <p>🎯</p>
-        </div>
-    </div>
-    
-    <div class="feature">
-        <div class="feature-image">
-            <p>🚀</p>
-        </div>
-        <div class="feature-content">
-            <h3>FORTSCHRITT DURCH STORY</h3>
-            <p>Folge einer fesselnden Geschichte durch ein mysteriöses Haus, in dem alles durch Arrays gesteuert wird. Jedes Zimmer bringt neue Herausforderungen und schaltet weitere Bereiche frei. Dein Fortschritt wird automatisch gespeichert, sodass du jederzeit dort weitermachen kannst, wo du aufgehört hast. Sammle Achievements, meistere alle Levels und werde zum Array-Experten!</p>
-        </div>
-    </div>
-</section>
+    </section>
 
     <!-- Characters Section -->
     <section class="characters-section">
-        <h2 class="section-title">CHARAKTERE</h2>
+        <h2 class="section-title">DEIN BEGLEITER</h2>
         <div class="characters-grid">
             <div class="character-card">
-                <div class="character-placeholder">CHARAKTER BILD</div>
-                <h3>CHARAKTER 1</h3>
-            </div>
-            <div class="character-card">
-                <div class="character-placeholder">CHARAKTER BILD</div>
-                <h3>CHARAKTER 2</h3>
+                <div class="character-placeholder">
+                    <img src="./images/character-player.png" alt="Der Programmierer" class="character-img">
+                </div>
+                <h3>DER PROGRAMMIERER</h3>
+                <p class="character-desc">Dein mutiger Held auf dieser Reise durch die Welt der Arrays</p>
             </div>
         </div>
     </section>
 
     <!-- Levels Section -->
     <section class="levels-section" id="levels">
-        <h2 class="section-title">DIE MAP</h2>
+        <h2 class="section-title">LEVELÜBERSICHT</h2>
         <div class="level-slider">
-            <div class="slider-arrow">◀</div>
+            <div class="slider-arrow slider-prev">◀</div>
             <div class="level-content">
-                <div class="level-preview">🏠</div>
+                <div class="level-preview">
+                    <img src="./images/level-1.png" alt="Level 1" class="level-img" id="current-level-img">
+                </div>
                 <div class="level-info">
-                    <h3>TAUCHE EIN IN EINE WELT VOLLER ARRAYS</h3>
-                    <a href="mainMenu.html" class="level-play-btn">LEVEL SPIELEN</a>
+                    <h3 id="level-title">LEVEL 1: DIE GRUNDLAGEN</h3>
+                    <p class="level-description" id="level-description">Erwache im Schlafzimmer und lerne die Basics: Array-Zugriff und .length</p>
+                    <a href="game.html" class="level-play-btn">LEVEL SPIELEN</a>
                 </div>
             </div>
-            <div class="slider-arrow">▶</div>
+            <div class="slider-arrow slider-next">▶</div>
+        </div>
+        <div class="level-dots">
+            <span class="dot active" data-level="0"></span>
+            <span class="dot" data-level="1"></span>
+            <span class="dot" data-level="2"></span>
         </div>
     </section>
 
@@ -186,6 +215,16 @@
                     <p>Aktuell ist das erste Level verfügbar, in dem du die absoluten Grundlagen lernst: Array-Indexierung und die .length-Eigenschaft. Wir arbeiten kontinuierlich an neuen Levels und Herausforderungen! Das vollständige Spiel wird 7 große Level umfassen, die dich durch verschiedene Räume eines Hauses führen: Schlafzimmer, Flur, Küche, Wohnzimmer, Arbeitszimmer, Keller und Dachboden. Jedes Level konzentriert sich auf spezifische Array-Methoden - von basics wie push() und pop() über Suchmethoden wie indexOf() und includes() bis hin zu fortgeschrittenen Iterationsmethoden wie forEach(), map(), filter() und reduce(). Am Ende wirst du ein echter Array-Experte sein und alle wichtigen Methoden sicher anwenden können!</p>
                 </div>
             </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>Ist das Spiel kostenlos?</span>
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Ja! A World Full of Arrays ist komplett kostenlos spielbar. Wir glauben daran, dass Bildung für alle zugänglich sein sollte. Es gibt keine versteckten Kosten, keine In-App-Käufe und keine Werbung. Unser Ziel ist es, eine hochwertige Lernressource zu schaffen, die jedem dabei hilft, JavaScript Arrays zu meistern - unabhängig vom Budget. Alles was du brauchst ist ein moderner Webbrowser und die Motivation zu lernen!</p>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -199,6 +238,8 @@
             </div>
             <div class="footer-section">
                 <h3>KONTAKT</h3>
+                <a href="#">Support</a>
+                <a href="#">Feedback</a>
                 <a href="#">Über uns</a>
             </div>
         </div>

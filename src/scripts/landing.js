@@ -52,12 +52,86 @@ gsap.to('.pixel-star', {
     delay: 1.8
 });
 
-// Pixel Blocks Animation
-gsap.to('.pixel-block', {
-    opacity: 0.6,
-    duration: 0.5,
-    stagger: 0.15,
-    delay: 2
+// Burger Menu Toggle
+const burgerMenu = document.querySelector('.burger-menu');
+const mobileMenu = document.querySelector('.mobile-menu');
+
+burgerMenu.addEventListener('click', () => {
+    burgerMenu.classList.toggle('active');
+    mobileMenu.classList.toggle('active');
+});
+
+// Close mobile menu when clicking on a link
+document.querySelectorAll('.mobile-menu a').forEach(link => {
+    link.addEventListener('click', () => {
+        burgerMenu.classList.remove('active');
+        mobileMenu.classList.remove('active');
+    });
+});
+
+// Level Slider Data
+const levels = [
+    {
+        title: 'LEVEL 1: DIE GRUNDLAGEN',
+        description: 'Erwache im Schlafzimmer und lerne die Basics: Array-Zugriff und .length',
+        image: './assets/images/level-1.png'
+    },
+    {
+        title: 'LEVEL 2: DER FLUR',
+        description: 'Meistere push(), pop(), shift() und unshift() im dunklen Flur',
+        image: './assets/images/level-2.png'
+    },
+    {
+        title: 'LEVEL 3: DIE KÜCHE',
+        description: 'Lerne indexOf() und includes() beim Kochen kennen',
+        image: './assets/images/level-3.png'
+    }
+];
+
+let currentLevel = 0;
+
+const levelTitle = document.getElementById('level-title');
+const levelDescription = document.getElementById('level-description');
+const levelImg = document.getElementById('current-level-img');
+const dots = document.querySelectorAll('.dot');
+
+function updateLevel(index) {
+    currentLevel = index;
+    
+    // Fade out
+    levelImg.style.opacity = '0';
+    
+    setTimeout(() => {
+        levelTitle.textContent = levels[index].title;
+        levelDescription.textContent = levels[index].description;
+        levelImg.src = levels[index].image;
+        
+        // Update dots
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('active', i === index);
+        });
+        
+        // Fade in
+        levelImg.style.opacity = '1';
+    }, 300);
+}
+
+// Slider arrows
+document.querySelector('.slider-prev').addEventListener('click', () => {
+    currentLevel = (currentLevel - 1 + levels.length) % levels.length;
+    updateLevel(currentLevel);
+});
+
+document.querySelector('.slider-next').addEventListener('click', () => {
+    currentLevel = (currentLevel + 1) % levels.length;
+    updateLevel(currentLevel);
+});
+
+// Dots navigation
+dots.forEach((dot, index) => {
+    dot.addEventListener('click', () => {
+        updateLevel(index);
+    });
 });
 
 // Scroll Animation für Features
@@ -78,7 +152,7 @@ document.querySelectorAll('.feature').forEach(feature => {
     observer.observe(feature);
 });
 
-// FAQ Toggle mit smooth animation
+// FAQ Toggle
 document.querySelectorAll('.faq-question').forEach(question => {
     question.addEventListener('click', () => {
         const item = question.parentElement;
@@ -109,3 +183,4 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         }
     });
 });
+
