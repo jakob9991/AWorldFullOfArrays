@@ -145,11 +145,12 @@ export function loadCollisionRects() {
     layer.objects.forEach((obj) => {
       // Nur Objekte mit collide=true
       const hasCollide = obj.properties?.find(p => p.name === 'collide')?.value;
+      const isRemovable = obj.properties?.find(p => p.name === 'removable')?.value === true;
 
       // Pr\u00fcfe ob dieses Collision-Objekt zu einem interaktiven Objekt geh\u00f6rt
       const linkedObjectId = obj.properties?.find(p => p.name === 'items')?.value;
 
-      if (hasCollide === true) {
+      if (hasCollide === true && !isRemovable) {
         state.collisionRects.push({
           x: obj.x,
           y: obj.y,

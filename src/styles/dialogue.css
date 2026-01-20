@@ -4,7 +4,7 @@
 
 .dialogue-panel {
     position: absolute;
-    bottom: 120px; /* Über Inventar */
+    bottom: 130px; /* Über Inventar */
     left: 50%;
     transform: translateX(-50%);
     width: 640px;

@@ -154,7 +154,7 @@
     "aria_explain_first_index": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Greife zürst auf das erste Element zu.", "emotion": "teaching" },
+        { "text": "Greife zuerst auf das erste Element zu.", "emotion": "teaching" },
         { "text": "Schreibe: console.log(tisch[0])", "emotion": "neutral" }
       ]
     },

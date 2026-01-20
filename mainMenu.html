@@ -66,8 +66,8 @@
         <!-- Save / Load Screen -->
         <div id="save-load-screen" class="selection-container hidden">
             <div class="selection-header">
-                <button id="back-to-menu" class="back-btn">&lt; ZURUECK ZUM TITEL</button>
-                <h2 class="selection-title">WAEHLE DEINEN PFAD</h2>
+                <button id="back-to-menu" class="back-btn">&lt; ZURÜCK ZUM TITEL</button>
+                <h2 class="selection-title">WÄHLE DEINEN PFAD</h2>
             </div>
 
             <div class="selection-content">
@@ -79,7 +79,7 @@
                 </div>
 
                 <div class="card-load-game">
-                    <h3>SPIELSTAENDE</h3>
+                    <h3>SPIELSTÄNDE</h3>
                     <div class="save-slots-list"></div>
                 </div>
             </div>
@@ -88,7 +88,7 @@
         <!-- Custom Level Screen -->
         <div id="custom-level-screen" class="selection-container hidden">
             <div class="selection-header">
-                <button id="custom-back" class="back-btn">&lt; ZURUECK ZUM TITEL</button>
+                <button id="custom-back" class="back-btn">&lt; ZURÜCK ZUM TITEL</button>
                 <h2 class="selection-title">LEVEL AUSWAHL</h2>
             </div>
 
@@ -96,7 +96,7 @@
                 <div class="card-new-game">
                     <div class="card-icon">#</div>
                     <h3>BENUTZERDEFINIERT</h3>
-                    <p>Waehle ein Start-Level. Diese Session wird nur lokal gespeichert und erzeugt keinen eigenen Save Slot.</p>
+                    <p>Wähle ein Start-Level. Diese Session wird nur lokal gespeichert und erzeugt keinen eigenen Save Slot.</p>
                 </div>
 
                 <div class="card-load-game">
@@ -173,8 +173,26 @@
 
                 <div class="settings-footer-actions">
                     <button id="settings-save-btn" class="menu-btn btn-primary small">
-                        SPEICHERN & ZURUECK
+                        SPEICHERN & ZURÜCK
                     </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirm Delete Modal -->
+        <div id="confirm-delete-overlay" class="modal-overlay hidden">
+            <div class="confirm-modal">
+                <div class="confirm-header">
+                    <div class="confirm-icon">⚠</div>
+                    <h2 class="confirm-title">ABENTEUER LÖSCHEN?</h2>
+                </div>
+                <div class="confirm-body">
+                    <p class="confirm-text">Möchtest du <span id="delete-slot-name" class="slot-highlight">"Slot"</span> wirklich löschen?</p>
+                    <p class="confirm-warning">Dieser Vorgang kann nicht rückgängig gemacht werden!</p>
+                </div>
+                <div class="confirm-actions">
+                    <button id="confirm-delete-cancel" class="confirm-btn btn-cancel">ABBRECHEN</button>
+                    <button id="confirm-delete-yes" class="confirm-btn btn-danger">LÖSCHEN</button>
                 </div>
             </div>
         </div>

@@ -35,6 +35,8 @@ export function checkWallCollision(x, y, width, height) {
     for (const obj of objectCandidates) {
       if (!obj || obj.visible === false || !obj.removable) continue;
       if (obj.parentObject) continue;
+      const hasCollide = obj.properties?.find(p => p.name === 'collide')?.value;
+      if (hasCollide !== true && hasCollide !== 'true') continue;
       perfCountCollisionObjects();
       const objW = obj.width || tileW;
       const objH = obj.height || tileH;

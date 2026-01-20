@@ -57,6 +57,11 @@ export class UIControls {
     this.inventoryPanel = document.getElementById('inventory-panel');
     this.inventoryToggleBtn = document.getElementById('inventory-toggle-btn-nav');
 
+    // Level Reset Modal Elements
+    this.levelResetOverlay = document.getElementById('level-reset-overlay');
+    this.levelResetCancelBtn = document.getElementById('level-reset-cancel');
+    this.levelResetConfirmBtn = document.getElementById('level-reset-confirm');
+
     // State
     this.isTerminalOpen = false;
     this.isQuestlogOpen = false;
@@ -73,8 +78,15 @@ export class UIControls {
       closeSettings: () => this.closeSettings(),
       settingsBack: () => this.goToMainMenu(),
       settingsOpen: () => this.openSettingsMenu(),
-      settingsReset: () => this.handleLevelReset(),
+      settingsReset: () => this.showLevelResetModal(),
       settingsSave: () => this.handleSettingsSave(),
+      levelResetCancel: () => this.hideLevelResetModal(),
+      levelResetConfirm: () => this.confirmLevelReset(),
+      levelResetOverlayClick: (e) => {
+        if (e.target === this.levelResetOverlay) {
+          this.hideLevelResetModal();
+        }
+      },
       previewClose: () => this.hideTextPreview(),
       autoAdvanceChange: (e) => this.handleAutoAdvanceChange(e),
       settingsResume: () => this.closeSettings(),
@@ -97,6 +109,10 @@ export class UIControls {
       keydown: (e) => {
         // ESC - Pause menu
         if (e.key === 'Escape') {
+          if (this.levelResetOverlay && !this.levelResetOverlay.classList.contains('hidden')) {
+            this.hideLevelResetModal();
+            return;
+          }
           if (this.hintOverlay && !this.hintOverlay.classList.contains('hidden')) {
             this.closeHints();
             return;
@@ -195,6 +211,19 @@ export class UIControls {
 
     if (this.settingsResetBtn) {
       this.settingsResetBtn.addEventListener('click', this._handlers.settingsReset);
+    }
+
+    // Level Reset Modal
+    if (this.levelResetCancelBtn) {
+      this.levelResetCancelBtn.addEventListener('click', this._handlers.levelResetCancel);
+    }
+
+    if (this.levelResetConfirmBtn) {
+      this.levelResetConfirmBtn.addEventListener('click', this._handlers.levelResetConfirm);
+    }
+
+    if (this.levelResetOverlay) {
+      this.levelResetOverlay.addEventListener('click', this._handlers.levelResetOverlayClick);
     }
 
     if (this.settingsSaveBtn) {
@@ -583,14 +612,46 @@ export class UIControls {
     }
   }
   /**
-   * Handle Level Reset (world state only)
+   * Show Level Reset Modal
    */
-  handleLevelReset() {
-    const confirmed = confirm(
-      'WARNUNG: Dies setzt den aktuellen Level-Zustand UND den Quest-Fortschritt zurueck.\\n\\nFortfahren?'
-    );
+  showLevelResetModal() {
+    // Hide pause overlay first
+    if (this.settingsOverlay) {
+      this.settingsOverlay.classList.add('hidden');
+    }
 
-    if (!confirmed) return;
+    if (this.levelResetOverlay) {
+      const modalContent = this.levelResetOverlay.querySelector('.confirm-modal');
+      fadeIn(this.levelResetOverlay, { display: 'flex', removeClass: 'hidden', duration: 0.2 });
+      if (modalContent) modalPopIn(modalContent);
+    }
+  }
+
+  /**
+   * Hide Level Reset Modal
+   */
+  hideLevelResetModal() {
+    if (this.levelResetOverlay) {
+      const modalContent = this.levelResetOverlay.querySelector('.confirm-modal');
+      if (modalContent) modalPopOut(modalContent);
+      fadeOut(this.levelResetOverlay, {
+        display: 'none',
+        duration: 0.2,
+        addHidden: true
+      });
+    }
+
+    // Show pause overlay again
+    if (this.settingsOverlay) {
+      this.settingsOverlay.classList.remove('hidden');
+    }
+  }
+
+  /**
+   * Confirm Level Reset - actually performs the reset
+   */
+  confirmLevelReset() {
+    this.hideLevelResetModal();
 
     const keysToRemove = [];
     const scopedPrefix = SaveManager.getStoragePrefix();
@@ -618,6 +679,13 @@ export class UIControls {
 
     keysToRemove.forEach(key => localStorage.removeItem(key));
     window.location.reload();
+  }
+
+  /**
+   * Handle Level Reset (legacy - now shows modal)
+   */
+  handleLevelReset() {
+    this.showLevelResetModal();
   }
 
   /**

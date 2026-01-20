@@ -162,6 +162,76 @@
     color: #000;
 }
 
+/* ------------------------------------------------
+   SYNTAX HIGHLIGHTING - Light Theme Override
+   Angepasst für hellen Papier-Hintergrund
+   ------------------------------------------------ */
+
+/* Keywords (const, let, var, function, return, etc.) */
+.cm-editor .ͼb {
+    color: #7c3aed !important; /* Kräftiges Violett */
+    font-weight: 600;
+}
+
+/* Strings ("text", 'text') */
+.cm-editor .ͼc {
+    color: #0f766e !important; /* Dunkles Teal/Petrol */
+}
+
+/* Numbers */
+.cm-editor .ͼd {
+    color: #b45309 !important; /* Dunkles Orange/Bernstein */
+}
+
+/* Variables / Identifiers */
+.cm-editor .ͼe,
+.cm-editor .ͼt {
+    color: #1e40af !important; /* Kräftiges Dunkelblau */
+}
+
+/* Properties (nach dem Punkt, z.B. .push, .pop, .length) */
+.cm-editor .ͼf {
+    color: #be185d !important; /* Kräftiges Pink/Magenta */
+    font-weight: 500;
+}
+
+/* Function calls */
+.cm-editor .ͼg {
+    color: #9333ea !important; /* Violett */
+}
+
+/* Operators (=, +, -, etc.) */
+.cm-editor .ͼh {
+    color: #64748b !important; /* Schiefergrau */
+}
+
+/* Brackets, Parentheses */
+.cm-editor .ͼi {
+    color: #475569 !important; /* Dunkelgrau */
+}
+
+/* Comments */
+.cm-editor .ͼj {
+    color: #6b7280 !important; /* Mittelgrau */
+    font-style: italic;
+}
+
+/* Booleans (true, false) */
+.cm-editor .ͼk {
+    color: #dc2626 !important; /* Rot */
+    font-weight: 500;
+}
+
+/* Built-in / Global (console, Array, etc.) */
+.cm-editor .ͼl {
+    color: #0891b2 !important; /* Cyan/Türkis */
+}
+
+/* Fallback für alle Token - guter Kontrast */
+.cm-editor .cm-content span[class^="ͼ"] {
+    text-shadow: none;
+}
+
 .cm-scroller {
     padding-left: 42px; 
 }

@@ -16,6 +16,7 @@ export default class QuestManager {
     this.currentPhaseIndex = -1;
     this.completedQuests = [];
     this.questTriggers = new Map();
+    this.pendingQuestStartId = null;
     this.levelIndex = this.getProgressFromStorage();
     this.stepStateManager = new QuestStepStateManager();
     this.suppressImmediateCheck = false;
@@ -115,65 +116,43 @@ export default class QuestManager {
         // Restore completed quests
         this.completedQuests = savedProgress.completedQuests || [];
 
-        // Fall 1: Keine aktive Quest gespeichert (zwischen Quests)
-        if (!savedProgress.questId) {
-          // Finde die letzte abgeschlossene Quest und starte deren Nachfolger
-          const lastCompletedId = this.completedQuests[this.completedQuests.length - 1];
-          if (lastCompletedId) {
-            const lastCompletedQuest = this.quests.find(q => q.id === lastCompletedId);
-            if (lastCompletedQuest?.nextQuestId && !this.completedQuests.includes(lastCompletedQuest.nextQuestId)) {
-              this.startQuest(lastCompletedQuest.nextQuestId);
-            }
-          }
-        }
-        // Fall 2: Quest war gespeichert und ist bereits abgeschlossen
-        else if (this.completedQuests.includes(savedProgress.questId)) {
-          // Finde die nächste Quest in der Kette
-          const completedQuest = this.quests.find(q => q.id === savedProgress.questId);
-          if (completedQuest && completedQuest.nextQuestId) {
-            this.startQuest(completedQuest.nextQuestId);
-          }
-        }
-        // Fall 3: Quest war gespeichert und ist noch nicht abgeschlossen
-        else {
-          // Restore current quest (nur wenn nicht abgeschlossen)
+        // Restore current quest (nur wenn nicht abgeschlossen)
+        if (savedProgress.questId && !this.completedQuests.includes(savedProgress.questId)) {
           const quest = this.quests.find(q => q.id === savedProgress.questId);
-          if (quest) {
-            // Prüfe ob phaseIndex gültig ist
-            if (savedProgress.phaseIndex < quest.phases.length) {
-              this.currentQuest = quest;
-              this.currentPhaseIndex = savedProgress.phaseIndex;
+          if (quest && savedProgress.phaseIndex < quest.phases.length) {
+            this.currentQuest = quest;
+            this.currentPhaseIndex = savedProgress.phaseIndex;
 
-              // UI Update: Quest wiederherstellen mit bereits abgeschlossenen Objectives
-              if (state.uiQuestLog) {
-                const objectives = this.extractObjectivesFromQuest(quest);
-                state.uiQuestLog.addQuest(quest.id, quest.name, objectives);
+            // UI Update: Quest wiederherstellen mit bereits abgeschlossenen Objectives
+            if (state.uiQuestLog) {
+              const objectives = this.extractObjectivesFromQuest(quest);
+              state.uiQuestLog.addQuest(quest.id, quest.name, objectives);
 
-                // Markiere bereits abgeschlossene Objectives
-                for (let i = 0; i < savedProgress.phaseIndex; i++) {
-                  const objectiveIndex = this.getObjectiveIndexForPhase(i);
-                  if (objectiveIndex !== -1) {
-                    state.uiQuestLog.completeObjective(quest.id, objectiveIndex);
-                  }
+              // Markiere bereits abgeschlossene Objectives
+              for (let i = 0; i < savedProgress.phaseIndex; i++) {
+                const objectiveIndex = this.getObjectiveIndexForPhase(i);
+                if (objectiveIndex !== -1) {
+                  state.uiQuestLog.completeObjective(quest.id, objectiveIndex);
                 }
               }
-
-              if (this.stepStateManager.hasSnapshotFor(this.currentQuest.id)) {
-                this.stepStateManager.restoreSnapshotForPhaseStart(this.currentQuest.id, this.currentPhaseIndex);
-              }
-
-              // Execute current phase
-              this.executeCurrentPhase();
-            } else {
-              console.warn(`[QuestManager] Invalid phase index ${savedProgress.phaseIndex} for quest ${savedProgress.questId}`);
             }
+
+            if (this.stepStateManager.hasSnapshotFor(this.currentQuest.id)) {
+              this.stepStateManager.restoreSnapshotForPhaseStart(this.currentQuest.id, this.currentPhaseIndex);
+            }
+
+            // Execute current phase
+            this.executeCurrentPhase();
+          } else if (quest) {
+            console.warn(`[QuestManager] Invalid phase index ${savedProgress.phaseIndex} for quest ${savedProgress.questId}`);
           }
         }
-      } else {
-        // Keine gespeicherten Daten - starte Auto-Start Quests
-        const autoStartQuest = this.quests.find(q => q.autoStart === true);
-        if (autoStartQuest) {
-          this.startQuest(autoStartQuest.id);
+      }
+
+      if (!this.currentQuest) {
+        const nextQuestId = this.getExpectedNextQuestId(false);
+        if (nextQuestId) {
+          this.startQuest(nextQuestId);
         }
       }
 
@@ -204,6 +183,7 @@ export default class QuestManager {
 
     this.currentQuest = quest;
     this.currentPhaseIndex = 0;
+    this.pendingQuestStartId = null;
 
     // UI Update: Quest zum Quest-Log hinzufügen
     if (state.uiQuestLog) {
@@ -229,7 +209,7 @@ export default class QuestManager {
         return;
       }
       if (phase.type === 'dialogue') {
-        objectives.push('Hoere ARIA zu');
+        objectives.push('Höre ARIA zu');
       }
     });
     return objectives;
@@ -242,10 +222,18 @@ export default class QuestManager {
   // Startet Quest basierend auf Objekt-Interaktion
   startQuestByObject(objectId) {
     const questId = this.questTriggers.get(objectId);
-    if (questId) {
-      return this.startQuest(questId);
+    if (!questId) return false;
+
+    // Do not allow object-triggered starts during auto-chain handoff
+    if (this.currentQuest || this.pendingQuestStartId) return false;
+
+    // Enforce strict order: only the expected next quest can start
+    const expectedNextQuestId = this.getExpectedNextQuestId(true);
+    if (expectedNextQuestId && questId !== expectedNextQuestId) {
+      return false;
     }
-    return false;
+
+    return this.startQuest(questId);
   }
 
   // Führt die aktuelle Phase aus
@@ -641,6 +629,8 @@ export default class QuestManager {
         this.onObjectScanned(phase.objectId);
       }
     }
+
+    this.checkWaitForScanByVariables();
   }
 
   executeArrayManipulationPhase(phase) {
@@ -1309,8 +1299,8 @@ export default class QuestManager {
       this.onLevelCompleted();
     }
 
-    // Check for next quest in chain
-    const nextQuestId = this.currentQuest.nextQuestId;
+    // Check for next quest in chain/order
+    const nextQuestId = this.getNextQuestIdFrom(this.currentQuest.id);
 
     // Reset current quest
     this.currentQuest = null;
@@ -1320,6 +1310,7 @@ export default class QuestManager {
     this.saveQuestProgress();
 
     if (nextQuestId) {
+      this.pendingQuestStartId = nextQuestId;
       // Auto-start next quest after a delay
       const timer = setTimeout(() => {
         // Remove from pending timers
@@ -1327,11 +1318,43 @@ export default class QuestManager {
         if (index > -1) this._pendingTimers.splice(index, 1);
 
         // Check if quests still exist before starting
-        if (this.quests) {
+        if (this.quests && !this.currentQuest && this.pendingQuestStartId === nextQuestId) {
+          this.pendingQuestStartId = null;
           this.startQuest(nextQuestId);
         }
       }, 1000);
       this._pendingTimers.push(timer);
+    }
+  }
+
+  checkWaitForScanByVariables() {
+    if (!this.currentQuest || !state.codeContext) return;
+    const currentPhase = this.currentQuest.phases[this.currentPhaseIndex];
+    if (!currentPhase || currentPhase.type !== 'wait_for_scan') return;
+
+    const targetObject = currentPhase.objectId
+      ? state.objectIndex?.getByObjectId(currentPhase.objectId)
+      : null;
+    const targetName = String(
+      targetObject?.name || currentPhase.objectName || currentPhase.objectId || ''
+    ).toLowerCase();
+    if (!targetName) return;
+
+    const context = state.codeContext.getExecutionContext?.() || {};
+    const keys = Object.keys(context);
+    const keyMatch = keys.some(key => String(key).toLowerCase().includes(targetName));
+    if (keyMatch) {
+      this.onObjectScanned(currentPhase.objectId);
+      return;
+    }
+
+    for (const value of Object.values(context)) {
+      if (!Array.isArray(value)) continue;
+      const found = value.some(entry => String(entry).toLowerCase().includes(targetName));
+      if (found) {
+        this.onObjectScanned(currentPhase.objectId);
+        return;
+      }
     }
   }
 
@@ -1455,6 +1478,27 @@ export default class QuestManager {
     }
   }
 
+  getNextQuestIdFrom(questId) {
+    if (!this.quests || !questId) return null;
+    const quest = this.quests.find(q => q.id === questId);
+    if (!quest) return null;
+    if (quest.nextQuestId) return quest.nextQuestId;
+    const index = this.quests.findIndex(q => q.id === questId);
+    if (index === -1) return null;
+    return this.quests[index + 1]?.id || null;
+  }
+
+  getExpectedNextQuestId(allowFirstQuest = false) {
+    if (!this.quests || this.quests.length === 0) return null;
+    const lastCompletedId = this.completedQuests[this.completedQuests.length - 1] || null;
+    if (lastCompletedId) {
+      return this.getNextQuestIdFrom(lastCompletedId);
+    }
+    const autoStartQuest = this.quests.find(q => q.autoStart === true);
+    if (autoStartQuest) return autoStartQuest.id;
+    return allowFirstQuest ? (this.quests[0]?.id || null) : null;
+  }
+
   dispose() {
     // Clear all pending timers
     this._pendingTimers.forEach(timer => clearTimeout(timer));
@@ -1463,6 +1507,7 @@ export default class QuestManager {
     // Reset state
     this.quests = null;
     this.currentQuest = null;
+    this.pendingQuestStartId = null;
     this.questTriggers.clear();
     this.scannedObjects.clear();
 

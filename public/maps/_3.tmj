@@ -910,43 +910,6 @@
                          "width":12,
                          "x":1.33333,
                          "y":-0.3335
-                        }, 
-                        {
-                         "height":23.5,
-                         "id":733,
-                         "name":"box",
-                         "properties":[
-                                {
-                                 "name":"collide",
-                                 "type":"bool",
-                                 "value":true
-                                }, 
-                                {
-                                 "name":"id",
-                                 "type":"string",
-                                 "value":"bedroom01_box_01"
-                                }, 
-                                {
-                                 "name":"items",
-                                 "type":"string",
-                                 "value":"[]"
-                                }, 
-                                {
-                                 "name":"removable",
-                                 "type":"bool",
-                                 "value":true
-                                }, 
-                                {
-                                 "name":"type",
-                                 "type":"string",
-                                 "value":"object"
-                                }],
-                         "rotation":0,
-                         "type":"",
-                         "visible":true,
-                         "width":26,
-                         "x":419.5,
-                         "y":278
                         }],
                  "opacity":1,
                  "type":"objectgroup",

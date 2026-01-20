@@ -1,5 +1,6 @@
 import { SaveManager } from '../game/core/state/SaveManager.js';
 import { SettingsManager } from '../game/core/state/SettingsManager.js';
+import { AudioManager } from '../game/core/systems/AudioManager.js';
 
 const mainMenu = document.getElementById('main-menu-container');
 const saveLoadScreen = document.getElementById('save-load-screen');
@@ -32,11 +33,47 @@ const previewPanel = document.getElementById('settings-text-preview');
 const previewMessage = document.getElementById('settings-preview-message');
 const previewCloseBtn = document.getElementById('settings-preview-close');
 
+// Confirm Delete Modal Elements
+const confirmDeleteOverlay = document.getElementById('confirm-delete-overlay');
+const deleteSlotNameEl = document.getElementById('delete-slot-name');
+const confirmDeleteCancelBtn = document.getElementById('confirm-delete-cancel');
+const confirmDeleteYesBtn = document.getElementById('confirm-delete-yes');
+
 const settingsManager = new SettingsManager();
+const audioManager = new AudioManager();
 let previewInterval = null;
 let previewDismissHandler = null;
+let pendingDeleteSlot = null; // Slot der gelöscht werden soll
 
 const CUSTOM_LEVELS = [1, 2, 3, 4, 5];
+const UNLOCKED_LEVELS = 2; // Nur Level 1 und 2 sind freigeschaltet
+
+// Audio initialisieren
+function initAudio() {
+  audioManager.initDefaultSounds();
+
+  // Lautstärke aus Settings anwenden
+  const settings = settingsManager.getState();
+  const master = (settings.masterVolume || 80) / 100;
+  const music = (settings.musicVolume || 60) / 100;
+  const sfx = (settings.sfxVolume || 100) / 100;
+  audioManager.setMasterVolume(master);
+  audioManager.setMusicVolume(music);
+  audioManager.setSfxVolume(sfx);
+}
+
+// Musik starten falls noch nicht läuft (bei jedem Klick aufrufen)
+function ensureMusicPlaying() {
+  if (!audioManager.isMusicPlaying) {
+    audioManager.playBackgroundMusic();
+  }
+}
+
+// Audio beim Laden initialisieren
+initAudio();
+
+// Bei jedem Klick im Dokument prüfen ob Musik läuft
+document.addEventListener('click', ensureMusicPlaying, { once: false });
 
 function showSaveLoadScreen() {
   if (mainMenu) mainMenu.classList.add('hidden');
@@ -172,11 +209,7 @@ function renderSaveSlots() {
         startGame();
       });
       deleteBtn.addEventListener('click', () => {
-        const ok = confirm(`Slot "${slot.name}" wirklich loeschen?`);
-        if (!ok) return;
-        SaveManager.deleteSlot(slot.id);
-        updatePrimaryButtons();
-        renderSaveSlots();
+        showConfirmDelete(slot);
       });
       saveSlotsList.appendChild(slotEl);
     } else {
@@ -192,17 +225,30 @@ function renderCustomLevels() {
   if (!customLevelList) return;
   customLevelList.innerHTML = '';
   CUSTOM_LEVELS.forEach(level => {
+    const isLocked = level > UNLOCKED_LEVELS;
     const item = document.createElement('div');
-    item.className = 'save-slot used';
-    item.innerHTML = `
-      <div class="slot-info">
-        <span class="slot-name">LEVEL ${level}</span>
-        <span class="slot-meta">STARTET BEI LEVEL ${level}</span>
-      </div>
-      <button class="load-btn">STARTEN</button>
-    `;
-    const startLevelBtn = item.querySelector('.load-btn');
-    startLevelBtn.addEventListener('click', () => startCustomLevel(level));
+    item.className = isLocked ? 'save-slot locked' : 'save-slot used';
+
+    if (isLocked) {
+      item.innerHTML = `
+        <div class="slot-info">
+          <span class="slot-name locked-name">LEVEL ${level}</span>
+          <span class="slot-meta locked-meta">COMING SOON</span>
+        </div>
+        <span class="locked-icon">🔒</span>
+      `;
+    } else {
+      item.innerHTML = `
+        <div class="slot-info">
+          <span class="slot-name">LEVEL ${level}</span>
+          <span class="slot-meta">STARTET BEI LEVEL ${level}</span>
+        </div>
+        <button class="load-btn">STARTEN</button>
+      `;
+      const startLevelBtn = item.querySelector('.load-btn');
+      startLevelBtn.addEventListener('click', () => startCustomLevel(level));
+    }
+
     customLevelList.appendChild(item);
   });
 }
@@ -287,6 +333,32 @@ function openSettings() {
   console.log('[MainMenu] Settings clicked');
 }
 
+// Confirm Delete Modal Funktionen
+function showConfirmDelete(slot) {
+  pendingDeleteSlot = slot;
+  if (deleteSlotNameEl) {
+    deleteSlotNameEl.textContent = `"${slot.name}"`;
+  }
+  if (confirmDeleteOverlay) {
+    confirmDeleteOverlay.classList.remove('hidden');
+  }
+}
+
+function hideConfirmDelete() {
+  pendingDeleteSlot = null;
+  if (confirmDeleteOverlay) {
+    confirmDeleteOverlay.classList.add('hidden');
+  }
+}
+
+function confirmDelete() {
+  if (!pendingDeleteSlot) return;
+  SaveManager.deleteSlot(pendingDeleteSlot.id);
+  hideConfirmDelete();
+  updatePrimaryButtons();
+  renderSaveSlots();
+}
+
 updatePrimaryButtons();
 renderSaveSlots();
 
@@ -335,18 +407,21 @@ if (settingsOverlay) {
 if (masterSlider) {
   masterSlider.addEventListener('input', (e) => {
     settingsManager.setVolume('masterVolume', e.target.value);
+    audioManager.setMasterVolume(e.target.value / 100);
   });
 }
 
 if (musicSlider) {
   musicSlider.addEventListener('input', (e) => {
     settingsManager.setVolume('musicVolume', e.target.value);
+    audioManager.setMusicVolume(e.target.value / 100);
   });
 }
 
 if (sfxSlider) {
   sfxSlider.addEventListener('input', (e) => {
     settingsManager.setVolume('sfxVolume', e.target.value);
+    audioManager.setSfxVolume(e.target.value / 100);
   });
 }
 
@@ -387,6 +462,23 @@ if (previewCloseBtn) {
 if (languageBtn) {
   languageBtn.addEventListener('click', () => {
     alert('Verfuegbare Sprachen: Deutsch');
+  });
+}
+
+// Confirm Delete Modal Event Listeners
+if (confirmDeleteCancelBtn) {
+  confirmDeleteCancelBtn.addEventListener('click', hideConfirmDelete);
+}
+
+if (confirmDeleteYesBtn) {
+  confirmDeleteYesBtn.addEventListener('click', confirmDelete);
+}
+
+if (confirmDeleteOverlay) {
+  confirmDeleteOverlay.addEventListener('click', (e) => {
+    if (e.target === confirmDeleteOverlay) {
+      hideConfirmDelete();
+    }
   });
 }
 

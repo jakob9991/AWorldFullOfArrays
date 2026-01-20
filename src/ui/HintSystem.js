@@ -25,6 +25,8 @@ export class HintSystem {
     this.animationTimers = []; // MEMORY LEAK FIX: Track animation timeouts
     this._clickHandlers = new Map(); // Store click handlers for cleanup
 
+    // Zeige initial "Keine Hints" Nachricht
+    this.showNoHintsMessage();
   }
 
   /**
@@ -68,6 +70,27 @@ export class HintSystem {
       const card = this.createHintCard(level, hint);
       this.hintContainerEl.appendChild(card);
     });
+  }
+
+  /**
+   * Zeigt "Keine Hints verfügbar" Nachricht
+   */
+  showNoHintsMessage() {
+    if (!this.hintContainerEl) return;
+    this.hintContainerEl.innerHTML = `
+      <div class="no-hints-message">
+        <div class="no-hints-icon">💭</div>
+        <p class="no-hints-text">Momentan keine Tipps verfügbar.</p>
+        <p class="no-hints-subtext">Bei der nächsten Aufgabe werden hier Hinweise erscheinen.</p>
+      </div>
+    `;
+  }
+
+  /**
+   * Prüft ob Hints geladen sind
+   */
+  hasHints() {
+    return Object.keys(this.hints).length > 0;
   }
 
   /**
@@ -341,17 +364,18 @@ export class HintSystem {
     this.timers.forEach(({ timer }) => clearTimeout(timer));
     this.timers = [];
 
+    // MEMORY LEAK FIX: Clear animation timers
+    this.animationTimers.forEach(timer => clearTimeout(timer));
+    this.animationTimers = [];
+
     // Clear click handlers
     this._clickHandlers.clear();
 
     // Clear hints
     this.hints = {};
 
-    // Clear DOM
-    if (this.hintContainerEl) {
-      this.hintContainerEl.innerHTML = '';
-    }
-
+    // Show "no hints" message instead of empty container
+    this.showNoHintsMessage();
   }
 
   /**

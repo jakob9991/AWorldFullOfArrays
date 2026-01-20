@@ -493,6 +493,161 @@
     color: var(--primary-brown);
 }
 
+/* Locked Level Slots */
+.save-slot.locked {
+    background-color: rgba(212, 184, 150, 0.4);
+    border: 2px dashed var(--primary-brown);
+    opacity: 0.6;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.save-slot.locked:hover {
+    transform: none;
+    border-color: var(--primary-brown);
+    background-color: rgba(212, 184, 150, 0.4);
+}
+
+.locked-name {
+    color: var(--primary-brown) !important;
+    opacity: 0.7;
+}
+
+.locked-meta {
+    font-style: italic;
+    opacity: 0.8;
+}
+
+.locked-icon {
+    font-size: 18px;
+    opacity: 0.5;
+    filter: grayscale(50%);
+}
+
+/* ------------------------------------------------
+   CONFIRM DELETE MODAL
+   ------------------------------------------------ */
+.confirm-modal {
+    background-color: var(--bg-medium);
+    border: 4px solid var(--primary-brown);
+    padding: 0;
+    width: 400px;
+    max-width: 90vw;
+    box-shadow:
+        inset 2px 2px 0 rgba(255,255,255,0.4),
+        0 10px 30px rgba(0, 0, 0, 0.4),
+        0 0 0 8px rgba(44, 24, 16, 0.3);
+    animation: modalPopIn 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+@keyframes modalPopIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9) translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.confirm-header {
+    background-color: #b44a2b;
+    padding: 20px;
+    text-align: center;
+    border-bottom: 4px solid var(--dark-brown);
+}
+
+.confirm-icon {
+    font-size: 36px;
+    margin-bottom: 8px;
+    filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.3));
+}
+
+.confirm-title {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 14px;
+    color: var(--text-light);
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+    margin: 0;
+}
+
+.confirm-body {
+    padding: 24px;
+    text-align: center;
+}
+
+.confirm-text {
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    color: var(--text-dark);
+    line-height: 1.6;
+    margin: 0 0 12px 0;
+}
+
+.slot-highlight {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
+    color: var(--accent-orange);
+    background: rgba(198, 124, 59, 0.2);
+    padding: 2px 6px;
+    border-radius: 2px;
+}
+
+.confirm-warning {
+    font-family: 'Fira Code', monospace;
+    font-size: 10px;
+    color: #b44a2b;
+    font-weight: bold;
+    margin: 0;
+}
+
+.confirm-actions {
+    display: flex;
+    gap: 12px;
+    padding: 0 24px 24px;
+    justify-content: center;
+}
+
+.confirm-btn {
+    flex: 1;
+    padding: 14px 20px;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
+    cursor: pointer;
+    border: 3px solid var(--dark-brown);
+    transition: all 0.1s;
+    box-shadow: 4px 4px 0 var(--dark-brown);
+}
+
+.confirm-btn:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--dark-brown);
+}
+
+.confirm-btn:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--dark-brown);
+}
+
+.confirm-btn.btn-cancel {
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+}
+
+.confirm-btn.btn-cancel:hover {
+    background-color: #fff;
+}
+
+.confirm-btn.btn-danger {
+    background-color: #b44a2b;
+    color: var(--text-light);
+}
+
+.confirm-btn.btn-danger:hover {
+    background-color: #c95a3b;
+}
+
 /* Footer */
 .menu-footer {
     position: absolute;

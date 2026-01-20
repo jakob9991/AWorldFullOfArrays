@@ -10,7 +10,7 @@
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1200px) {
     /* Navigation - Burger Menu aktivieren */
     .desktop-nav {
         display: none;
@@ -23,6 +23,9 @@
     .mobile-menu {
         display: block;
     }
+}
+
+@media (max-width: 768px) {
 
     .nav-container {
         padding: 0 1rem;

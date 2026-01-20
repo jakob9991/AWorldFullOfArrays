@@ -84,7 +84,7 @@
         },
         {
           "type": "wait_for_scan",
-          "objectId": "kitchen_table_01",
+          "objectId": "kitchen_table_02",
           "objective": "Gehe zum anderen Tisch",
           "blurScannedVariables": true
         },
@@ -412,15 +412,17 @@
         {
           "type": "dialogue",
           "dialogueId": "aria_create_recipe",
-          "autoComplete": true
+          "autoComplete": true,
+            "blurScannedVariables": true
         },
         {
           "type": "code_challenge",
           "challengeType": "full-code",
-          "objective": "Erstelle const fruehstueck mit [\"eier\",\"salz\",\"pfeffer\",\"kaffee\"] und gib es aus per console.log",
-          "codeTemplate": "// Zeile 1: const fruehstueck = ['eier', 'salz', 'pfeffer', 'kaffee']\n// Zeile 2: console.log(fruehstueck)\n\n",
+          "objective": "Erstelle const fruehstueck mit [\"eier\",\"pfeffer\",\"kaffee\"] und gib es aus per console.log",
+          "codeTemplate": "// Zeile 1: const fruehstueck = ['eier', 'pfeffer', 'kaffee']\n// Zeile 2: console.log(fruehstueck)\n\n",
           "maxUserLines": 2,
-          "expectedOutput": "[\"eier\",\"salz\",\"pfeffer\",\"kaffee\"]",
+          
+          "expectedOutput": "[\"eier\",\"pfeffer\",\"kaffee\"]",
           "hints": {
             "level1": {
               "text": "Arrays werden mit [] erstellt",
@@ -428,7 +430,7 @@
               "type": "conceptual"
             },
             "level2": {
-              "text": "Zeile 1: const fruehstueck = ['eier', 'salz', 'pfeffer', 'kaffee']",
+              "text": "Zeile 1: const fruehstueck = ['eier', 'pfeffer', 'kaffee']",
               "revealAfter": 20000,
               "type": "syntax"
             },
@@ -467,12 +469,11 @@
           "tempVariables": {
             "fruehstueck": [
               "eier",
-              "salz",
               "pfeffer",
               "kaffee"
             ]
           },
-          "expectedOutput": "3",
+          "expectedOutput": "2",
           "hints": {
             "level1": {
               "text": "indexOf() durchsucht das Array",
