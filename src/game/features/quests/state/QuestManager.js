@@ -1332,6 +1332,14 @@ export default class QuestManager {
     const currentPhase = this.currentQuest.phases[this.currentPhaseIndex];
     if (!currentPhase || currentPhase.type !== 'wait_for_scan') return;
 
+    if (currentPhase.objectId) {
+      if (Array.isArray(state.nearbyFurniture) &&
+          state.nearbyFurniture.includes(currentPhase.objectId)) {
+        this.onObjectScanned(currentPhase.objectId);
+      }
+      return;
+    }
+
     const targetObject = currentPhase.objectId
       ? state.objectIndex?.getByObjectId(currentPhase.objectId)
       : null;
@@ -1342,7 +1350,7 @@ export default class QuestManager {
 
     const context = state.codeContext.getExecutionContext?.() || {};
     const keys = Object.keys(context);
-    const keyMatch = keys.some(key => String(key).toLowerCase().includes(targetName));
+    const keyMatch = keys.some(key => String(key).toLowerCase() === targetName);
     if (keyMatch) {
       this.onObjectScanned(currentPhase.objectId);
       return;
@@ -1350,7 +1358,7 @@ export default class QuestManager {
 
     for (const value of Object.values(context)) {
       if (!Array.isArray(value)) continue;
-      const found = value.some(entry => String(entry).toLowerCase().includes(targetName));
+      const found = value.some(entry => String(entry).toLowerCase() === targetName);
       if (found) {
         this.onObjectScanned(currentPhase.objectId);
         return;

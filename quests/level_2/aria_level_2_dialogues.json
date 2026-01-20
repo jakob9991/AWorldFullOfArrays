@@ -660,7 +660,7 @@
           "emotion": "concerned"
         },
         {
-          "text": "Moment, da steht ja eine Flasche auf dem Kühlschrank!",
+          "text": "Moment, da steht ja eine Flasche auf dem Tisch",
           "emotion": "happy"
         }
       ]
@@ -669,7 +669,7 @@
       "speaker": "ARIA",
       "messages": [
         {
-          "text": "Das Milchglas hat nur ein Element.",
+          "text": "Nimm das Milchglas mit shift().",
           "emotion": "neutral"
         },
         {
@@ -979,7 +979,7 @@
       "speaker": "ARIA",
       "messages": [
         {
-          "text": "Kaffee im Inventar!",
+          "text": "Kaffee gefunden!",
           "emotion": "happy"
         }
       ]

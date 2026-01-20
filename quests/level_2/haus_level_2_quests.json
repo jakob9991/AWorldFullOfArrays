@@ -84,7 +84,7 @@
         },
         {
           "type": "wait_for_scan",
-          "objectId": "kitchen_table_02",
+          "objectId": "kitchen_table_01",
           "objective": "Gehe zum anderen Tisch",
           "blurScannedVariables": true
         },
@@ -306,14 +306,9 @@
     {
       "id": "quest_breakfast_07_shift_milch",
       "name": "Milch nehmen",
-      "description": "Die Milch steht auf dem Kühlschrank",
+      "description": "Die Milch steht auf dem Esstisch",
       "triggerObjectId": null,
       "phases": [
-        {
-          "type": "wait_for_scan",
-          "objectId": "kitchen_milkglass_01",
-          "objective": "Scanne das Milchglas"
-        },
         {
           "type": "dialogue",
           "dialogueId": "aria_shift_milch",
@@ -413,7 +408,7 @@
           "type": "dialogue",
           "dialogueId": "aria_create_recipe",
           "autoComplete": true,
-            "blurScannedVariables": true
+          "blurScannedVariables": true
         },
         {
           "type": "code_challenge",
@@ -421,7 +416,6 @@
           "objective": "Erstelle const fruehstueck mit [\"eier\",\"pfeffer\",\"kaffee\"] und gib es aus per console.log",
           "codeTemplate": "// Zeile 1: const fruehstueck = ['eier', 'pfeffer', 'kaffee']\n// Zeile 2: console.log(fruehstueck)\n\n",
           "maxUserLines": 2,
-          
           "expectedOutput": "[\"eier\",\"pfeffer\",\"kaffee\"]",
           "hints": {
             "level1": {
@@ -499,7 +493,8 @@
         }
       ],
       "nextQuestId": "quest_breakfast_12_includes_eier",
-      "reward": null
+      "reward": null,
+      "blurScannedVariables": true
     },
     {
       "id": "quest_breakfast_12_includes_eier",
@@ -550,7 +545,8 @@
         }
       ],
       "nextQuestId": "quest_breakfast_13_indexOf_eier",
-      "reward": null
+      "reward": null,
+      "blurScannedVariables": true
     },
     {
       "id": "quest_breakfast_13_indexOf_eier",
@@ -596,7 +592,8 @@
         }
       ],
       "nextQuestId": "quest_breakfast_14_shift_eier",
-      "reward": null
+      "reward": null,
+      "blurScannedVariables": true
     },
     {
       "id": "quest_breakfast_14_shift_eier",
@@ -641,7 +638,8 @@
         }
       ],
       "nextQuestId": "quest_breakfast_14_pfanne_schrank",
-      "reward": null
+      "reward": null,
+      "blurScannedVariables": true
     },
     {
       "id": "quest_breakfast_14_pfanne_schrank",
@@ -691,7 +689,8 @@
         }
       ],
       "nextQuestId": "quest_breakfast_15_pfanne_herd",
-      "reward": null
+      "reward": null,
+      "blurScannedVariables": true
     },
     {
       "id": "quest_breakfast_15_pfanne_herd",
@@ -775,6 +774,7 @@
       ],
       "nextQuestId": "quest_breakfast_18_pfanne_fertig",
       "reward": null
+      
     },
     {
       "id": "quest_breakfast_18_pfanne_fertig",
@@ -820,6 +820,7 @@
       ],
       "nextQuestId": "quest_breakfast_18_pfanne_auf_teller",
       "reward": null
+     
     },
     {
       "id": "quest_breakfast_18_pfanne_auf_teller",
@@ -865,6 +866,7 @@
       ],
       "nextQuestId": "quest_breakfast_19_includes_kaffee",
       "reward": null
+   
     },
     {
       "id": "quest_breakfast_19_includes_kaffee",
@@ -876,13 +878,13 @@
           "type": "wait_for_scan",
           "objectId": "kitchen_table_02",
           "objective": "Zum anderen Tisch",
-             "blurScannedVariables": true
+          "blurScannedVariables": true
         },
         {
           "type": "dialogue",
           "dialogueId": "aria_includes_kaffee_tisch",
           "autoComplete": true,
-               "blurScannedVariables": true
+          "blurScannedVariables": true
         },
         {
           "type": "code_challenge",
@@ -917,7 +919,8 @@
         }
       ],
       "nextQuestId": "quest_breakfast_20_indexOf_kaffee_tisch",
-      "reward": null
+      "reward": null,
+      "blurScannedVariables": true
     },
     {
       "id": "quest_breakfast_20_indexOf_kaffee_tisch",
@@ -963,7 +966,8 @@
         }
       ],
       "nextQuestId": "quest_breakfast_21_shift_kaffee",
-      "reward": null
+      "reward": null,
+      "blurScannedVariables": true
     },
     {
       "id": "quest_breakfast_21_shift_kaffee",
@@ -1008,7 +1012,8 @@
         }
       ],
       "nextQuestId": "quest_breakfast_22_push_kaffee",
-      "reward": null
+      "reward": null,
+      "blurScannedVariables": true
     },
     {
       "id": "quest_breakfast_22_push_kaffee",
@@ -1061,7 +1066,8 @@
       "reward": {
         "unlockedFeature": "level_3_access"
       },
-      "completionDialogueId": "aria_breakfast_complete"
+      "completionDialogueId": "aria_breakfast_complete",
+      "blurScannedVariables": true
     }
   ]
 }

@@ -129,13 +129,7 @@ export function loadCollisionRects() {
 
   // Durchlaufe alle Layer (inkl. Groups)
   for (const { layer, room } of walkLayers(state.mapData.layers)) {
-   
     if (layer.type !== 'objectgroup' || !layer.objects) continue;
-    const isObjectLayer = layer.name.endsWith('_objects') ||
-                         layer.name === 'Collision' 
-                        
-
-    if (!isObjectLayer) continue;
 
     // Prüfe ob der Raum freigeschaltet ist
     if (!isRoomUnlocked(room)) {
@@ -145,12 +139,11 @@ export function loadCollisionRects() {
     layer.objects.forEach((obj) => {
       // Nur Objekte mit collide=true
       const hasCollide = obj.properties?.find(p => p.name === 'collide')?.value;
-      const isRemovable = obj.properties?.find(p => p.name === 'removable')?.value === true;
 
       // Pr\u00fcfe ob dieses Collision-Objekt zu einem interaktiven Objekt geh\u00f6rt
       const linkedObjectId = obj.properties?.find(p => p.name === 'items')?.value;
 
-      if (hasCollide === true && !isRemovable) {
+      if (hasCollide === true) {
         state.collisionRects.push({
           x: obj.x,
           y: obj.y,
@@ -179,6 +172,7 @@ export function loadCollisionRects() {
 export function loadInteractiveObjects() {
   state.interactiveObjects = [];
   const loadedIds = new Set(); // Verhindert Duplikate
+  const loadedByObjectId = new Map(); // objectId -> parsedObj
   const roomObjects = {}; // Für Debug-Ausgabe
   const skippedRooms = new Set(); // Für Debug: übersprungene Räume
 
@@ -211,10 +205,28 @@ export function loadInteractiveObjects() {
       if (isInteractable || hasItemsProp || isRemovable) {
         const parsedObj = parseObjectProperties(obj, room);
 
-        // Pr\u00fcfe ob bereits geladen (nach id)
+        // Pruefe ob bereits geladen (nach id)
         if (!loadedIds.has(parsedObj.id)) {
+          const objectId = parsedObj.objectId;
+          const hasItems = parsedObj.properties?.some(p => p.name === 'items');
+          const isRemovableItem = parsedObj.removable === true;
+          const existing = objectId ? loadedByObjectId.get(objectId) : null;
+
+          // Bevorzuge das removable-Objekt, wenn es ein Duplikat mit items-Objekt gibt
+          if (existing && existing.removable && hasItems && !isRemovableItem) {
+            return;
+          }
+          if (existing && isRemovableItem && existing.properties?.some(p => p.name === 'items') && !hasItems) {
+            const index = state.interactiveObjects.indexOf(existing);
+            if (index !== -1) {
+              state.interactiveObjects.splice(index, 1);
+            }
+            loadedIds.delete(existing.id);
+          }
+
           state.interactiveObjects.push(parsedObj);
           loadedIds.add(parsedObj.id);
+          if (objectId) loadedByObjectId.set(objectId, parsedObj);
 
           if (parsedObj.objectId && parsedObj.removable && state.itemCatalog) {
             const existing = state.itemCatalog[parsedObj.objectId] || {};
@@ -230,7 +242,7 @@ export function loadInteractiveObjects() {
             };
           }
 
-          // Zähle für Debug-Ausgabe
+          // Zaehle fuer Debug-Ausgabe
           if (!roomObjects[room || 'unknown']) {
             roomObjects[room || 'unknown'] = 0;
           }
