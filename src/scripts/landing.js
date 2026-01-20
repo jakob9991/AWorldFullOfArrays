@@ -74,17 +74,17 @@ const levels = [
     {
         title: 'LEVEL 1: DIE GRUNDLAGEN',
         description: 'Erwache im Schlafzimmer und lerne die Basics: Array-Zugriff und .length',
-        image: './assets/images/level-1.png'
+        image: './images/level-1.png'
     },
     {
-        title: 'LEVEL 2: DER FLUR',
+        title: 'LEVEL 2: DIE KÜCHE',
         description: 'Meistere push(), pop(), shift() und unshift() im dunklen Flur',
-        image: './assets/images/level-2.png'
+        image: './images/level-2.png'
     },
     {
-        title: 'LEVEL 3: DIE KÜCHE',
+        title: 'LEVEL 3: DAS BAD',
         description: 'Lerne indexOf() und includes() beim Kochen kennen',
-        image: './assets/images/level-3.png'
+        image: './images/level-3.png'
     }
 ];
 
