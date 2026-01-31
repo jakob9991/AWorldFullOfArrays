@@ -15,6 +15,16 @@ export function renderLayers(camera) {
     ? state.roomManager.getVisibleRooms()
     : null;
 
+  // 1. Render standalone "grass" layer first (base layer)
+  const grassLayer = state.mapData.layers.find(layer => layer.name === 'grass' && layer.type === 'tilelayer');
+  if (grassLayer && grassLayer.data) {
+    console.log('[Rendering] Rendering grass layer with', grassLayer.data.length, 'tiles');
+    drawTileLayer(grassLayer, tileW, tileH, camera);
+  } else {
+    console.warn('[Rendering] Grass layer not found or has no data');
+  }
+
+  // 2. Then render all group layers (which may overwrite parts of grass)
   const groups = getRenderGroups();
   groups.forEach(({ group, roomId }) => {
     renderLayerGroup(group, tileW, tileH, camera, unlockedRooms, roomId);
@@ -39,11 +49,11 @@ function renderLayerGroup(group, tileW, tileH, camera, visibleRooms, roomIdOverr
   });
 }
 
-function drawTileLayer(layer, tileW, tileH, camera) {
-  const viewLeft = camera.x;
-  const viewTop = camera.y;
-  const viewRight = camera.x + camera.viewportWidth;
-  const viewBottom = camera.y + camera.viewportHeight;
+function drawTileLayer(layer, tileW, tileH, camera, offsetX = 0, offsetY = 0) {
+  const viewLeft = camera.x - offsetX;
+  const viewTop = camera.y - offsetY;
+  const viewRight = camera.x + camera.viewportWidth - offsetX;
+  const viewBottom = camera.y + camera.viewportHeight - offsetY;
 
   const startCol = Math.max(0, Math.floor(viewLeft / tileW) - 1);
   const endCol = Math.min(layer.width - 1, Math.ceil(viewRight / tileW) + 1);
@@ -75,8 +85,8 @@ function drawTileLayer(layer, tileW, tileH, camera) {
       const srcCol = localID % tileset.columns;
       const srcRow = Math.floor(localID / tileset.columns);
 
-      const destX = Math.floor(col * tileW);
-      const destY = Math.floor(row * tileH);
+      const destX = Math.floor(col * tileW + offsetX);
+      const destY = Math.floor(row * tileH + offsetY);
 
       const needsTransform = flipH || flipV || flipD;
 

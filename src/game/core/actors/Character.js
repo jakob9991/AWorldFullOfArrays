@@ -87,7 +87,28 @@ export default class Character {
     let velocityX = 0;
     let velocityY = 0;
 
-    // WASD und Pfeiltasten fuer Bewegung
+    // Check for joystick input first
+    if (this.joystickVelocity) {
+      velocityX = this.joystickVelocity.x * deltaTime;
+      velocityY = this.joystickVelocity.y * deltaTime;
+
+      // Determine direction based on joystick input
+      const absX = Math.abs(this.joystickVelocity.x);
+      const absY = Math.abs(this.joystickVelocity.y);
+
+      if (absX > 10 || absY > 10) { // Threshold to prevent micro-movements
+        this.isMoving = true;
+
+        // Prioritize the dominant direction
+        if (absX > absY) {
+          this.direction = this.joystickVelocity.x > 0 ? 0 : 2; // Right : Left
+        } else {
+          this.direction = this.joystickVelocity.y > 0 ? 3 : 1; // Down : Up
+        }
+      }
+    }
+
+    // WASD und Pfeiltasten fuer Bewegung (override joystick if keys pressed)
     if (keys['w'] || keys['ArrowUp']) { velocityY = -this.speed * deltaTime; this.direction = 1; this.isMoving = true; }
     if (keys['s'] || keys['ArrowDown']) { velocityY = this.speed * deltaTime; this.direction = 3; this.isMoving = true; }
     if (keys['a'] || keys['ArrowLeft']) { velocityX = -this.speed * deltaTime; this.direction = 2; this.isMoving = true; }
@@ -231,6 +252,22 @@ export default class Character {
       this.idleVariantHistory.length = this.idleVariantHistorySize;
     }
     return choice;
+  }
+
+  /**
+   * Set joystick velocity for mobile controls
+   * @param {number} vx - Velocity X component (pixels per second)
+   * @param {number} vy - Velocity Y component (pixels per second)
+   */
+  moveWithJoystick(vx, vy) {
+    this.joystickVelocity = { x: vx, y: vy };
+  }
+
+  /**
+   * Stop joystick movement
+   */
+  stopMovement() {
+    this.joystickVelocity = null;
   }
 
   draw(ctx) {

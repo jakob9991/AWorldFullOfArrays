@@ -10,7 +10,7 @@
     "aria_explain_movement": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Bewege dich mit WASD oder den Pfeiltasten.", "emotion": "neutral" }
+        { "text": "Bewege dich ein wenig.", "emotion": "neutral" }
       ]
     },
     "aria_explain_arrays": {

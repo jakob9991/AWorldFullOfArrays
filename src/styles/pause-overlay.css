@@ -137,13 +137,12 @@
     margin: 4px 0;
 }
 
-/* Footer */
+/* Footer (unused in pause menu layout) */
 .pause-footer {
-    font-family: 'Fira Code', monospace;
-    font-size: 9px;
-    color: var(--primary-brown);
-    opacity: 0.6;
+    display: none;
 }
+
+/* Mobile landscape: keep pause menu inside viewport */
 
 /* Helper für Bracket Animation */
 .btn-row {

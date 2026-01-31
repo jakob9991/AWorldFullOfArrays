@@ -3,6 +3,7 @@ import { state } from '../game/core/state/state.js';
 import { SaveManager } from '../game/core/state/SaveManager.js';
 import { SettingsManager } from '../game/core/state/SettingsManager.js';
 import { slideIn, slideOut, fadeIn, fadeOut, modalPopIn, modalPopOut } from './motion.js';
+import { VirtualJoystick } from './VirtualJoystick.js';
 
 export class UIControls {
   constructor() {
@@ -57,6 +58,17 @@ export class UIControls {
     this.inventoryPanel = document.getElementById('inventory-panel');
     this.inventoryToggleBtn = document.getElementById('inventory-toggle-btn-nav');
 
+    // Quest Step Navigation Buttons
+    this.stepBackBtn = document.getElementById('step-back-btn');
+    this.stepForwardBtn = document.getElementById('step-forward-btn');
+
+    // Code Editor Expand Button (Mobile)
+    this.expandCodeEditorBtn = document.getElementById('expand-code-editor');
+    this.rightSidebar = document.querySelector('.right-sidebar');
+
+    // Virtual Joystick (Mobile)
+    this.virtualJoystick = null;
+
     // Level Reset Modal Elements
     this.levelResetOverlay = document.getElementById('level-reset-overlay');
     this.levelResetCancelBtn = document.getElementById('level-reset-cancel');
@@ -95,7 +107,10 @@ export class UIControls {
       debugReset: () => this.handleDebugReset(),
       levelReset: () => this.handleLevelReset(),
       questStepBack: () => this.handleQuestStepBack(),
+      stepBack: () => this.handleStepBack(),
+      stepForward: () => this.handleStepForward(),
       toggleNavMenu: () => this.toggleNavMenu(),
+      expandCodeEditor: () => this.toggleCodeEditorExpand(),
       hintOverlayClick: (e) => {
         if (e.target === this.hintOverlay) {
           this.closeHints();
@@ -325,10 +340,30 @@ export class UIControls {
       this.navToggleBtn.addEventListener('click', this._handlers.toggleNavMenu);
     }
 
+    // Quest Step Navigation
+    if (this.stepBackBtn) {
+      this.stepBackBtn.addEventListener('click', this._handlers.stepBack);
+    }
+
+    if (this.stepForwardBtn) {
+      this.stepForwardBtn.addEventListener('click', this._handlers.stepForward);
+    }
+
+    // Code Editor Expand (Mobile)
+    if (this.expandCodeEditorBtn) {
+      this.expandCodeEditorBtn.addEventListener('click', this._handlers.expandCodeEditor);
+    }
+
     // Keyboard shortcuts
     this.setupKeyboardShortcuts();
 
     this.syncInitialStates();
+
+    // Initial update of step navigation buttons
+    this.updateStepNavButtons();
+
+    // Initialize Virtual Joystick (Mobile only)
+    this.virtualJoystick = new VirtualJoystick();
 
    // console.log('[UIControls] Initialized');
   }
@@ -664,11 +699,19 @@ export class UIControls {
         keysToRemove.push(key);
         continue;
       }
+      if (key === SaveManager.scopedKey('worldState')) {
+        keysToRemove.push(key);
+        continue;
+      }
       if (key === SaveManager.scopedKey('furnitureCodeStorage')) {
         keysToRemove.push(key);
         continue;
       }
       if (levelIndex && key.startsWith(scopedPrefix + `questProgress_level${levelIndex}_`)) {
+        keysToRemove.push(key);
+        continue;
+      }
+      if (key.startsWith(scopedPrefix + 'questStepSnapshots_level')) {
         keysToRemove.push(key);
         continue;
       }
@@ -698,6 +741,55 @@ export class UIControls {
       state.questManager.goToPreviousPhase();
       state.sceneTransition?.start?.('curtains', 0.01, 120);
     }
+  }
+
+  /**
+   * Go one step back (Header navigation)
+   */
+  handleStepBack() {
+    if (state.questManager && typeof state.questManager.goToPreviousPhase === 'function') {
+      state.dialogueManager?.cancel?.();
+      state.questManager.goToPreviousPhase();
+      state.sceneTransition?.start?.('curtains', 0.01, 120);
+      this.updateStepNavButtons();
+    }
+  }
+
+  /**
+   * Go one step forward (Header navigation - redo)
+   */
+  handleStepForward() {
+    if (state.questManager && typeof state.questManager.goToNextPhase === 'function') {
+      state.dialogueManager?.cancel?.();
+      state.questManager.goToNextPhase();
+      state.sceneTransition?.start?.('curtains', 0.01, 120);
+      this.updateStepNavButtons();
+    }
+  }
+
+  /**
+   * Update enabled/disabled state of step navigation buttons
+   */
+  updateStepNavButtons() {
+    if (!state.questManager) return;
+
+    if (this.stepBackBtn) {
+      const canGoBack = state.questManager.canGoBack?.() ?? false;
+      this.stepBackBtn.disabled = !canGoBack;
+    }
+
+    if (this.stepForwardBtn) {
+      const canGoForward = state.questManager.canGoForward?.() ?? false;
+      this.stepForwardBtn.disabled = !canGoForward;
+    }
+  }
+
+  /**
+   * Toggle Code Editor Fullscreen (Mobile)
+   */
+  toggleCodeEditorExpand() {
+    if (!this.rightSidebar) return;
+    this.rightSidebar.classList.toggle('expanded');
   }
 
   /**
@@ -785,8 +877,8 @@ export class UIControls {
     if (!this.inventoryPanel) return;
     this.isInventoryOpen = true;
     slideIn(this.inventoryPanel, {
-      axis: 'y',
-      fromPercent: 120,
+      axis: 'x',
+      fromPercent: -120,
       display: 'block',
       removeClass: 'hidden'
     });
@@ -802,8 +894,8 @@ export class UIControls {
     if (!this.inventoryPanel) return;
     this.isInventoryOpen = false;
     slideOut(this.inventoryPanel, {
-      axis: 'y',
-      toPercent: 120,
+      axis: 'x',
+      toPercent: -120,
       display: 'none',
       addHidden: true
     });
@@ -947,6 +1039,24 @@ export class UIControls {
 
     if (this.autoAdvanceToggle) {
       this.autoAdvanceToggle.removeEventListener('change', this._handlers.autoAdvanceChange);
+    }
+
+    if (this.stepBackBtn) {
+      this.stepBackBtn.removeEventListener('click', this._handlers.stepBack);
+    }
+
+    if (this.stepForwardBtn) {
+      this.stepForwardBtn.removeEventListener('click', this._handlers.stepForward);
+    }
+
+    if (this.expandCodeEditorBtn) {
+      this.expandCodeEditorBtn.removeEventListener('click', this._handlers.expandCodeEditor);
+    }
+
+    // Dispose Virtual Joystick
+    if (this.virtualJoystick) {
+      this.virtualJoystick.dispose();
+      this.virtualJoystick = null;
     }
 
     // Remove keyboard listener

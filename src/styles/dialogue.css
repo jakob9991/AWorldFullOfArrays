@@ -4,11 +4,12 @@
 
 .dialogue-panel {
     position: absolute;
-    bottom: 130px; /* Über Inventar */
+    top: 10px;
+    bottom: auto;
     left: 50%;
     transform: translateX(-50%);
-    width: 640px;
-    max-width: calc(100vw - 32px);
+    width: 520px;
+    max-width: calc(100vw - 64px);
     
     /* ÄNDERUNG: Heller Hintergrund (Cozy) */
     background-color: var(--bg-medium);     /* #d4b896 */
@@ -18,8 +19,8 @@
     outline: 4px solid var(--text-dark);    /* Außen ganz dunkel */
     outline-offset: 0;                      /* Direkt dran */
     
-    padding: 20px;
-    z-index: 150;
+    padding: 12px 14px;
+    z-index: 230;
     
     /* Großer Schatten */
     box-shadow: 
@@ -44,7 +45,7 @@
 /* Content Container */
 .dialogue-content {
     display: flex;
-    gap: 20px;
+    gap: 12px;
     align-items: flex-start;
     position: relative;
 }
@@ -57,8 +58,8 @@
 }
 
 .avatar-placeholder {
-    width: 64px;
-    height: 64px;
+    width: 44px;
+    height: 44px;
     
     /* Design: Heller als der Hintergrund */
     background-color: var(--bg-light);      /* #e8d4a8 */
@@ -70,7 +71,7 @@
     
     color: var(--text-dark);
     font-family: 'Press Start 2P', cursive;
-    font-size: 28px;
+    font-size: 18px;
     
     /* Schatten nach innen */
     box-shadow: inset 2px 2px 0 rgba(255,255,255,0.6),
@@ -86,7 +87,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding-top: 4px;
+    padding-top: 2px;
 }
 
 /* Namensschild (Muss dunkel sein für Kontrast) */
@@ -96,12 +97,12 @@
     color: var(--accent-orange);            /* Oranger Text */
     
     font-family: 'Press Start 2P', cursive;
-    font-size: 10px;
+    font-size: 8px;
     text-transform: uppercase;
     letter-spacing: 1px;
     
-    padding: 6px 12px;
-    margin-bottom: 12px;
+    padding: 4px 8px;
+    margin-bottom: 6px;
     align-self: flex-start;
     
     /* Kleiner 3D Effekt */
@@ -112,11 +113,11 @@
 /* Nachricht (Dunkler Text auf hellem Grund) */
 .dialogue-message {
     font-family: 'Fira Code', monospace;
-    font-size: 14px;
-    line-height: 1.6;
+    font-size: 12px;
+    line-height: 1.35;
     color: var(--text-dark);                /* #2c1810 - WICHTIG: Dunkel! */
-    margin-bottom: 16px;
-    padding-right: 24px;
+    margin-bottom: 6px;
+    padding-right: 16px;
     font-weight: 600; /* Etwas fetter für Lesbarkeit */
 }
 
@@ -135,10 +136,11 @@
     border: 2px solid var(--text-dark);
     
     font-family: 'Press Start 2P', cursive;
-    font-size: 10px;
+    font-size: 8px;
     text-transform: uppercase;
-    padding: 10px 16px;
+    padding: 6px 12px;
     cursor: pointer;
+    margin-top: 0;
     
     display: flex;
     align-items: center;
@@ -161,7 +163,7 @@
 }
 
 .btn-icon {
-    font-size: 8px;
+    font-size: 7px;
     animation: bounceIcon 1s infinite;
 }
 
@@ -199,40 +201,11 @@
     transform: scale(1.1);
 }
 
+/* Hide close button for the main dialogue box */
+#dialogue-box .close-dialogue-btn {
+    display: none;
+}
+
 /* ------------------------------------------------
    RESPONSIVE
    ------------------------------------------------ */
-@media (max-width: 1023px) {
-    .dialogue-panel {
-        width: 85%;
-        bottom: 100px;
-    }
-}
-
-@media (max-width: 767px) {
-    .dialogue-panel {
-        width: 95%;
-        bottom: 80px;
-        padding: 12px;
-        border-width: 3px;
-    }
-
-    .avatar-container {
-        display: none;
-    }
-
-    .dialogue-message {
-        font-size: 12px;
-        padding-right: 0;
-    }
-    
-    .dialogue-speaker {
-        font-size: 8px;
-        padding: 4px 8px;
-    }
-    
-    .dialogue-button {
-        padding: 8px 12px;
-        font-size: 8px;
-    }
-}

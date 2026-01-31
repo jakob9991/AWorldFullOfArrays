@@ -9,55 +9,65 @@ import { getNearbyObjects } from './objectDetection.js';
 export function drawObjectTooltips() {
   const nearbyObjects = getNearbyObjects(state.adam.x, state.adam.y, state.adam.width, state.adam.height, 50);
 
-  nearbyObjects.forEach(obj => {
+  // Sortiere nach Y-Position (weiter unten = später gezeichnet = über anderen)
+  // Dadurch werden überlappende Tooltips korrekt übereinander angezeigt
+  const sortedObjects = [...nearbyObjects].sort((a, b) => a.y - b.y);
+
+  sortedObjects.forEach(obj => {
     // Don't show tooltips for invisible objects
     if (obj.visible === false) {
       return;
     }
     const tooltipX = obj.x + obj.width / 2;
-    const tooltipY = obj.y - 8; // Etwas über dem Objekt
+    const tooltipY = obj.y - 10; // Etwas über dem Objekt
 
-    // Text-Properties
-    const text = obj.name || 'Item';
-    state.ctx.font = '12px Arial';
+    // Text-Properties - Pixel-Art Stil
+    const text = (obj.name || 'Item').toUpperCase(); // Großbuchstaben für Retro-Look
+    state.ctx.font = '8px "Press Start 2P"'; // Pixel-Font
     state.ctx.textAlign = 'center';
     state.ctx.textBaseline = 'bottom';
 
     // Text-Größe messen
     const metrics = state.ctx.measureText(text);
     const textWidth = metrics.width;
-    const textHeight = 12;
-    const padding = 4;
+    const textHeight = 8;
+    const padding = 6;
 
-    // Hintergrund (abgerundetes Rechteck)
-    const bgX = tooltipX - textWidth / 2 - padding;
-    const bgY = tooltipY - textHeight - padding;
-    const bgWidth = textWidth + padding * 2;
+    // Hintergrund - Eckig für Pixel-Art
+    const bgX = Math.floor(tooltipX - textWidth / 2 - padding);
+    const bgY = Math.floor(tooltipY - textHeight - padding);
+    const bgWidth = Math.ceil(textWidth + padding * 2);
     const bgHeight = textHeight + padding * 2;
-    const radius = 4;
 
-    // Hintergrund zeichnen
-    state.ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
-    state.ctx.beginPath();
-    state.ctx.moveTo(bgX + radius, bgY);
-    state.ctx.lineTo(bgX + bgWidth - radius, bgY);
-    state.ctx.quadraticCurveTo(bgX + bgWidth, bgY, bgX + bgWidth, bgY + radius);
-    state.ctx.lineTo(bgX + bgWidth, bgY + bgHeight - radius);
-    state.ctx.quadraticCurveTo(bgX + bgWidth, bgY + bgHeight, bgX + bgWidth - radius, bgY + bgHeight);
-    state.ctx.lineTo(bgX + radius, bgY + bgHeight);
-    state.ctx.quadraticCurveTo(bgX, bgY + bgHeight, bgX, bgY + bgHeight - radius);
-    state.ctx.lineTo(bgX, bgY + radius);
-    state.ctx.quadraticCurveTo(bgX, bgY, bgX + radius, bgY);
-    state.ctx.closePath();
-    state.ctx.fill();
+    // Hintergrund zeichnen - Spiel-Farben
+    // Hauptfarbe: #d4b896 (--bg-medium)
+    state.ctx.fillStyle = 'rgba(212, 184, 150, 0.95)';
+    state.ctx.fillRect(bgX, bgY, bgWidth, bgHeight);
 
-    // Rand zeichnen
-    state.ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+    // Äußerer Rand - Dunkelbraun (#5c3a1e)
+    state.ctx.strokeStyle = 'rgb(92, 58, 30)';
+    state.ctx.lineWidth = 2;
+    state.ctx.strokeRect(bgX, bgY, bgWidth, bgHeight);
+
+    // Innerer Lichtkante (3D-Effekt) - Hellere Farbe oben/links
+    state.ctx.strokeStyle = 'rgba(244, 228, 193, 0.8)'; // --text-light
     state.ctx.lineWidth = 1;
+    state.ctx.beginPath();
+    state.ctx.moveTo(bgX + 1, bgY + bgHeight - 1);
+    state.ctx.lineTo(bgX + 1, bgY + 1);
+    state.ctx.lineTo(bgX + bgWidth - 1, bgY + 1);
     state.ctx.stroke();
 
-    // Text zeichnen
-    state.ctx.fillStyle = 'white';
-    state.ctx.fillText(text, tooltipX, tooltipY);
+    // Schatten unten/rechts für 3D-Effekt
+    state.ctx.strokeStyle = 'rgba(92, 58, 30, 0.5)';
+    state.ctx.beginPath();
+    state.ctx.moveTo(bgX + bgWidth - 1, bgY + 1);
+    state.ctx.lineTo(bgX + bgWidth - 1, bgY + bgHeight - 1);
+    state.ctx.lineTo(bgX + 1, bgY + bgHeight - 1);
+    state.ctx.stroke();
+
+    // Text zeichnen - Dunkle Farbe (#2c1810)
+    state.ctx.fillStyle = 'rgb(44, 24, 16)';
+    state.ctx.fillText(text, Math.floor(tooltipX), Math.floor(tooltipY));
   });
 }

@@ -280,8 +280,3 @@
     transform: translateX(-50%);
     z-index: 220;
 }
-
-@media (max-width: 600px) {
-    .settings-panel { width: 100%; height: 100%; border: none; }
-    .slider-container { width: 120px; }
-}

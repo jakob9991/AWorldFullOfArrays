@@ -21,11 +21,12 @@
     <link rel="stylesheet" href="./src/styles/modals.css">
     <link rel="stylesheet" href="./src/styles/dialogue.css">
     <link rel="stylesheet" href="./src/styles/inventory.css">
+    <link rel="stylesheet" href="./src/styles/joystick.css">
     <link rel="stylesheet" href="./src/styles/ui-highlighting.css">
-    <link rel="stylesheet" href="./src/styles/responsive.css">
     <link rel="stylesheet" href="./src/styles/settings-menu.css">
     <link rel="stylesheet" href="./src/styles/pause-overlay.css">
     <link rel="stylesheet" href="./src/styles/transitions.css">
+    <link rel="stylesheet" href="./src/styles/responsive.css">
 </head>
 <body>
 
@@ -40,11 +41,18 @@
         <!-- TOP NAVIGATION BAR -->
         <nav class="top-nav-bar">
             <div class="top-nav-container">
-                <!-- Left: Status Indicator -->
+                <!-- Left: Quest Step Navigation -->
                 <div class="top-nav-left">
-                    <div class="status-indicator">
-                        <div class="status-dot"></div>
-                        <span class="status-text">ARCH_RECOVERY_v2.1</span>
+                    <div class="quest-step-nav">
+                        <button id="step-back-btn" class="step-nav-btn" title="Schritt zurueck">
+                            <span class="arrow-icon">◀</span>
+                        </button>
+                        <button id="step-forward-btn" class="step-nav-btn" title="Schritt vorwaerts" disabled>
+                            <span class="arrow-icon">▶</span>
+                        </button>
+                        <button id="settings-reset" class="step-nav-btn reset-btn" data-tooltip="Level zurücksetzen (setzt Fortschritt zurück)" title="Level zurücksetzen">
+                            <span class="arrow-icon">↻</span>
+                        </button>
                     </div>
                 </div>
 
@@ -80,7 +88,7 @@
                 </div>
             </div>
         </nav>
-<!-- LEFT FLOATING: Inventory Panel -->
+    <!-- LEFT FLOATING: Inventory Panel -->
         <aside id="inventory-panel" class="inventory-panel">
             <div class="panel-header-compact">
                 <span class="panel-label">INVENTORY</span>
@@ -121,6 +129,7 @@
                         <span class="panel-title">ARRAY_OS v1.0</span>
                     </div>
                     <div class="header-right">
+                        <button id="expand-code-editor" class="icon-btn-small expand-btn-mobile" title="Vollbild">□</button>
                         <button id="close-terminal" class="icon-btn-small" title="Schliessen [ESC]">&times;</button>
                     </div>
                 </div>
@@ -183,13 +192,6 @@
                     </button>
                     <button id="settings-back-menu" class="menu-btn">
                         ZUM HAUPTMENÜ
-                    </button>
-                    <div class="pause-divider"></div>
-                    <button id="quest-step-back" class="menu-btn">
-                        EINEN STEP ZURUECK
-                    </button>
-                    <button id="settings-reset" class="menu-btn btn-danger">
-                        LEVEL RESET
                     </button>
                 </div>
             </div>
@@ -318,13 +320,28 @@
                     </div>
                 </div>
 
-                <!-- Close -->
-                <button id="dlg-btn-close" class="close-dialogue-btn">&times;</button>
             </div>
         </div>
 
         <!-- PERF OVERLAY (Alt+P) -->
         <div id="perf-overlay" class="perf-overlay hidden"></div>
+
+        <!-- PORTRAIT MODE WARNING (Mobile only) -->
+        <div id="portrait-warning" class="portrait-warning hidden">
+            <div class="portrait-warning-content">
+                <div class="portrait-icon">📱</div>
+                <div class="portrait-arrow">↻</div>
+                <h2 class="portrait-title">BITTE DREHEN</h2>
+                <p class="portrait-message">Dieses Spiel funktioniert nur im Querformat</p>
+            </div>
+        </div>
+
+        <!-- VIRTUAL JOYSTICK (Mobile only) -->
+        <div id="virtual-joystick" class="virtual-joystick hidden">
+            <div class="joystick-outer">
+                <div class="joystick-inner"></div>
+            </div>
+        </div>
 
     </div>
     <div id="transition-layer" class="transition-overlay"></div>

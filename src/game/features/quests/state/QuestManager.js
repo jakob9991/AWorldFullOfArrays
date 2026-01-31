@@ -26,6 +26,10 @@ export default class QuestManager {
 
     // Track pending timers for cleanup
     this._pendingTimers = [];
+
+    // History tracking for step navigation (undo/redo)
+    this.maxPhaseReached = -1; // Maximale Phase, die der Spieler erreicht hat
+    this.maxQuestReached = null; // Quest-ID der maximal erreichten Quest
   }
 
   getProgressFromStorage() {
@@ -50,7 +54,9 @@ export default class QuestManager {
       levelIndex: this.levelIndex,
       questId: this.currentQuest?.id || null,
       phaseIndex: this.currentQuest ? this.currentPhaseIndex : -1,
-      completedQuests: this.completedQuests
+      completedQuests: this.completedQuests,
+      maxPhaseReached: this.maxPhaseReached,
+      maxQuestReached: this.maxQuestReached
     };
 
     const key = SaveManager.scopedKey(`questProgress_level${this.levelIndex}_${this.mapId}`);
@@ -117,6 +123,10 @@ export default class QuestManager {
         // Restore completed quests
         this.completedQuests = savedProgress.completedQuests || [];
 
+        // Restore history tracking
+        this.maxPhaseReached = savedProgress.maxPhaseReached ?? -1;
+        this.maxQuestReached = savedProgress.maxQuestReached ?? null;
+
         // Restore current quest (nur wenn nicht abgeschlossen)
         if (savedProgress.questId && !this.completedQuests.includes(savedProgress.questId)) {
           const quest = this.quests.find(q => q.id === savedProgress.questId);
@@ -138,12 +148,19 @@ export default class QuestManager {
               }
             }
 
+            // Stelle sicher, dass ein initialer Snapshot für Phase 0 existiert
+            // (wichtig für alte Save-States vor dieser Änderung)
+            this.stepStateManager.saveSnapshot(this.currentQuest.id, 0);
+
             if (this.stepStateManager.hasSnapshotFor(this.currentQuest.id)) {
               this.stepStateManager.restoreSnapshotForPhaseStart(this.currentQuest.id, this.currentPhaseIndex);
             }
 
             // Execute current phase
             this.executeCurrentPhase();
+
+            // Update step navigation buttons after restoring progress
+            this.updateStepNavUI();
           } else if (quest) {
             console.warn(`[QuestManager] Invalid phase index ${savedProgress.phaseIndex} for quest ${savedProgress.questId}`);
           }
@@ -192,11 +209,18 @@ export default class QuestManager {
       state.uiQuestLog.addQuest(quest.id, quest.name, objectives);
     }
 
+    // WICHTIG: Erstelle einen initialen Snapshot für Phase 0 (Quest-Start)
+    // Dadurch kann der Spieler zum Anfang zurückkehren
+    this.stepStateManager.saveSnapshot(this.currentQuest.id, 0);
+
     // Execute first phase
     this.executeCurrentPhase();
 
     // Speichere Fortschritt beim Quest-Start
     this.saveQuestProgress();
+
+    // Update step navigation buttons
+    this.updateStepNavUI();
 
     return true;
   }
@@ -863,48 +887,79 @@ export default class QuestManager {
   }
 
   /**
-   * Movement Tutorial Phase: Spieler muss alle 4 Richtungen einmal bewegen
+   * Movement Tutorial Phase: Spieler muss sich eine kurze Distanz bewegen
    * @param {Object} phase - Phase-Konfiguration
    * @param {string} [phase.dialogueId] - Optional: Dialog der vorher angezeigt wird
+   * @param {number} [phase.distanceTiles] - Ziel-Distanz in Tiles (Default: 2)
+   * @param {number} [phase.distancePixels] - Ziel-Distanz in Pixeln (überschreibt distanceTiles)
    */
   executeMovementTutorialPhase(phase) {
-    // Track which directions have been pressed
-    this.movementDirections = {
-      up: false,
-      down: false,
-      left: false,
-      right: false
-    };
-
     // Show dialogue if present
     if (phase.dialogueId && state.dialogueManager) {
       state.dialogueManager.show(phase.dialogueId);
     }
 
-    // Setup keyboard handler to track movement
-    const keyHandler = (e) => {
-      const key = e.key.toLowerCase();
+    const tileSize = state.mapData?.tilewidth || 32;
+    const distanceTiles = Number.isFinite(phase.distanceTiles) ? phase.distanceTiles : 2;
+    const distancePixels = Number.isFinite(phase.distancePixels)
+      ? phase.distancePixels
+      : distanceTiles * tileSize;
 
-      if (key === 'w' || key === 'arrowup') this.movementDirections.up = true;
-      if (key === 's' || key === 'arrowdown') this.movementDirections.down = true;
-      if (key === 'a' || key === 'arrowleft') this.movementDirections.left = true;
-      if (key === 'd' || key === 'arrowright') this.movementDirections.right = true;
-
-      // Check if all directions have been pressed
-      const allPressed = this.movementDirections.up &&
-                         this.movementDirections.down &&
-                         this.movementDirections.left &&
-                         this.movementDirections.right;
-
-      if (allPressed) {
-        document.removeEventListener('keydown', keyHandler);
-        this._movementKeyHandler = null;
-        this.completeCurrentPhase();
-      }
+    const adam = state.adam;
+    this._movementTracking = {
+      target: distancePixels,
+      traveled: 0,
+      lastX: adam ? adam.x : null,
+      lastY: adam ? adam.y : null
     };
+  }
 
-    document.addEventListener('keydown', keyHandler);
-    this._movementKeyHandler = keyHandler;
+  clearMovementTracking() {
+    this._movementTracking = null;
+  }
+
+  updateMovementTutorialProgress() {
+    if (!this.currentQuest) return;
+    const phase = this.currentQuest.phases[this.currentPhaseIndex];
+    if (!phase || phase.type !== 'movement_tutorial') return;
+    if (!state.adam) return;
+
+    if (!this._movementTracking) {
+      const tileSize = state.mapData?.tilewidth || 32;
+      const distanceTiles = Number.isFinite(phase.distanceTiles) ? phase.distanceTiles : 2;
+      const distancePixels = Number.isFinite(phase.distancePixels)
+        ? phase.distancePixels
+        : distanceTiles * tileSize;
+      this._movementTracking = {
+        target: distancePixels,
+        traveled: 0,
+        lastX: state.adam.x,
+        lastY: state.adam.y
+      };
+      return;
+    }
+
+    const tracking = this._movementTracking;
+    if (tracking.lastX === null || tracking.lastY === null) {
+      tracking.lastX = state.adam.x;
+      tracking.lastY = state.adam.y;
+      return;
+    }
+
+    const dx = state.adam.x - tracking.lastX;
+    const dy = state.adam.y - tracking.lastY;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist > 0) {
+      tracking.traveled += dist;
+      tracking.lastX = state.adam.x;
+      tracking.lastY = state.adam.y;
+    }
+
+    if (tracking.traveled >= tracking.target) {
+      this.clearMovementTracking();
+      this.completeCurrentPhase();
+    }
   }
 
   // Wird aufgerufen wenn Spieler mit einem Objekt interagiert
@@ -1106,10 +1161,22 @@ export default class QuestManager {
       }
     }
 
+    if (completedPhase?.type === 'movement_tutorial') {
+      this.clearMovementTracking();
+    }
+
     // Snapshot AFTER completing this phase (captures end state + player position)
     this.stepStateManager.saveSnapshot(this.currentQuest.id, this.currentPhaseIndex);
 
     this.currentPhaseIndex++;
+
+    // Update history tracking: Aktualisiere maximale erreichte Phase
+    if (!this.maxQuestReached || this.maxQuestReached === this.currentQuest.id) {
+      if (this.currentPhaseIndex > this.maxPhaseReached) {
+        this.maxPhaseReached = this.currentPhaseIndex;
+        this.maxQuestReached = this.currentQuest.id;
+      }
+    }
 
     // Check if quest is complete
     if (this.currentPhaseIndex >= this.currentQuest.phases.length) {
@@ -1120,6 +1187,9 @@ export default class QuestManager {
 
       // Speichere Fortschritt nach jeder Phase
       this.saveQuestProgress();
+
+      // Update step navigation buttons
+      this.updateStepNavUI();
     }
   }
 
@@ -1128,8 +1198,10 @@ export default class QuestManager {
    */
   goToPreviousPhase() {
     if (!this.currentQuest) return;
+
+    // Bei Phase 0 nicht zurückgehen (Button sollte disabled sein)
     if (this.currentPhaseIndex <= 0) {
-      this.stepBackToPreviousQuest();
+      console.log('[QuestManager] Already at phase 0, cannot go back');
       return;
     }
 
@@ -1147,6 +1219,8 @@ export default class QuestManager {
       this._movementKeyHandler = null;
     }
 
+    this.clearMovementTracking();
+
     hideSpotlight();
 
     const targetPhaseIndex = this.findPreviousObjectivePhaseIndex(this.currentPhaseIndex - 1);
@@ -1161,6 +1235,7 @@ export default class QuestManager {
     this.executeCurrentPhase();
     this.suppressImmediateCheck = false;
     this.saveQuestProgress();
+    this.updateStepNavUI();
   }
 
   stepBackToPreviousQuest() {
@@ -1194,6 +1269,95 @@ export default class QuestManager {
 
     this.executeCurrentPhase();
     this.saveQuestProgress();
+  }
+
+  /**
+   * Go forward one phase in the current quest (redo)
+   * Only works if the player has already reached a higher phase before
+   */
+  goToNextPhase() {
+    if (!this.currentQuest) return;
+
+    // Prüfe ob wir vorwärts gehen können
+    const canGoForward = this.maxQuestReached === this.currentQuest.id &&
+                         this.currentPhaseIndex < this.maxPhaseReached;
+
+    if (!canGoForward) {
+      console.log('[QuestManager] Cannot go forward - already at max reached phase');
+      return;
+    }
+
+    // Cleanup pending timers/handlers from current phase
+    this._pendingTimers.forEach(timer => clearTimeout(timer));
+    this._pendingTimers = [];
+
+    if (this._buttonClickHandler?.button) {
+      this._buttonClickHandler.button.removeEventListener('click', this._buttonClickHandler.handler);
+      this._buttonClickHandler = null;
+    }
+
+    if (this._movementKeyHandler) {
+      document.removeEventListener('keydown', this._movementKeyHandler);
+      this._movementKeyHandler = null;
+    }
+
+    this.clearMovementTracking();
+
+    hideSpotlight();
+
+    // Finde die nächste Objective-Phase
+    const targetPhaseIndex = this.findNextObjectivePhaseIndex(this.currentPhaseIndex + 1);
+
+    // Stelle sicher, dass wir nicht über die maximal erreichte Phase hinausgehen
+    if (targetPhaseIndex > this.maxPhaseReached) {
+      console.log('[QuestManager] Target phase exceeds max reached phase');
+      return;
+    }
+
+    this.currentPhaseIndex = targetPhaseIndex;
+    this.syncQuestLogForCurrentPhase();
+    this.suppressImmediateCheck = true;
+    this.stepStateManager.restoreSnapshotForPhaseStart(this.currentQuest.id, this.currentPhaseIndex);
+    this.executeCurrentPhase();
+    this.suppressImmediateCheck = false;
+    this.saveQuestProgress();
+    this.updateStepNavUI();
+  }
+
+  findNextObjectivePhaseIndex(fromIndex) {
+    if (!this.currentQuest || !this.currentQuest.phases) return this.currentPhaseIndex;
+    for (let i = fromIndex; i < this.currentQuest.phases.length; i++) {
+      if (this.isObjectivePhase(this.currentQuest.phases[i])) {
+        return i;
+      }
+    }
+    return this.currentPhaseIndex;
+  }
+
+  /**
+   * Prüft ob der Spieler zurück gehen kann
+   */
+  canGoBack() {
+    if (!this.currentQuest) return false;
+    return this.currentPhaseIndex > 0;
+  }
+
+  /**
+   * Prüft ob der Spieler vorwärts gehen kann (redo)
+   */
+  canGoForward() {
+    if (!this.currentQuest) return false;
+    return this.maxQuestReached === this.currentQuest.id &&
+           this.currentPhaseIndex < this.maxPhaseReached;
+  }
+
+  /**
+   * Aktualisiert die UI der Step-Navigation-Buttons
+   */
+  updateStepNavUI() {
+    if (state.uiControls && typeof state.uiControls.updateStepNavButtons === 'function') {
+      state.uiControls.updateStepNavButtons();
+    }
   }
 
   findPreviousObjectivePhaseIndex(fromIndex) {

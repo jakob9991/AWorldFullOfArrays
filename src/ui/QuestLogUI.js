@@ -177,11 +177,21 @@ export class QuestLogUI{
         // Container leeren
         this.container.innerHTML = '';
 
-        // Alle Quests rendern
-        this.questLog.forEach(quest => {
-            this.renderQuest(quest);
-        });
+        // Mobile detection
+        const isMobile = window.innerWidth <= 1023;
 
+        // Filter quests based on device
+        let questsToRender = this.questLog;
+        if (isMobile) {
+            // On mobile: Only show the current active quest
+            const activeQuest = this.questLog.find(quest => !quest.finished);
+            questsToRender = activeQuest ? [activeQuest] : [];
+        }
+
+        // Render quests
+        questsToRender.forEach(quest => {
+            this.renderQuest(quest, { onlyCurrentObjective: isMobile });
+        });
 
         // Auto-scroll zur aktiven Quest (unten)
         this.scrollToActiveQuest();
@@ -203,7 +213,8 @@ export class QuestLogUI{
             });
         }
     }
-   renderQuest(quest) {
+   renderQuest(quest, options = {}) {
+    const { onlyCurrentObjective = false } = options;
     // Quest Item Container
     const questItem = document.createElement('div');
     questItem.className = 'quest-item';
@@ -264,6 +275,10 @@ export class QuestLogUI{
             // Zukünftige Objectives nicht rendern
             if (!isCompleted && !isCurrent) {
                 return; // Überspringe dieses Objective
+            }
+
+            if (onlyCurrentObjective && !isCurrent) {
+                return;
             }
 
             const objectiveItem = document.createElement('li');

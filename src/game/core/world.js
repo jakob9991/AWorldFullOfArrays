@@ -31,6 +31,36 @@ function getSpawnPosition(levelIndex) {
   return gameConfig.spawn;
 }
 
+function logMapLayerSummary(mapData) {
+  if (!mapData || !Array.isArray(mapData.layers)) {
+    console.log('[World] Map layers: none');
+    return;
+  }
+
+  const parts = mapData.layers.map((layer) => {
+    const name = layer.name || 'unnamed';
+    if (layer.type === 'group') {
+      const children = (layer.layers || []).map((child) => {
+        const childName = child.name || 'unnamed';
+        const flags = [];
+        if (child.data) flags.push('data');
+        if (child.objects) flags.push('objects');
+        const suffix = flags.length ? `,${flags.join('|')}` : '';
+        return `${childName}(${child.type}${suffix})`;
+      });
+      return `${name}(group)[${children.join(', ')}]`;
+    }
+
+    const flags = [];
+    if (layer.data) flags.push('data');
+    if (layer.objects) flags.push('objects');
+    const suffix = flags.length ? `,${flags.join('|')}` : '';
+    return `${name}(${layer.type}${suffix})`;
+  });
+
+  console.log('[World] Map layers:', parts.join(' | '));
+}
+
 export async function initWorld(canvasElement) {
   state.canvas = canvasElement;
   state.ctx = canvasElement.getContext('2d');
@@ -51,6 +81,8 @@ export async function initWorld(canvasElement) {
     console.error('[World] Response was:', text.substring(0, 500));
     throw new Error(`Invalid JSON in map file: ${gameConfig.mapFile}`);
   }
+
+  logMapLayerSummary(state.mapData);
 
   let maxWidth = state.mapData.width * state.mapData.tilewidth;
   let maxHeight = state.mapData.height * state.mapData.tileheight;

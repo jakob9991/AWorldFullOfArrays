@@ -18,7 +18,8 @@
         {
           "type": "movement_tutorial",
           "dialogueId": "aria_explain_movement",
-          "objective": "Lerne die Steuerung (W A S D)"
+          "objective": "Bewege dich ein wenig",
+          "distanceTiles": 2
         },
         {
           "type": "dialogue",

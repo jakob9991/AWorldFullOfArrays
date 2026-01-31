@@ -166,30 +166,7 @@ body {
 .text-retro-md { font-size: 9px; }
 .text-retro-lg { font-size: 10px; }
 
-@media (min-width: 768px) {
-    .text-retro-xs { font-size: 7px; }
-    .text-retro-sm { font-size: 8px; }
-    .text-retro-base { font-size: 9px; }
-    .text-retro-md { font-size: 10px; }
-    .text-retro-lg { font-size: 12px; }
-}
-
 /* Mobile Adjustments for Pixel Borders */
-@media (max-width: 767px) {
-    .pixel-border {
-        border-width: 2px;
-        box-shadow:
-            -2px 0 0 0 var(--retro-black),
-            2px 0 0 0 var(--retro-black),
-            0 -2px 0 0 var(--retro-black),
-            0 2px 0 0 var(--retro-black);
-    }
-
-    .pixel-btn {
-        border-width: 2px;
-        box-shadow: none;
-    }
-}
 
 /* =========================================
    BLUR EFFECT FOR SCANNED VARIABLES

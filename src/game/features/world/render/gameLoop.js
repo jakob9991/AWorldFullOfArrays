@@ -84,6 +84,7 @@ export function startGameLoop() {
         // deltaTime is in milliseconds, convert to seconds
         const deltaSeconds = deltaTime / 1000;
         state.adam.update(state.keys, deltaSeconds);
+        state.questManager?.updateMovementTutorialProgress?.();
       }
       state.adam.draw(state.ctx);
 

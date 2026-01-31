@@ -1,0 +1,14 @@
+{ "columns":5,
+ "image":"..\/Tilesets\/Grass.png",
+ "imageheight":144,
+ "imagewidth":176,
+ "margin":0,
+ "name":"grass",
+ "spacing":0,
+ "tilecount":20,
+ "tiledversion":"1.11.2",
+ "tileheight":32,
+ "tilewidth":32,
+ "type":"tileset",
+ "version":"1.10"
+}

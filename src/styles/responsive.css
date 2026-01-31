@@ -3,6 +3,955 @@
    Desktop / Tablet / Mobile Landscape / Portrait
    ========================================= */
 
+/* =========================================
+   CENTRALIZED MEDIA QUERIES
+   (moved from component styles)
+   ========================================= */
+
+/* ---- from base.css ---- */
+@media (min-width: 768px) {
+    .text-retro-xs { font-size: 7px; }
+    .text-retro-sm { font-size: 8px; }
+    .text-retro-base { font-size: 9px; }
+    .text-retro-md { font-size: 10px; }
+    .text-retro-lg { font-size: 12px; }
+}
+
+@media (max-width: 767px) {
+    .pixel-border {
+        border-width: 2px;
+        box-shadow:
+            -2px 0 0 0 var(--retro-black),
+            2px 0 0 0 var(--retro-black),
+            0 -2px 0 0 var(--retro-black),
+            0 2px 0 0 var(--retro-black);
+    }
+
+    .pixel-btn {
+        border-width: 2px;
+        box-shadow: none;
+    }
+}
+
+
+/* ---- from buttons.css ---- */
+@media (max-width: 1023px) {
+    .pixel-btn {
+        padding: 6px 8px;
+        font-size: 8px;
+    }
+    .execute-btn-inline, 
+    .reset-btn-inline {
+        padding: 6px 10px;
+        font-size: 8px;
+    }
+}
+
+@media (max-width: 767px) {
+    /* Mobile: Text ausblenden für mehr Platz */
+    .pixel-btn .btn-text {
+        display: none; 
+    }
+    .pixel-btn {
+        padding: 8px;
+        width: 36px;
+        height: 36px;
+    }
+    .pixel-btn .btn-emoji {
+        font-size: 14px;
+        margin: 0;
+    }
+    
+    /* Terminal Button behält Text nicht */
+    #terminal-btn .btn-text {
+        display: none; 
+    }
+}
+
+
+/* ---- from dialogue.css ---- */
+@media (max-width: 1023px) {
+    .dialogue-panel {
+        width: 72%;
+        top: 8px;
+        bottom: auto;
+    }
+}
+
+@media (max-width: 767px) {
+    .dialogue-panel {
+        width: 90%;
+        top: 6px;
+        bottom: auto;
+        padding: 8px 10px;
+        border-width: 3px;
+    }
+
+    .avatar-container {
+        display: none;
+    }
+
+    .dialogue-message {
+        font-size: 10px;
+        padding-right: 0;
+    }
+    
+    .dialogue-speaker {
+        font-size: 7px;
+        padding: 3px 6px;
+    }
+    
+    .dialogue-button {
+        padding: 5px 10px;
+        font-size: 7px;
+    }
+}
+
+
+/* ---- from inventory.css ---- */
+@media (max-width: 1023px) {
+    .inventory-panel {
+        bottom: 20px;
+        left: 20px;
+        padding: 8px;
+    }
+    .inventory-item-slot {
+        width: 52px;
+        height: 52px;
+        border-width: 3px;
+    }
+    .inventory-item-icon {
+        font-size: 24px;
+    }
+    .inventory-item-label {
+        font-size: 6px;
+        max-width: 52px;
+    }
+}
+
+@media (max-width: 767px) {
+    .inventory-panel {
+        bottom: 15px;
+        left: 15px;
+        padding: 6px;
+        width: auto; /* Auto-Breite für 4 Slots */
+    }
+
+    .inventory-grid {
+        gap: 6px;
+    }
+
+    .inventory-item-slot {
+        width: 48px;
+        height: 48px;
+    }
+
+    .inventory-item-icon {
+        font-size: 20px;
+    }
+
+    .inventory-item-label {
+        font-size: 6px;
+        margin-top: 4px;
+        display: none; /* Text auf Handy ausblenden */
+    }
+}
+
+
+/* ---- from joystick.css ---- */
+@media (max-width: 1023px) and (orientation: landscape) and (pointer: coarse) {
+    .virtual-joystick {
+        display: block;
+    }
+
+    .virtual-joystick.hidden {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) and (orientation: landscape) {
+    .virtual-joystick {
+        bottom: 15px;
+        left: 15px;
+    }
+
+    .joystick-outer {
+        width: 100px;
+        height: 100px;
+        border-width: 3px;
+    }
+
+    .joystick-inner {
+        width: 42px;
+        height: 42px;
+        border-width: 2px;
+    }
+}
+
+@media (max-height: 400px) and (orientation: landscape) {
+    .virtual-joystick {
+        bottom: 10px;
+        left: 10px;
+    }
+
+    .joystick-outer {
+        width: 80px;
+        height: 80px;
+    }
+
+    .joystick-inner {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+
+/* ---- from landingresponsive.css ---- */
+@media (max-width: 1024px) {
+    .level-preview {
+        height: 200px;
+    }
+
+    .feature-content h3 {
+        font-size: 1.1rem;
+    }
+}
+
+@media (max-width: 1200px) {
+    /* Navigation - Burger Menu aktivieren */
+    .desktop-nav {
+        display: none;
+    }
+
+    .burger-menu {
+        display: flex;
+    }
+
+    .mobile-menu {
+        display: block;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .nav-container {
+        padding: 0 1rem;
+    }
+
+    .logo h1 {
+        font-size: 0.8rem;
+    }
+
+    /* Hero */
+    .hero-section {
+        padding: 4rem 1rem 3rem;
+        min-height: 50vh;
+    }
+
+    .pixel-border-box {
+        padding: 2rem 1.5rem;
+    }
+
+    .title-line-1,
+    .title-line-2,
+    .title-line-3 {
+        font-size: 1.8rem;
+    }
+
+    .hero-subtitle {
+        font-size: 0.8rem;
+    }
+
+    .hero-btn-primary,
+    .hero-btn-secondary {
+        font-size: 0.6rem;
+        padding: 0.8rem 1.5rem;
+    }
+
+    /* Sections */
+    .section-title {
+        font-size: 1.4rem;
+    }
+
+    .features-section {
+        padding: 4rem 1rem;
+    }
+
+    .feature {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        margin-bottom: 4rem;
+    }
+
+    .feature:nth-child(2) .feature-image,
+    .feature:nth-child(3) .feature-image,
+    .feature:nth-child(4) .feature-image {
+        order: 1;
+    }
+
+    .feature:nth-child(2) .feature-content,
+    .feature:nth-child(3) .feature-content,
+    .feature:nth-child(4) .feature-content {
+        order: 2;
+    }
+
+    .feature-content h3 {
+        font-size: 0.9rem;
+    }
+
+    .feature-content p {
+        font-size: 0.6rem;
+    }
+
+    .feature-image {
+        min-height: 200px;
+        padding: 2rem;
+    }
+
+    .feature-img {
+        max-height: 180px;
+    }
+
+    /* Characters */
+    .characters-section {
+        padding: 4rem 1rem;
+    }
+
+    .characters-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .character-placeholder {
+        width: 150px;
+        height: 150px;
+    }
+
+    .character-card h3 {
+        font-size: 0.7rem;
+    }
+
+    /* Levels */
+    .levels-section {
+        padding: 4rem 1rem;
+    }
+
+    .level-slider {
+        flex-direction: row;
+        gap: 1rem;
+        align-items: stretch;
+    }
+
+    .slider-arrow {
+        width: 45px;
+        height: 45px;
+        font-size: 1.2rem;
+        align-self: center;
+    }
+
+    .level-content {
+        width: auto;
+        padding: 1.5rem;
+    }
+
+    .level-preview {
+        height: 150px;
+    }
+
+    .level-info h3 {
+        font-size: 0.8rem;
+    }
+
+    .level-play-btn {
+        padding: 0.8rem 1.5rem;
+        font-size: 0.6rem;
+    }
+
+    /* Reviews */
+    .reviews-container {
+        grid-template-columns: 1fr;
+    }
+
+    /* FAQ */
+    .faq-section {
+        padding: 4rem 1rem;
+    }
+
+    .faq-question {
+        font-size: 0.6rem;
+        padding: 1.2rem;
+    }
+
+    .faq-answer p {
+        font-size: 0.55rem;
+    }
+
+    /* Footer */
+    .footer-content {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    /* Navigation */
+    .logo h1 {
+        font-size: 0.6rem;
+    }
+
+    .burger-line {
+        width: 25px;
+        height: 2px;
+    }
+
+    /* Hero */
+    .title-line-1,
+    .title-line-2,
+    .title-line-3 {
+        font-size: 1.4rem;
+    }
+
+    .hero-subtitle {
+        font-size: 0.7rem;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .hero-btn-primary,
+    .hero-btn-secondary {
+        font-size: 0.5rem;
+        padding: 0.7rem 1.2rem;
+        width: 100%;
+    }
+
+    /* Features */
+    .feature-content {
+        padding: 0.5rem;
+    }
+
+    .feature-content h3 {
+        font-size: 0.8rem;
+    }
+
+    .feature-content p {
+        font-size: 0.5rem;
+    }
+
+    /* Levels */
+    .level-slider {
+        gap: 0.5rem;
+    }
+
+    .slider-arrow {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+
+    .level-content {
+        padding: 1rem;
+    }
+
+    .level-preview {
+        height: 120px;
+    }
+
+    .level-info h3 {
+        font-size: 0.7rem;
+    }
+
+    .level-play-btn {
+        padding: 0.7rem 1.2rem;
+        font-size: 0.5rem;
+    }
+
+    /* FAQ */
+    .faq-question {
+        font-size: 0.5rem;
+        padding: 1rem;
+    }
+
+    .faq-answer p {
+        font-size: 0.5rem;
+    }
+}
+
+
+/* ---- from main-menu.css ---- */
+@media (max-width: 1023px) and (orientation: landscape) {
+    .menu-container {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 12px 24px;
+        width: min(960px, 96vw);
+    }
+
+    .game-title {
+        text-align: left;
+        animation: none;
+    }
+
+    .title-main {
+        font-size: 26px;
+        line-height: 1.25;
+        text-shadow:
+            3px 3px 0 var(--bg-medium),
+            6px 6px 0 rgba(92, 58, 30, 0.25);
+        margin: 8px 0;
+    }
+
+    .title-sub {
+        font-size: 10px;
+        letter-spacing: 2px;
+        padding: 3px 6px;
+    }
+
+    .title-version {
+        font-size: 8px;
+    }
+
+    .menu-options {
+        width: clamp(220px, 38vw, 300px);
+        gap: 10px;
+    }
+
+    .menu-btn {
+        padding: 12px;
+        font-size: 9px;
+        border-width: 3px;
+    }
+
+    .menu-btn.btn-primary {
+        font-size: 10px;
+    }
+
+    .menu-footer {
+        font-size: 8px;
+        bottom: 6px;
+    }
+
+    .selection-container {
+        width: 92vw;
+        gap: 12px;
+    }
+
+    .selection-header {
+        margin-bottom: 6px;
+    }
+
+    .selection-title {
+        font-size: 13px;
+    }
+
+    .back-btn {
+        font-size: 10px;
+    }
+
+    .selection-content {
+        height: 60vh;
+        gap: 12px;
+    }
+
+    .card-new-game,
+    .card-load-game {
+        padding: 14px;
+        border-width: 3px;
+    }
+
+    .card-icon {
+        font-size: 32px;
+        margin-bottom: 10px;
+    }
+
+    .card-new-game h3 {
+        font-size: 10px;
+        margin-bottom: 8px;
+    }
+
+    .card-new-game p {
+        font-size: 9px;
+        margin-bottom: 12px;
+    }
+
+    .action-btn {
+        font-size: 8px;
+        padding: 8px 16px;
+    }
+
+    .save-slot {
+        padding: 8px;
+        min-height: 46px;
+    }
+
+    .slot-name {
+        font-size: 8px;
+    }
+
+    .slot-meta {
+        font-size: 8px;
+    }
+
+    .load-btn,
+    .delete-btn {
+        font-size: 8px;
+        padding: 4px 6px;
+    }
+}
+
+@media (max-width: 640px) and (orientation: landscape) {
+    .menu-container {
+        gap: 16px;
+        padding: 10px 16px;
+    }
+
+    .title-main {
+        font-size: 22px;
+    }
+
+    .menu-options {
+        width: clamp(200px, 42vw, 260px);
+    }
+
+    .menu-btn {
+        padding: 10px;
+        font-size: 8px;
+    }
+
+    .menu-btn.btn-primary {
+        font-size: 9px;
+    }
+
+    .selection-content {
+        height: 55vh;
+    }
+}
+
+
+/* ---- from modals.css ---- */
+@media (max-width: 767px) {
+    .modal-content {
+        max-width: 95%;
+        border-width: 2px;
+    }
+    .hint-card {
+        padding: 10px;
+    }
+    .hint-title {
+        font-size: 8px;
+    }
+}
+
+
+/* ---- from pause-overlay.css ---- */
+@media (max-width: 1023px) and (orientation: landscape) {
+    .pause-menu-container {
+        width: 320px;
+        max-width: calc(100vw - 20px);
+        max-height: calc(100vh - 60px);
+        padding: 18px;
+        gap: 16px;
+        overflow-y: auto;
+    }
+
+    .pause-title {
+        font-size: 16px;
+    }
+
+    .pause-subtitle {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+    .pause-options .menu-btn {
+        padding: 12px;
+        font-size: 10px;
+        border-width: 3px;
+    }
+}
+
+
+/* ---- from questlog.css ---- */
+@media (max-width: 1023px) {
+    .questlog-panel {
+        width: 220px;
+    }
+}
+
+@media (max-width: 767px) {
+    .questlog-panel {
+        width: 180px;
+        top: 70px;
+        left: 10px;
+    }
+    .quest-item {
+        padding: 8px;
+    }
+}
+
+@media (max-width: 479px) {
+    .questlog-panel {
+        /* Auf Mobile unten andocken, wenn geöffnet */
+        top: auto;
+        bottom: 90px; /* Über Inventory */
+        left: 10px;
+        width: 180px;
+        max-height: 40vh;
+    }
+
+    .objective-item {
+        align-items: center;
+    }
+
+    .objective-checkbox {
+        margin-top: 0;
+    }
+
+    .objective-text {
+        line-height: 1.2;
+    }
+}
+
+
+/* ---- from right-sidebar.css ---- */
+@media (max-width: 1023px) {
+    .right-sidebar {
+        width: 90%;
+        max-width: 500px;
+    }
+}
+
+@media (max-width: 1023px) and (orientation: landscape) {
+    /* Expand Button anzeigen */
+    .expand-btn-mobile {
+        display: inline-flex;
+        font-size: 12px;
+        padding: 4px 6px;
+    }
+
+    /* Standard: Kompakt für Landscape */
+    .right-sidebar {
+        width: 45%;
+        max-width: 380px;
+        right: auto;
+        left: 10px;
+        bottom: 10px;
+        padding: 4px;
+        max-height: calc(100vh - 60px);
+    }
+
+    .code-panel {
+        min-height: 280px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .panel-title {
+        font-size: 8px;
+    }
+
+    /* Fullscreen Modus */
+    .right-sidebar.expanded {
+        width: calc(100% - 20px) !important;
+        max-width: none !important;
+        height: calc(100vh - 70px) !important;
+        max-height: none !important;
+        left: 10px !important;
+        right: 10px !important;
+        bottom: 10px !important;
+        z-index: 300 !important;
+    }
+
+    .right-sidebar.expanded .code-panel {
+        min-height: 100%;
+        max-height: none;
+    }
+
+    .right-sidebar.expanded .expand-btn-mobile::before {
+        content: '✕';
+    }
+
+    .right-sidebar.expanded .expand-btn-mobile {
+        background-color: var(--accent-orange);
+    }
+}
+
+@media (max-width: 767px) and (orientation: landscape) {
+    .right-sidebar {
+        width: 48%;
+        max-width: 340px;
+    }
+
+    .code-panel {
+        min-height: 260px;
+    }
+}
+
+@media (max-width: 640px) and (orientation: landscape) {
+    .right-sidebar {
+        width: 50%;
+        max-width: 300px;
+    }
+
+    .code-panel {
+        min-height: 240px;
+    }
+
+    .expand-btn-mobile {
+        font-size: 10px;
+        padding: 3px 5px;
+    }
+}
+
+
+/* ---- from settings-menu.css ---- */
+@media (max-width: 600px) {
+    .settings-panel { width: 100%; height: 100%; border: none; }
+    .slider-container { width: 120px; }
+}
+
+
+/* ---- from top-nav.css ---- */
+@media (max-width: 1023px) {
+    /* Status Text ausblenden */
+    .status-text {
+        display: none;
+    }
+
+    /* Hamburger Menu anzeigen */
+    .nav-toggle {
+        display: inline-flex !important;
+    }
+
+    /* Das eigentliche Menü verstecken und als Dropdown stylen */
+    .top-nav-actions {
+        display: none; /* Versteckt */
+        
+        position: absolute;
+        top: 100%;
+        right: -16px; /* Ausgleich für das Padding des Containers */
+        width: 200px;
+        
+        flex-direction: column;
+        background-color: var(--bg-medium);
+        border: 4px solid var(--primary-brown);
+        border-top: none;
+        
+        padding: 10px;
+        box-shadow: -4px 8px 12px rgba(0,0,0,0.5);
+        z-index: 10;
+    }
+
+    /* Klasse .open wird per JS hinzugefügt, wenn man auf Menu klickt */
+    .top-nav-actions.open {
+        display: flex;
+        animation: slideDown 0.2s ease-out;
+    }
+
+    /* Buttons im Mobile Menü: Volle Breite */
+    .top-nav-actions .pixel-btn {
+        width: 100%;
+        justify-content: flex-start; /* Text linksbündig */
+        margin-bottom: 4px;
+    }
+    
+    /* Text auf den Buttons im Mobile Menu wieder anzeigen (falls versteckt) */
+    .pixel-btn .btn-text {
+        display: inline-block !important; 
+    }
+}
+
+@media (max-width: 767px) {
+    .top-nav-actions {
+        right: 8px;
+        width: clamp(140px, 48vw, 180px);
+        padding: 6px;
+        border-width: 3px;
+        box-shadow: -3px 6px 10px rgba(0,0,0,0.35);
+    }
+
+    .top-nav-actions .pixel-btn {
+        margin: 0;
+        padding: 6px 8px;
+        font-size: 7px;
+        border-width: 2px;
+        gap: 6px;
+        box-shadow: 1px 1px 0 var(--dark-brown);
+    }
+
+    .top-nav-actions .pixel-btn .btn-emoji {
+        width: 14px;
+        font-size: 10px;
+        text-align: center;
+    }
+
+    .top-nav-actions .pixel-btn .btn-text {
+        letter-spacing: 0.5px;
+    }
+}
+
+@media (max-width: 1023px) and (orientation: landscape) {
+    .top-nav-container {
+        padding: 4px 12px;
+        border-bottom-width: 3px;
+    }
+
+    .status-indicator {
+        padding: 3px 6px;
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+    }
+
+    .step-nav-btn {
+        width: 28px;
+        height: 28px;
+        font-size: 10px;
+    }
+
+    .top-nav-right .pixel-btn {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+    }
+}
+
+@media (max-width: 479px) {
+    .top-nav-container {
+        padding: 6px 12px;
+    }
+
+    .status-indicator {
+        padding: 4px;
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+    }
+}
+
+@media (max-width: 479px) {
+    .step-nav-btn {
+        width: 28px;
+        height: 28px;
+        font-size: 10px;
+    }
+
+    .top-nav-right .pixel-btn {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+    }
+}
+
+
+
 /* Tablet (768px - 1023px) */
 @media (max-width: 1023px) {
     .pixel-border {
@@ -50,8 +999,8 @@
     }
 
     /* Quest Log */
-    .quest-log-panel {
-        width: 250px;
+    .questlog-panel {
+        width: 220px;
     }
 
     /* Inventory */
@@ -66,8 +1015,8 @@
     }
 }
 
-/* Mobile Landscape and smaller tablets (480px - 767px) */
-@media (max-width: 767px) {
+/* Mobile Landscape (alle Handys) - LANDSCAPE ONLY */
+@media (max-width: 1023px) and (orientation: landscape) {
     .pixel-border {
         border-width: 2px;
         box-shadow:
@@ -83,19 +1032,19 @@
         border-width: 2px;
     }
 
-    /* Code Editor - bottom left */
+    /* Code Editor - bottom right, kompakt für Landscape */
     .right-sidebar {
-        width: 65%;
-        max-width: 400px;
-        left: 10px;
-        right: auto;
+        width: 34%;
+        max-width: 260px;
+        right: 10px;
+        left: auto;
         bottom: 10px;
-        max-height: 50vh;
+        max-height: 70vh;
     }
 
     .code-panel {
-        min-height: 240px;
-        max-height: 50vh;
+        min-height: 260px;
+        max-height: 70vh;
     }
 
     .code-panel-header {
@@ -103,12 +1052,33 @@
     }
 
     .section-label {
-        font-size: 6px;
+        font-size: 12px;
+    }
+
+    /* Code Editor Actions: icon-only on mobile */
+    #reset-input,
+    #execute-button {
+        font-size: 0;
+        padding: 6px 8px;
+        min-width: 36px;
+        justify-content: center;
+        gap: 0;
+    }
+
+    #reset-input::before {
+        content: '↻';
+        font-size: 12px;
+        line-height: 1;
+    }
+
+    #execute-button .btn-arrow {
+        font-size: 12px;
+        line-height: 1;
     }
 
     .output-console {
         font-size: 9px;
-        max-height: 70px;
+        max-height: 48px;
     }
 
     .cm-editor {
@@ -138,44 +1108,84 @@
         height: 50px;
     }
 
-    /* Dialogue - above everything, centered */
+    /* Dialogue - ULTRA KOMPAKT für Landscape */
     .dialogue-panel {
-        width: 90%;
+        width: 40%;
+        max-width: 300px;
         bottom: auto;
-        top: 50%;
-        transform: translate(-50%, -50%);
-        z-index: 200;
+        top: 8px;
+        transform: translateX(-50%);
+        z-index: 230;
+        padding: 5px 8px;
+        max-height: 18vh;
+    }
+
+    .dialogue-text {
+        font-size: 7px;
+        line-height: 1.2;
+        max-height: 12vh;
+        overflow-y: auto;
+    }
+
+    .dialogue-choices {
+        gap: 4px;
+        margin-top: 6px;
     }
 
     .dialogue-button {
-        min-height: 44px;
-        min-width: 100px;
-        font-size: 10px;
-        padding: 12px 20px;
+        min-height: 30px;
+        min-width: 70px;
+        font-size: 7px;
+        padding: 6px 10px;
     }
 
     .dialogue-emoji-avatar {
-        width: 32px;
-        height: 32px;
-        font-size: 20px;
+        width: 24px;
+        height: 24px;
+        font-size: 14px;
     }
 
-    /* Quest Log */
-    .quest-log-panel {
-        width: 200px;
+    .dialogue-name {
+        font-size: 7px;
+    }
+
+    .close-dialogue-btn {
+        width: 20px;
+        height: 20px;
+        font-size: 12px;
+    }
+
+    /* Quest Log - ULTRA schmal für Landscape (nur aktuelle Quest) */
+    .questlog-panel {
+        width: 130px;
         font-size: 6px;
+        max-height: auto;
+        overflow-y: visible;
     }
 
-    /* Inventory - move to right side vertical */
+    .quest-item {
+        padding: 5px;
+    }
+
+    .quest-title {
+        font-size: 6px;
+        margin-bottom: 2px;
+    }
+
+    .objective-text {
+        font-size: 5px;
+        line-height: 1.2;
+    }
+
+    /* Inventory - oben rechts kompakt auf Mobile */
     .inventory-panel {
         position: fixed;
-        bottom: auto;
-        top: 50%;
+        top: 60px;
         left: auto;
         right: 10px;
-        transform: translateY(-50%);
         width: auto;
-        padding: 8px;
+        padding: 6px;
+        transform: none;
     }
 
     .inventory-panel.hidden {
@@ -183,79 +1193,101 @@
     }
 
     .inventory-grid {
-        grid-template-columns: 1fr;
-        grid-template-rows: repeat(5, 1fr);
-        gap: 6px;
-    }
-
-    .inventory-item-slot {
-        width: 48px;
-        height: 48px;
-    }
-
-    .inventory-item-label {
-        display: none;
-    }
-
-    /* Hint Panel */
-    .hint-panel {
-        max-height: 40vh;
-    }
-}
-
-/* Mobile Portrait (<=479px) */
-@media (max-width: 479px) {
-    /* Show rotation hint */
-    body::after {
-        content: "Drehe das Geraet fuer bessere Erfahrung";
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        background: var(--retro-yellow);
-        color: var(--retro-black);
-        text-align: center;
-        padding: 4px;
-        font-size: 8px;
-        font-family: var(--font-code);
-        z-index: 9999;
-        animation: pulse 2s infinite;
-    }
-
-    /* Ultra compact layout */
-    .dialogue-emoji-avatar {
-        display: none;
-    }
-
-    .dialogue-panel {
-        width: calc(100% - 20px);
-        top: 50%;
-        bottom: auto;
-        transform: translate(-50%, -50%);
-        padding: 12px;
-    }
-
-    .dialogue-button {
-        min-height: 48px;
-        min-width: 120px;
-        font-size: 11px;
-        padding: 14px 24px;
-    }
-
-    /* Inventory - right side vertical */
-    .inventory-panel {
-        right: 5px;
-        padding: 6px;
-    }
-
-    .inventory-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(4, 1fr);
         gap: 4px;
     }
 
     .inventory-item-slot {
         width: 40px;
         height: 40px;
+    }
+
+    .inventory-item-label {
+        display: none;
+    }
+
+    /* Hint Panel - kompakt für Landscape */
+    .hint-panel {
+        max-height: 50vh;
+        width: 65%;
+        max-width: 500px;
+        top: 60px;
+        transform: translateX(-50%);
+        bottom: auto;
+        padding: 12px;
+    }
+
+    .hint-content {
+        font-size: 8px;
+        line-height: 1.4;
+    }
+
+    .hint-title {
+        font-size: 9px;
+        margin-bottom: 8px;
+    }
+}
+
+/* Very Small Mobile Landscape (<=640px) - LANDSCAPE ONLY */
+@media (max-width: 640px) and (orientation: landscape) {
+
+    /* Ultra compact layout für kleine Handys */
+    .dialogue-emoji-avatar {
+        width: 24px;
+        height: 24px;
+        font-size: 14px;
+    }
+
+    .dialogue-panel {
+        width: 75%;
+        max-width: 520px;
+        top: 8px;
+        bottom: auto;
+        transform: translateX(-50%);
+        padding: 6px 8px;
+        max-height: 26vh;
+    }
+
+    .dialogue-text {
+        font-size: 8px;
+        line-height: 1.3;
+        max-height: 20vh;
+    }
+
+    .dialogue-button {
+        min-height: 32px;
+        min-width: 70px;
+        font-size: 7px;
+        padding: 6px 10px;
+    }
+
+    .dialogue-name {
+        font-size: 7px;
+    }
+
+    .close-dialogue-btn {
+        width: 22px;
+        height: 22px;
+        font-size: 12px;
+    }
+
+    /* Inventory - oben rechts kompakt, 4 Slots */
+    .inventory-panel {
+        top: 55px;
+        left: auto;
+        right: 10px;
+        padding: 5px;
+        bottom: auto;
+    }
+
+    .inventory-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 3px;
+    }
+
+    .inventory-item-slot {
+        width: 36px;
+        height: 36px;
     }
 
     .inventory-item-icon {
@@ -266,31 +1298,46 @@
         font-size: 16px;
     }
 
-    .quest-log-panel {
+    .questlog-panel {
         position: fixed;
-        bottom: 0;
+        top: 55px;
         left: 0;
-        right: 0;
-        width: 100%;
-        max-height: 30vh;
+        width: 120px;
+        max-height: auto;
+        overflow-y: visible;
+    }
+
+    .quest-item {
+        padding: 4px;
+    }
+
+    .quest-title {
+        font-size: 5px;
+        margin-bottom: 2px;
+    }
+
+    .objective-text {
+        font-size: 5px;
+        line-height: 1.2;
     }
 
     .right-sidebar {
-        width: calc(100% - 70px);
-        left: 5px;
-        right: auto;
+        width: 36%;
+        max-width: 240px;
+        right: 5px;
+        left: auto;
         bottom: 5px;
-        max-height: 45vh;
+        max-height: 70vh;
     }
 
     .code-panel {
-        min-height: 220px;
-        max-height: 45vh;
+        min-height: 240px;
+        max-height: 70vh;
     }
 
     .output-console {
         font-size: 8px;
-        max-height: 60px;
+        max-height: 44px;
     }
 
     .cm-editor {
@@ -311,16 +1358,24 @@
 @media (max-height: 500px) and (orientation: landscape) {
     /* Compact vertical spacing for landscape */
     .dialogue-panel {
-        top: 50%;
+        top: 6px;
         bottom: auto;
-        transform: translate(-50%, -50%);
-        padding: 10px 14px;
-        max-height: 80vh;
+        transform: translateX(-50%);
+        padding: 6px 8px;
+        max-height: 32vh;
+    }
+
+    .dialogue-text {
+        font-size: 8px;
+        line-height: 1.3;
+        max-height: 22vh;
     }
 
     .dialogue-button {
-        min-height: 40px;
-        padding: 10px 16px;
+        min-height: 30px;
+        min-width: 70px;
+        font-size: 7px;
+        padding: 6px 10px;
     }
 
     .code-editor-panel {
@@ -332,60 +1387,93 @@
     }
 
     .right-sidebar {
-        max-height: 45vh;
+        max-height: 65vh;
     }
 
     .code-panel {
-        max-height: 45vh;
-        min-height: 180px;
+        max-height: 65vh;
+        min-height: 220px;
     }
 
     .output-console {
-        max-height: 50px;
+        max-height: 40px;
     }
 
     .hint-panel {
         max-height: 35vh;
     }
 
-    /* Inventory compact on landscape */
+    /* Inventory compact on landscape - oben rechts */
     .inventory-panel {
+        top: 55px;
         right: 10px;
-        padding: 6px;
+        left: auto;
+        bottom: auto;
+        padding: 5px;
     }
 
     .inventory-item-slot {
-        width: 44px;
-        height: 44px;
+        width: 38px;
+        height: 38px;
     }
 }
 
-/* iPad landscape specific */
+/* iPad/Large Phone landscape specific */
 @media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
     .right-sidebar {
-        width: 45%;
-        max-width: 450px;
-        right: 15px;
-        bottom: 15px;
+        width: 34%;
+        max-width: 320px;
+        right: 10px;
+        left: auto;
+        bottom: 10px;
     }
 
     .inventory-panel {
-        bottom: 15px;
-        left: 50%;
-        right: auto;
-        transform: translateX(-50%);
+        top: 60px;
+        right: 10px;
+        left: auto;
+        bottom: auto;
     }
 
     .inventory-grid {
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(4, 1fr);
     }
 
+    /* Dialogue auch hier KOMPAKT oben */
     .dialogue-panel {
-        width: 500px;
-        max-width: 80%;
-        bottom: 150px;
-        top: auto;
+        width: 68%;
+        max-width: 580px;
+        top: 8px;
+        bottom: auto;
         transform: translateX(-50%);
+        padding: 8px 10px;
+        max-height: 26vh;
+    }
+
+    .dialogue-text {
+        font-size: 9px;
+        line-height: 1.4;
+        max-height: 25vh;
+        overflow-y: auto;
+    }
+
+    .dialogue-button {
+        min-height: 36px;
+        min-width: 80px;
+        font-size: 8px;
+        padding: 8px 12px;
+    }
+
+    .dialogue-emoji-avatar {
+        width: 28px;
+        height: 28px;
+        font-size: 16px;
+    }
+
+    .questlog-panel {
+        width: 130px;
+        max-height: auto;
+        overflow-y: visible;
     }
 }
 
@@ -419,5 +1507,94 @@
     .inventory-item-slot {
         min-width: 44px;
         min-height: 44px;
+    }
+}
+
+/* =========================================
+   PORTRAIT MODE WARNING (Mobile only)
+   ========================================= */
+.portrait-warning {
+    display: none;
+}
+
+@media (max-width: 1023px) and (orientation: portrait) {
+    /* Portrait-Sperre: Zeige Warnung, verstecke alles andere */
+    .portrait-warning {
+        display: flex !important;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 9999;
+
+        background-color: var(--retro-black);
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .portrait-warning.hidden {
+        display: flex !important;
+    }
+
+    .portrait-warning-content {
+        text-align: center;
+        max-width: 400px;
+
+        background-color: var(--bg-medium);
+        border: 6px solid var(--primary-brown);
+        padding: 40px 30px;
+
+        box-shadow:
+            inset 3px 3px 0 var(--bg-light),
+            inset -3px -3px 0 var(--dark-brown),
+            0 8px 0 rgba(0,0,0,0.6);
+    }
+
+    .portrait-icon {
+        font-size: 80px;
+        margin-bottom: 20px;
+        animation: bounce 1s infinite;
+    }
+
+    .portrait-arrow {
+        font-size: 60px;
+        color: var(--accent-orange);
+        margin-bottom: 20px;
+        animation: rotate 2s infinite;
+    }
+
+    .portrait-title {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 18px;
+        color: var(--text-dark);
+        margin-bottom: 20px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+
+    .portrait-message {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 10px;
+        color: var(--primary-brown);
+        line-height: 1.8;
+        text-transform: uppercase;
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-15px); }
+    }
+
+    @keyframes rotate {
+        0%, 100% { transform: rotate(0deg); }
+        25% { transform: rotate(-20deg); }
+        75% { transform: rotate(20deg); }
+    }
+
+    /* Verstecke UI-Layer im Portrait-Modus */
+    #ui-layer > *:not(.portrait-warning) {
+        display: none !important;
     }
 }

@@ -51,7 +51,7 @@ export class InventoryUI {
 
   /**
    * Render inventory items to the grid
-   * Always shows 5 slots (empty slots if needed)
+   * Always shows 4 slots (empty slots if needed)
    */
   render() {
     if (!this.gridContainer) return;
@@ -59,7 +59,7 @@ export class InventoryUI {
     // Clear existing items
     this.gridContainer.innerHTML = '';
 
-    const MAX_SLOTS = 5;
+    const MAX_SLOTS = 4;
 
     // Render filled slots
     for (let i = 0; i < MAX_SLOTS; i++) {
