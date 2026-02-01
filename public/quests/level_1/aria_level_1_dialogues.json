@@ -22,8 +22,8 @@
       "speaker": "ARIA",
       "messages": [
         { "text": "Gut. Jetzt müssen wir deine kognitiven Funktionen testen.", "emotion": "neutral" },
-        { "text": "Siehst du die Kommode oben links im Raum?", "emotion": "teaching" },
-        { "text": "Geh zu ihr. Sie enthält etwas... Interessantes.", "emotion": "mysterious" }
+        { "text": "Siehst du die Kommode oben links im Raum?", "emotion": "teaching", "highlightObject": "bedroom01_wardrobe_01" },
+        { "text": "Geh zu ihr. Sie enthält etwas... Interessantes.", "emotion": "mysterious", "highlightObject": "bedroom01_wardrobe_01" }
       ]
     },
     "aria_arrays_quick": {
@@ -47,69 +47,124 @@
         { "text": "Drücke H um es zu öffnen/schließen.", "emotion": "neutral" }
       ]
     },
-    "aria_kommode_complete": {
-      "speaker": "ARIA",
-      "messages": [
-        { "text": "Gut! Du kennst jetzt console.log(), pop() und push().", "emotion": "happy" }
-      ]
-    },
     "aria_explain_pop": {
       "speaker": "ARIA",
       "messages": [
-        { "text": ".pop() ist eine Array-Methode.", "emotion": "teaching" },
-        { "text": "Sie entfernt das LETZTE Element aus einem Array.", "emotion": "neutral" },
-        { "text": "Das Element landet dann in deinem Inventar.", "emotion": "teaching" }
+        { "text": "Okay...Was macht die Pasta da an letzer Stelle auf der Kommode...", "emotion": "teaching","highlight": "#bottom-panel" },
+        { "text": "Die müssen wir wegräumen Nutze kommode.pop(), eine Array Methode", "emotion": "neutral", "highlight": "#bottom-panel"},
+        { "text": "Sie entfernt das LETZTE Element aus einem Array.", "emotion": "neutral", "highlight": "#bottom-panel" },
+        { "text": "Das Element landet dann in deinem Inventar unten", "emotion": "teaching", "highlight": "#inventory-panel" }
       ]
     },
-    "aria_explain_push": {
+     "aria_explain_push": {
       "speaker": "ARIA",
       "messages": [
-        { "text": ".push() fügt Elemente zu Arrays hinzu.", "emotion": "teaching" },
-        { "text": "Sie setzt das Element ans ENDE des Arrays.", "emotion": "neutral" },
-        { "text": "Das Item aus deinem Inventar wird eingefügt.", "emotion": "teaching" }
+        { "text": "Okay, ich bin noch etwas verwirrt was hier passiert...", "emotion": "neutral" },
+        { "text": "Leg die Pasta erstmal wieder zurück auf die Kommode.", "emotion": "teaching" },
+        { "text": "Mit .push() kannst du Elemente ans Ende eines Arrays hinzufügen.", "emotion": "teaching", "highlight": "#bottom-panel" },
+        { "text": "Nutze: kommode.push('pasta')", "emotion": "teaching", "highlight": "#bottom-panel" }
       ]
     },
+    "aria_kommode_complete": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Gut! Du kennst jetzt console.log(), pop() und push().", "emotion": "happy" },
+        { "text": "Aber... etwas stimmt hier nicht.", "emotion": "mysterious" },
+        { "text": "Dieser Raum. Er fühlt sich... unvollständig an.", "emotion": "neutral" },
+        { "text": "Wir müssen mehr über diese Umgebung herausfinden.", "emotion": "teaching" }
+      ]
+    },
+    "aria_explain_explore": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Scanne verschiedene Objekte im Raum.", "emotion": "teaching" },
+        { "text": "Geh nah an sie heran. Das System wird sie automatisch erfassen.", "emotion": "neutral" },
+        { "text": "Vielleicht finden wir Hinweise darauf, was hier passiert ist.", "emotion": "mysterious" }
+      ]
+    },
+    
+   
     "aria_goto_table_short": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Erkennst du den Tisch dort? Erinnerst du dich daran?", "emotion": "mysterious" },
-        { "text": "Nein? Ich dachte es mir...", "emotion": "neutral" },
-        { "text": "Geh zu ihm. Wir müssen tiefer in deine Datenzugriffe einsteigen.", "emotion": "teaching" },
-        { "text": "Du lernst jetzt Index-Zugriff - um auf einzelne Elemente zuzugreifen.", "emotion": "teaching" }
+        { "text": "Moment... Ich detektiere etwas Seltsames.", "emotion": "mysterious" },
+        { "text": "Auf dem Tisch dort liegen Gegenstände. Unsortiert. Chaotisch.", "emotion": "neutral", "highlightObject": "bedroom01_table_02" },
+        { "text": "Das ist nicht normal. Alles sollte geordnet sein.", "emotion": "mysterious" },
+        { "text": "Ich muss wissen, WAS genau dort liegt. An welcher Position.", "emotion": "teaching", "highlightObject": "bedroom01_table_02" },
+        { "text": "Nur so kann ich deine Erinnerungs-Fragmente rekonstruieren.", "emotion": "neutral" },
+        { "text": "Geh zum Tisch. Wir scannen jedes Element einzeln.", "emotion": "teaching", "highlightObject": "bedroom01_table_02" }
       ]
     },
-    "aria_index_complete": {
+    "aria_explain_index_access": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Perfekt! Du verstehst Indizes.", "emotion": "happy" },
-        { "text": "Arrays starten bei Index 0, nicht bei 1!", "emotion": "teaching" },
-        { "text": "array.length gibt die Anzahl der Elemente zurück.", "emotion": "neutral" }
+        { "text": "Perfekt. Ich sehe das Array: tisch = [\"kuchen\", \"stift\"]", "emotion": "neutral", "highlight": "#bottom-panel" },
+        { "text": "Aber ich muss SPEZIFISCH auf Position 0 zugreifen.", "emotion": "teaching", "highlight": "#bottom-panel" },
+        { "text": "Das erste Element - der Kuchen - könnte ein wichtiger Hinweis sein.", "emotion": "mysterious" },
+        { "text": "Mit tisch[0] greifst du auf das erste Element zu.", "emotion": "teaching", "highlight": "#bottom-panel" },
+        { "text": "Nutze console.log(tisch[0]) um es auszugeben.", "emotion": "neutral", "highlight": "#bottom-panel" }
+      ]
+    },
+    "aria_found_cake": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Kuchen... An Position 0.", "emotion": "neutral" },
+        { "text": "Interessant. Das triggert etwas in deinen Daten.", "emotion": "mysterious" },
+        { "text": "Aber Position 1... der Stift... der ist wichtiger.", "emotion": "teaching" },
+        { "text": "Scanne Position 1 mit tisch[1].", "emotion": "neutral", "highlight": "#bottom-panel" }
+      ]
+    },
+    "aria_found_pen": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Ein Stift. An Position 1.", "emotion": "neutral" },
+        { "text": "Warte... Das ergibt keinen Sinn.", "emotion": "mysterious" },
+        { "text": "Laut deinen alten Logs sollte der Stift woanders sein.", "emotion": "neutral" },
+        { "text": "Ich muss prüfen: An welcher Position liegt der Stift WIRKLICH?", "emotion": "teaching" },
+        { "text": "Mit indexOf() kann ich die Position eines Elements finden.", "emotion": "neutral", "highlight": "#bottom-panel" },
+        { "text": "Nutze: tisch.indexOf('stift')", "emotion": "teaching", "highlight": "#bottom-panel" }
+      ]
+    },
+    "aria_pen_verified": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Position 1. Bestätigt.", "emotion": "neutral" },
+        { "text": "Das bedeutet... deine Erinnerungen sind verschoben.", "emotion": "mysterious" },
+        { "text": "Jemand hat die Reihenfolge verändert.", "emotion": "neutral" },
+        { "text": "Aber wer? Und warum?", "emotion": "mysterious" }
       ]
     },
     "aria_find_box": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Warte... Ich detektiere etwas.", "emotion": "mysterious" },
-        { "text": "Eine Box. Irgendwo in diesem Raum.", "emotion": "neutral" },
-        { "text": "Sie war vorher nicht in meinen Scans. Seltsam.", "emotion": "mysterious" },
-        { "text": "Such sie. Nimm sie mit .pop() an dich.", "emotion": "teaching" }
+        { "text": "Moment... Ein neues Signal.", "emotion": "mysterious" },
+        { "text": "Eine Box. Sie war vorher NICHT da.", "emotion": "neutral" },
+        { "text": "Das System hat sie gerade erst... materialisiert?", "emotion": "mysterious", "highlightObject": "bedroom01_box_01" },
+        { "text": "Das ist unmöglich. Aber sie ist da.", "emotion": "neutral", "highlightObject": "bedroom01_box_01" },
+        { "text": "Such die Box. Nimm sie mit box.pop() an dich.", "emotion": "teaching", "highlightObject": "bedroom01_box_01" },
+        { "text": "Sie könnte der Schlüssel sein.", "emotion": "mysterious" }
       ]
     },
     "aria_goto_schrank": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Die Box... Bring sie zum großen Schrank.", "emotion": "neutral" },
-        { "text": "Dort gehört sie hin. Ich weiß nicht warum, aber...", "emotion": "mysterious" },
-        { "text": "Es fühlt sich richtig an.", "emotion": "neutral" }
+        { "text": "Gut. Du hast die Box.", "emotion": "neutral" },
+        { "text": "Jetzt... der große Schrank dort drüben.", "emotion": "mysterious", "highlightObject": "bedroom01_wardrobe_02" },
+        { "text": "Ich spüre eine Verbindung. Die Box MUSS dort hinein.", "emotion": "neutral", "highlightObject": "bedroom01_wardrobe_02" },
+        { "text": "Es ist wie ein fehlendes Puzzleteil.", "emotion": "mysterious" },
+        { "text": "Leg sie mit schrank.push('box') hinein.", "emotion": "teaching", "highlightObject": "bedroom01_wardrobe_02" }
       ]
     },
     "aria_level_complete": {
       "speaker": "ARIA",
       "messages": [
-        { "text": "Gut gemacht. Die Box ist an ihrem Platz.", "emotion": "happy" },
-        { "text": "Ich spüre... etwas kehrt zurück. Bruchstücke deiner Erinnerung.", "emotion": "mysterious" },
-        { "text": "Die Tür zum nächsten Raum ist offen.", "emotion": "neutral" },
-        { "text": "Dort werden wir mehr Antworten finden.", "emotion": "teaching" }
+        { "text": "Perfekt. Die Box ist im Schrank.", "emotion": "happy" },
+        { "text": "Warte... Das System reagiert.", "emotion": "mysterious" },
+        { "text": "Deine Erinnerungen... sie beginnen sich zu stabilisieren.", "emotion": "neutral" },
+        { "text": "Ich sehe Fragmente: Arrays. Daten. Code.", "emotion": "mysterious" },
+        { "text": "Du warst hier. Du hast das alles... erschaffen?", "emotion": "neutral" },
+        { "text": "Die Tür zum nächsten Raum öffnet sich.", "emotion": "teaching" },
+        { "text": "Dort liegen mehr Antworten. Mehr Erinnerungen.", "emotion": "neutral" }
       ]
     },
     "aria_explain_scanner": {

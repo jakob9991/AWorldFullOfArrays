@@ -4,12 +4,24 @@
       "speaker": "ARIA",
       "messages": [
         {
-          "text": "Guten Morgen! Level 2 erreicht.",
-          "emotion": "happy"
+          "text": "Die Tür... sie öffnet sich.",
+          "emotion": "mysterious"
         },
         {
-          "text": "Zeit für Frühstück in der Küche.",
+          "text": "Dahinter: Die Küche.",
           "emotion": "neutral"
+        },
+        {
+          "text": "Warte... Ich detektiere etwas. Starke Erinnerungs-Residuen.",
+          "emotion": "mysterious"
+        },
+        {
+          "text": "Du hast hier viel Zeit verbracht. Jeden Morgen.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Mit... jemandem?",
+          "emotion": "mysterious"
         }
       ]
     },
@@ -17,11 +29,23 @@
       "speaker": "ARIA",
       "messages": [
         {
-          "text": "Oh nein... Vom gestrigen Abend steht noch alles herum.",
+          "text": "Aber die Küche ist... chaotisch.",
           "emotion": "concerned"
         },
         {
-          "text": "Wir müssen aufräumen bevor wir frühstücken können.",
+          "text": "Gegenstände stehen an falschen Positionen.",
+          "emotion": "neutral"
+        },
+        {
+          "text": "Genau wie im Schlafzimmer - die Reihenfolge stimmt nicht.",
+          "emotion": "mysterious"
+        },
+        {
+          "text": "Ich muss jedes Element EXAKT scannen.",
+          "emotion": "teaching"
+        },
+        {
+          "text": "Nur so kann ich deine Erinnerungen hier rekonstruieren.",
           "emotion": "neutral"
         }
       ]
@@ -43,15 +67,24 @@
       "speaker": "ARIA",
       "messages": [
         {
-          "text": "Neue Methode: indexOf()",
-          "emotion": "teaching"
+          "text": "Moment... Ich brauche eine neue Methode.",
+          "emotion": "mysterious"
         },
         {
-          "text": "Sie gibt die Position eines Elements im Array zurück.",
+          "text": "indexOf() - Sie findet die EXAKTE Position eines Elements.",
+          "emotion": "teaching",
+          "highlight": "#cheatsheet-panel"
+        },
+        {
+          "text": "Nicht nur ob es existiert - sondern WO genau.",
           "emotion": "neutral"
         },
         {
-          "text": "Wenn das Element nicht gefunden wird: -1",
+          "text": "Das ist kritisch für die Erinnerungs-Rekonstruktion.",
+          "emotion": "mysterious"
+        },
+        {
+          "text": "Wenn ein Element nicht gefunden wird, gibt es -1 zurück.",
           "emotion": "teaching"
         }
       ]

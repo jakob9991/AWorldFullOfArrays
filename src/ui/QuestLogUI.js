@@ -186,6 +186,9 @@ export class QuestLogUI{
             // On mobile: Only show the current active quest
             const activeQuest = this.questLog.find(quest => !quest.finished);
             questsToRender = activeQuest ? [activeQuest] : [];
+        } else {
+            // On desktop: Show only active/in-progress quests (not finished)
+            questsToRender = this.questLog.filter(quest => !quest.finished);
         }
 
         // Render quests

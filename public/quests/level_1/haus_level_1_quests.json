@@ -129,9 +129,15 @@
     {
       "id": "quest_02_explore",
       "name": "Erkunde den Raum",
-      "description": "Scanne 4 verschiedene Objekte.",
+      "description": "Scanne verschiedene Objekte.",
       "triggerObjectId": null,
       "phases": [
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_explain_explore",
+          "objective": "Höre ARIA zu",
+          "autoComplete": true
+        },
         {
           "type": "scan_objects",
           "objective": "Scanne 4 verschiedene Objekte",
@@ -143,8 +149,8 @@
     },
     {
       "id": "quest_03_tisch_index",
-      "name": "Index-Zugriff",
-      "description": "Lerne auf Array-Elemente zuzugreifen.",
+      "name": "Erinnerungs-Scan",
+      "description": "Scanne die Gegenstände auf dem Tisch.",
       "triggerObjectId": "bedroom01_table_02",
       "phases": [
         {
@@ -158,68 +164,83 @@
           "objective": "Gehe zum Tisch"
         },
         {
+          "type": "dialogue",
+          "dialogueId": "aria_explain_index_access",
+          "autoComplete": true
+        },
+        {
           "type": "code_challenge",
           "challengeType": "full-code",
           "objectId": "bedroom01_table_02",
-          "objective": "Erstes Element: console.log(tisch[0])",
-          "codeTemplate": "// Greife auf das erste Element zu\n\n",
+          "objective": "Scanne Position 0: console.log(tisch[0])",
+          "codeTemplate": "// Scanne das erste Element (Position 0)\n\n",
           "expectedOutput": "kuchen",
           "hints": {
             "level1": {
-              "text": "Das erste Element liegt bei Index 0.",
-              "revealAfter": 10000,
+              "text": "Du kennst console.log() schon. Nutze es mit tisch[0].",
+              "revealAfter": 15000,
               "type": "conceptual"
             },
             "level2": {
-              "text": "Schreibe: console.log(tisch[0])",
-              "revealAfter": 20000,
-              "type": "syntax"
-            }
-          }
-        },
-        {
-          "type": "code_challenge",
-          "challengeType": "full-code",
-          "objectId": "bedroom01_table_02",
-          "objective": "Array-Länge: console.log(tisch.length)",
-          "codeTemplate": "// Wie viele Elemente hat das Array?\n\n",
-          "expectedOutput": "2",
-          "hints": {
-            "level1": {
-              "text": ".length gibt die Anzahl zurück.",
-              "revealAfter": 10000,
-              "type": "conceptual"
-            },
-            "level2": {
-              "text": "Schreibe: console.log(tisch.length)",
-              "revealAfter": 20000,
-              "type": "syntax"
-            }
-          }
-        },
-        {
-          "type": "code_challenge",
-          "challengeType": "full-code",
-          "objectId": "bedroom01_table_02",
-          "objective": "Letztes Element: console.log(tisch[tisch.length-1])",
-          "codeTemplate": "// Gib das letzte Element aus\n\n",
-          "expectedOutput": "stift",
-          "hints": {
-            "level1": {
-              "text": "Das letzte Element ist bei Index (length - 1).",
-              "revealAfter": 10000,
-              "type": "conceptual"
-            },
-            "level2": {
-              "text": "Schreibe: console.log(tisch[tisch.length - 1])",
-              "revealAfter": 20000,
+              "text": "Kombiniere: console.log(tisch[0])",
+              "revealAfter": 30000,
               "type": "syntax"
             }
           }
         },
         {
           "type": "dialogue",
-          "dialogueId": "aria_index_complete",
+          "dialogueId": "aria_found_cake",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "challengeType": "full-code",
+          "objectId": "bedroom01_table_02",
+          "objective": "Scanne Position 1",
+          "codeTemplate": "// Scanne das zweite Element (Position 1)\n\n",
+          "expectedOutput": "stift",
+          "hints": {
+            "level1": {
+              "text": "Genau wie vorher, nur mit Index 1 statt 0.",
+              "revealAfter": 15000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "console.log(tisch[1])",
+              "revealAfter": 30000,
+              "type": "syntax"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_found_pen",
+          "autoComplete": true
+        },
+        {
+          "type": "code_challenge",
+          "challengeType": "full-code",
+          "objectId": "bedroom01_table_02",
+          "objective": "Finde die Position des Stifts",
+          "codeTemplate": "// Finde die Position des Stifts\n\n",
+          "expectedOutput": "1",
+          "hints": {
+            "level1": {
+              "text": "indexOf('item') findet die Position eines Elements.",
+              "revealAfter": 15000,
+              "type": "conceptual"
+            },
+            "level2": {
+              "text": "console.log(tisch.indexOf('stift'))",
+              "revealAfter": 30000,
+              "type": "syntax"
+            }
+          }
+        },
+        {
+          "type": "dialogue",
+          "dialogueId": "aria_pen_verified",
           "autoComplete": true
         }
       ],
@@ -244,7 +265,7 @@
         },
         {
           "type": "array_manipulation",
-          "objective": "Nimm die Box: box.pop()",
+          "objective": "Nimm die Box an dich",
           "objectId": "bedroom01_box_01",
           "targetContainer": "box",
           "targetItem": "box",
@@ -285,7 +306,7 @@
         },
         {
           "type": "array_manipulation",
-          "objective": "Platziere die Box: schrank.push('box')",
+          "objective": "Füge die Box zum Schrank hinzu",
           "objectId": "bedroom01_wardrobe_02",
           "targetContainer": "schrank",
           "targetItem": "box",

@@ -1,5 +1,6 @@
 import { slideIn, slideOut } from '../../../../ui/motion.js';
 import { showSpotlight, hideSpotlight } from '../../../../ui/UIHighlighting.js';
+import { highlightObject, clearObjectHighlight } from '../../quests/render/questHighlighting.js';
 
 export default class DialogueManager {
   constructor() {
@@ -173,6 +174,11 @@ export default class DialogueManager {
       showSpotlight(msgData.highlight, { pulse: true });
     }
 
+    // Object Highlighting (wenn vorhanden)
+    if (msgData.highlightObject) {
+      highlightObject(msgData.highlightObject);
+    }
+
     // Typewriter starten
     this.startTypewriter(this.currentFullText);
   }
@@ -257,6 +263,8 @@ export default class DialogueManager {
 
     // Hide any active UI highlighting before moving to next message
     hideSpotlight();
+    // Hide any active object highlighting
+    clearObjectHighlight();
 
     if (this.currentMessageIndex < this.currentDialogue.messages.length - 1) {
       this.currentMessageIndex++;
@@ -285,6 +293,8 @@ export default class DialogueManager {
 
     // Hide any active UI highlighting when dialogue ends
     hideSpotlight();
+    // Hide any active object highlighting
+    clearObjectHighlight();
 
     // Reset state
     this.isShowing = false;

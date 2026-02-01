@@ -1308,10 +1308,22 @@ export default class QuestManager {
   goToPreviousPhase() {
     if (!this.currentQuest) return;
 
-    // Bei Phase 0 nicht zurückgehen (Button sollte disabled sein)
+    // Bei Phase 0: Versuche zur vorherigen Quest zurückzugehen
     if (this.currentPhaseIndex <= 0) {
-      console.log('[QuestManager] Already at phase 0, cannot go back');
-      return;
+      const currentIndex = this.quests.findIndex(q => q.id === this.currentQuest.id);
+      if (currentIndex > 0) {
+        // Es gibt eine vorherige Quest - gehe dorthin
+        this.stepBackToPreviousQuest();
+        return;
+      } else if (this.levelIndex > 1) {
+        // Erste Quest des Levels - gehe zum vorherigen Level
+        this.goToPreviousLevel();
+        return;
+      } else {
+        // Level 1, erste Quest, Phase 0 - kann nicht weiter zurück
+        console.log('[QuestManager] Already at first quest of first level, cannot go back');
+        return;
+      }
     }
 
     // Cleanup pending timers/handlers from current phase
@@ -1448,7 +1460,16 @@ export default class QuestManager {
    */
   canGoBack() {
     if (!this.currentQuest) return false;
-    return this.currentPhaseIndex > 0;
+
+    // Kann zurück wenn nicht bei Phase 0
+    if (this.currentPhaseIndex > 0) return true;
+
+    // Wenn bei Phase 0: Kann zurück wenn es eine vorherige Quest gibt
+    const currentIndex = this.quests.findIndex(q => q.id === this.currentQuest.id);
+    if (currentIndex > 0) return true;
+
+    // Wenn bei erster Quest des Levels: Kann zurück wenn es ein vorheriges Level gibt
+    return this.levelIndex > 1;
   }
 
   /**
@@ -1647,8 +1668,9 @@ export default class QuestManager {
    */
   onLevelCompleted() {
 
-    // Lösche Quest-Fortschritt für dieses Level (es ist ja abgeschlossen)
-    this.clearQuestProgress();
+    // WICHTIG: Progress NICHT löschen, damit man mit den Pfeilen zurückgehen kann
+    // Speichere den finalen Zustand stattdessen
+    this.saveQuestProgress();
 
     // Erhöhe Level
     this.levelIndex++;
@@ -1691,6 +1713,78 @@ export default class QuestManager {
 
     // Zeige Level-Up Nachricht
     this.showLevelUpMessage();
+  }
+
+  /**
+   * Geht zurück zum vorherigen Level
+   */
+  async goToPreviousLevel() {
+    if (this.levelIndex <= 1) {
+      console.warn('[QuestManager] Already at first level, cannot go back');
+      return;
+    }
+
+    console.log('[QuestManager] Going back to previous level');
+
+    // Speichere aktuellen Progress
+    this.saveQuestProgress();
+
+    // Gehe zum vorherigen Level
+    this.levelIndex--;
+    this.saveProgress();
+
+    // Questlog leeren
+    if (state.uiQuestLog?.questLog?.length) {
+      const idsToRemove = state.uiQuestLog.questLog.map(q => q.id);
+      idsToRemove.forEach(id => state.uiQuestLog.removeQuest?.(id));
+    }
+
+    // Reset current state
+    this.completedQuests = [];
+    this.currentQuest = null;
+    this.currentPhaseIndex = -1;
+    this.quests = null;
+    this.questTriggers.clear();
+
+    // Lade Dialogues und Quests für vorheriges Level
+    const mapId = this.mapId;
+    if (state.dialogueManager && mapId) {
+      try {
+        await state.dialogueManager.loadDialogues(this.levelIndex);
+        await this.loadQuests(mapId);
+
+        // Lade gespeicherten Progress des vorherigen Levels
+        const savedProgress = this.loadQuestProgress();
+        if (savedProgress) {
+          // Restore progress
+          this.completedQuests = savedProgress.completedQuests || [];
+          this.maxPhaseReached = savedProgress.maxPhaseReached || 0;
+          this.maxQuestReached = savedProgress.maxQuestReached || null;
+
+          // Finde und starte die gespeicherte Quest
+          if (savedProgress.questId) {
+            const quest = this.quests.find(q => q.id === savedProgress.questId);
+            if (quest) {
+              this.currentQuest = quest;
+              this.currentPhaseIndex = savedProgress.phaseIndex >= 0 ? savedProgress.phaseIndex : 0;
+
+              // Restore snapshot für diese Phase
+              this.stepStateManager.restoreSnapshot(quest.id, this.currentPhaseIndex);
+
+              // Execute phase
+              this.executeCurrentPhase();
+
+              // Update UI
+              if (state.uiControls) {
+                state.uiControls.updateStepNavButtons();
+              }
+            }
+          }
+        }
+      } catch (error) {
+        console.error('[QuestManager] Failed to load previous level:', error);
+      }
+    }
   }
 
   /**

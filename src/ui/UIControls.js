@@ -754,9 +754,13 @@ export class UIControls {
   handleStepBack() {
     if (state.questManager && typeof state.questManager.goToPreviousPhase === 'function') {
       state.dialogueManager?.cancel?.();
-      state.questManager.goToPreviousPhase();
-      state.sceneTransition?.start?.('curtains', 0.01, 120);
-      this.updateStepNavButtons();
+
+      // Small delay to let dialogue close animation finish before opening new dialogue
+      setTimeout(() => {
+        state.questManager.goToPreviousPhase();
+        state.sceneTransition?.start?.('curtains', 0.01, 120);
+        this.updateStepNavButtons();
+      }, 300); // Match slideOut animation duration
     }
   }
 
@@ -766,9 +770,13 @@ export class UIControls {
   handleStepForward() {
     if (state.questManager && typeof state.questManager.goToNextPhase === 'function') {
       state.dialogueManager?.cancel?.();
-      state.questManager.goToNextPhase();
-      state.sceneTransition?.start?.('curtains', 0.01, 120);
-      this.updateStepNavButtons();
+
+      // Small delay to let dialogue close animation finish before opening new dialogue
+      setTimeout(() => {
+        state.questManager.goToNextPhase();
+        state.sceneTransition?.start?.('curtains', 0.01, 120);
+        this.updateStepNavButtons();
+      }, 300); // Match slideOut animation duration
     }
   }
 

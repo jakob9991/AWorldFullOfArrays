@@ -6,20 +6,25 @@ import { state } from '../../../core/state/state.js';
  */
 
 export function drawQuestHighlights(camera) {
-  if (!state.questManager || !state.questManager.currentQuest) return;
-
-  const currentPhase = state.questManager.getCurrentPhase();
-  if (!currentPhase) return;
-
   let targetObjectId = null;
 
-  // Bestimme welches Objekt highlighted werden soll
-  if (currentPhase.type === 'wait_for_interaction') {
-    targetObjectId = currentPhase.objectId;
-  } else if (currentPhase.type === 'wait_for_scan') {
-    targetObjectId = currentPhase.objectId;
-  } else if (currentPhase.type === 'collect_item') {
-    targetObjectId = currentPhase.objectId;
+  // 1. Priorität: Manuelles Dialogue-Highlighting
+  if (state.dialogueHighlightedObject) {
+    targetObjectId = state.dialogueHighlightedObject;
+  }
+  // 2. Priorität: Quest-basiertes Highlighting
+  else if (state.questManager && state.questManager.currentQuest) {
+    const currentPhase = state.questManager.getCurrentPhase();
+    if (currentPhase) {
+      // Bestimme welches Objekt highlighted werden soll
+      if (currentPhase.type === 'wait_for_interaction') {
+        targetObjectId = currentPhase.objectId;
+      } else if (currentPhase.type === 'wait_for_scan') {
+        targetObjectId = currentPhase.objectId;
+      } else if (currentPhase.type === 'collect_item') {
+        targetObjectId = currentPhase.objectId;
+      }
+    }
   }
 
   if (!targetObjectId) return;
@@ -105,4 +110,28 @@ function drawQuestMarker(x, y, pulse) {
   state.ctx.strokeText('!', x, y);
 
   state.ctx.restore();
+}
+
+/**
+ * Manuelles Object-Highlighting (für Dialogues)
+ */
+export function highlightObject(objectId) {
+  if (!objectId) {
+    console.warn('[ObjectHighlighting] No objectId provided');
+    return false;
+  }
+
+  // Prüfe ob Objekt existiert
+  const targetObject = state.interactiveObjects?.find(obj => obj.objectId === objectId);
+  if (!targetObject) {
+    console.warn('[ObjectHighlighting] Object not found:', objectId);
+    return false;
+  }
+
+  state.dialogueHighlightedObject = objectId;
+  return true;
+}
+
+export function clearObjectHighlight() {
+  state.dialogueHighlightedObject = null;
 }
