@@ -203,7 +203,7 @@
     content: attr(data-tooltip);
     position: absolute;
     left: 50%;
-    bottom: 110%;
+    top: 110%;
     transform: translateX(-50%);
     background-color: var(--text-dark);
     color: var(--bg-light);

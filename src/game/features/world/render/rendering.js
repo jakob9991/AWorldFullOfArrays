@@ -18,7 +18,6 @@ export function renderLayers(camera) {
   // 1. Render standalone "grass" layer first (base layer)
   const grassLayer = state.mapData.layers.find(layer => layer.name === 'grass' && layer.type === 'tilelayer');
   if (grassLayer && grassLayer.data) {
-    console.log('[Rendering] Rendering grass layer with', grassLayer.data.length, 'tiles');
     drawTileLayer(grassLayer, tileW, tileH, camera);
   } else {
     console.warn('[Rendering] Grass layer not found or has no data');

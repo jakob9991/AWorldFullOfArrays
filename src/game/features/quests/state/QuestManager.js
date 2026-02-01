@@ -228,9 +228,29 @@ export default class QuestManager {
   // Extrahiert alle Objectives aus einer Quest
   extractObjectivesFromQuest(quest) {
     const objectives = [];
+    const resolveObjectiveText = (value) => {
+      if (typeof this.resolvePlatformValue === 'function') {
+        return this.resolvePlatformValue(value);
+      }
+      if (!value) return null;
+      if (typeof value === 'string') return value;
+      if (typeof value === 'object') {
+        const isMobile = typeof window !== 'undefined' &&
+          ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth <= 1023);
+        const primary = isMobile ? value.mobile : value.desktop;
+        if (typeof primary === 'string' && primary.trim().length > 0) return primary;
+        if (typeof value.default === 'string' && value.default.trim().length > 0) return value.default;
+        const fallback = isMobile ? value.desktop : value.mobile;
+        if (typeof fallback === 'string' && fallback.trim().length > 0) return fallback;
+      }
+      return null;
+    };
     quest.phases.forEach(phase => {
       if (phase.objective) {
-        objectives.push(phase.objective);
+        const objectiveText = resolveObjectiveText(phase.objective);
+        if (typeof objectiveText === 'string' && objectiveText.trim().length > 0) {
+          objectives.push(objectiveText);
+        }
         return;
       }
       if (phase.type === 'dialogue') {
@@ -242,6 +262,56 @@ export default class QuestManager {
 
   isObjectivePhase(phase) {
     return Boolean(phase?.objective) || phase?.type === 'dialogue';
+  }
+
+  isMobilePlatform() {
+    if (typeof window === 'undefined') return false;
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+      return true;
+    }
+    return window.innerWidth <= 1023;
+  }
+
+  resolvePlatformValue(value) {
+    if (!value) return null;
+    if (typeof value === 'string') return value;
+    if (typeof value === 'object') {
+      const isMobile = this.isMobilePlatform();
+      const primary = isMobile ? value.mobile : value.desktop;
+      if (typeof primary === 'string' && primary.trim().length > 0) {
+        return primary;
+      }
+      if (typeof value.default === 'string' && value.default.trim().length > 0) {
+        return value.default;
+      }
+      const fallback = isMobile ? value.desktop : value.mobile;
+      if (typeof fallback === 'string' && fallback.trim().length > 0) {
+        return fallback;
+      }
+    }
+    return null;
+  }
+
+  resolveDialogueId(dialogueId) {
+    const resolved = this.resolvePlatformValue(dialogueId);
+    return typeof resolved === 'string' ? resolved : null;
+  }
+
+  showDialogue(dialogueId, onComplete = null) {
+    const resolvedId = this.resolveDialogueId(dialogueId);
+    if (!resolvedId || !state.dialogueManager) {
+      return false;
+    }
+    state.dialogueManager.show(resolvedId, onComplete);
+    return true;
+  }
+
+  shouldAutoCloseDialogueOnExecute() {
+    const phase = this.currentQuest?.phases?.[this.currentPhaseIndex];
+    if (!phase) return false;
+    if (phase.closeDialogueOnExecute === true) return true;
+    if (phase.type === 'code_challenge') return true;
+    return false;
   }
 
   // Startet Quest basierend auf Objekt-Interaktion
@@ -344,18 +414,22 @@ export default class QuestManager {
     }
 
     if (state.dialogueManager) {
-      state.dialogueManager.show(phase.dialogueId, () => {
+      const shown = this.showDialogue(phase.dialogueId, () => {
         // Auto-complete dialogue phase when dialogue ends
         if (phase.autoComplete !== false) {
           this.completeCurrentPhase();
-
         }
       });
-    } else {
-      console.warn('[QuestManager] DialogueManager not available');
-      // Fallback: auto-complete
-      this.completeCurrentPhase();
+      if (!shown) {
+        console.warn('[QuestManager] Dialogue id unresolved for current platform', phase.dialogueId);
+        this.completeCurrentPhase();
+      }
+      return;
     }
+
+    console.warn('[QuestManager] DialogueManager not available');
+    // Fallback: auto-complete
+    this.completeCurrentPhase();
   }
 
   executeCodeChallengePhase(phase) {
@@ -366,7 +440,11 @@ export default class QuestManager {
 
     // Show teaching moment dialogue if present
     if (phase.teachingMoment && phase.teachingMoment.dialogueId && state.dialogueManager) {
-      state.dialogueManager.show(phase.teachingMoment.dialogueId);
+      this.showDialogue(phase.teachingMoment.dialogueId);
+    }
+
+    if (phase.highlightExecuteButton) {
+      showSpotlight('#execute-button', { pulse: true });
     }
 
     if (state.codeEditor && state.furnitureCodeManager) {
@@ -411,6 +489,9 @@ export default class QuestManager {
           if (state.codeContext && phase.tempVariables) {
             state.codeContext.clearTempVariables();
             updateArrayPanelIfNeeded(true);
+          }
+          if (phase.highlightExecuteButton) {
+            hideSpotlight();
           }
       // Save quest code to the target furniture and keep it in the editor
       if (targetFurnitureId && state.codeEditor) {
@@ -527,20 +608,17 @@ export default class QuestManager {
 
     // Show hint dialogue if available
     if (phase.hintDialogueId && state.dialogueManager) {
-      state.dialogueManager.show(phase.hintDialogueId);
+      this.showDialogue(phase.hintDialogueId);
     }
   }
 
   executeObservePhase(phase) {
     // Observe-Phase: Zeige nur Dialogue, keine Aktion erforderlich
 
-    if (phase.dialogueId && state.dialogueManager) {
-      state.dialogueManager.show(phase.dialogueId, () => {
-    
-        this.completeCurrentPhase();
-      });
-    } else {
-    
+    const shown = this.showDialogue(phase.dialogueId, () => {
+      this.completeCurrentPhase();
+    });
+    if (!shown) {
       this.completeCurrentPhase();
     }
   }
@@ -550,7 +628,7 @@ export default class QuestManager {
 
     // Zeige optional einen Hinweis-Dialog
     if (phase.hintDialogueId && state.dialogueManager) {
-      state.dialogueManager.show(phase.hintDialogueId);
+      this.showDialogue(phase.hintDialogueId);
     }
 
     // Phase wird durch onInteractWithObject() abgeschlossen
@@ -586,7 +664,7 @@ export default class QuestManager {
 
     // Zeige optional einen Hinweis-Dialog
     if (phase.hintDialogueId && state.dialogueManager) {
-      state.dialogueManager.show(phase.hintDialogueId);
+      this.showDialogue(phase.hintDialogueId);
     }
 
     // Phase wird durch onPlaceItem() abgeschlossen
@@ -600,7 +678,7 @@ export default class QuestManager {
 
     // Zeige Hint-Dialog falls vorhanden
     if (phase.hintDialogueId && state.dialogueManager) {
-      state.dialogueManager.show(phase.hintDialogueId);
+      this.showDialogue(phase.hintDialogueId);
     }
 
     // UI Update: Initialisiere Counter
@@ -630,7 +708,7 @@ export default class QuestManager {
 
     // Zeige Hint-Dialog falls vorhanden
     if (phase.hintDialogueId && state.dialogueManager) {
-      state.dialogueManager.show(phase.hintDialogueId);
+      this.showDialogue(phase.hintDialogueId);
     }
 
     // Phase wird durch onObjectScanned() abgeschlossen wenn das richtige Objekt gescannt wird
@@ -678,12 +756,12 @@ export default class QuestManager {
 
     // Show teaching moment dialogue if present
     if (phase.teachingMoment && phase.teachingMoment.dialogueId && state.dialogueManager) {
-      state.dialogueManager.show(phase.teachingMoment.dialogueId);
+      this.showDialogue(phase.teachingMoment.dialogueId);
     }
 
     // Show hint dialog if present
     if (phase.hintDialogueId && state.dialogueManager) {
-      state.dialogueManager.show(phase.hintDialogueId);
+      this.showDialogue(phase.hintDialogueId);
     }
 
     // Phase wird durch onArrayChange() abgeschlossen wenn die richtige Operation erkannt wird
@@ -720,16 +798,15 @@ export default class QuestManager {
     }
 
     // Zeige Dialog falls vorhanden
-    if (phase.dialogueId && state.dialogueManager) {
-      state.dialogueManager.show(phase.dialogueId, () => {
-        // Nach Dialog: Spotlight schließen und Phase beenden
-        hideSpotlight();
-        if (phase.autoComplete !== false) {
-          this.completeCurrentPhase();
-        }
-      });
-    } else {
-      // Ohne Dialog: Nach kurzer Verzögerung automatisch weiter
+    const dialogueShown = this.showDialogue(phase.dialogueId, () => {
+      // Nach Dialog: Spotlight schlie??en und Phase beenden
+      hideSpotlight();
+      if (phase.autoComplete !== false) {
+        this.completeCurrentPhase();
+      }
+    });
+    if (!dialogueShown) {
+      // Ohne Dialog: Nach kurzer Verz??gerung automatisch weiter
       const delay = phase.delay || 2000;
       const timer = setTimeout(() => {
         hideSpotlight();
@@ -740,7 +817,7 @@ export default class QuestManager {
   }
 
   /**
-   * Open Panel Phase: Öffnet ein bestimmtes UI-Panel
+   * Open Panel Phase: Ã–ffnet ein bestimmtes UI-Panel
    * @param {Object} phase - Phase-Konfiguration
    * @param {string} phase.panel - Panel-ID: "terminal", "questlog", "inventory"
    * @param {string} [phase.dialogueId] - Optional: Dialog der danach angezeigt wird
@@ -786,16 +863,16 @@ export default class QuestManager {
     }
 
     // Dialog anzeigen falls vorhanden
-    if (phase.dialogueId && state.dialogueManager) {
-      state.dialogueManager.show(phase.dialogueId, () => {
-        if (shouldHighlight) {
-          hideSpotlight();
-        }
-        if (phase.autoComplete !== false) {
-          this.completeCurrentPhase();
-        }
-      });
-    } else {
+    const dialogueShown = this.showDialogue(phase.dialogueId, () => {
+      if (shouldHighlight) {
+        hideSpotlight();
+      }
+      if (phase.autoComplete !== false) {
+        this.completeCurrentPhase();
+      }
+    });
+
+    if (!dialogueShown) {
       // Kleine Verzögerung damit das Panel Zeit hat sich zu öffnen bevor die nächste Phase startet
       setTimeout(() => {
         this.completeCurrentPhase();
@@ -812,13 +889,13 @@ export default class QuestManager {
    */
   executeKeyboardPromptPhase(phase) {
     // Zeige Dialog mit Tastatur-Hinweis
-    if (phase.dialogueId && state.dialogueManager) {
-      state.dialogueManager.show(phase.dialogueId, () => {
-        if (phase.autoComplete !== false) {
-          this.completeCurrentPhase();
-        }
-      });
-    } else {
+    const dialogueShown = this.showDialogue(phase.dialogueId, () => {
+      if (phase.autoComplete !== false) {
+        this.completeCurrentPhase();
+      }
+    });
+
+    if (!dialogueShown) {
       // Fallback: Einfach weiter zur nächsten Phase
       this.completeCurrentPhase();
     }
@@ -861,8 +938,10 @@ export default class QuestManager {
 
     // Show dialogue if present
     if (phase.dialogueId && state.dialogueManager) {
-      state.dialogueManager.show(phase.dialogueId);
+      this.showDialogue(phase.dialogueId);
     }
+
+    const closeDialogueOnAction = phase.closeDialogueOnAction === true;
 
     // Setup click handler
     const clickHandler = () => {
@@ -871,6 +950,10 @@ export default class QuestManager {
         if (!panel || panel.classList.contains('hidden')) {
           return;
         }
+      }
+
+      if (closeDialogueOnAction && state.dialogueManager?.isShowing) {
+        state.dialogueManager.cancel?.();
       }
 
       button.removeEventListener('click', clickHandler);
@@ -896,7 +979,7 @@ export default class QuestManager {
   executeMovementTutorialPhase(phase) {
     // Show dialogue if present
     if (phase.dialogueId && state.dialogueManager) {
-      state.dialogueManager.show(phase.dialogueId);
+      this.showDialogue(phase.dialogueId);
     }
 
     const tileSize = state.mapData?.tilewidth || 32;
@@ -1049,7 +1132,33 @@ export default class QuestManager {
 
       if (matches) {
         console.log(`[QuestManager] Array manipulation completed: ${furnitureName}.${operation}("${itemName}")`);
+
+        // Learn the command that was used
+        this.learnCommandFromOperation(operation);
+
         this.completeCurrentPhase();
+      }
+    }
+  }
+
+  /**
+   * Learn a command based on the array operation used
+   */
+  learnCommandFromOperation(operation) {
+    if (!state.cheatSheet) return;
+
+    const operationToCommandMap = {
+      'pop': 'array_pop',
+      'push': 'array_push',
+      'shift': 'array_shift',
+      'unshift': 'array_unshift'
+    };
+
+    const commandId = operationToCommandMap[operation];
+    if (commandId) {
+      const command = state.cheatSheet.getAllCommands().find(cmd => cmd.id === commandId);
+      if (command) {
+        state.cheatSheet.learnCommand(command);
       }
     }
   }
@@ -1444,10 +1553,12 @@ export default class QuestManager {
     }
 
     // Completion dialogue (avoid duplicate if last phase already showed it)
-    const completionDialogueId = this.currentQuest.completionDialogueId;
-    const lastPhaseDialogueId = this.currentQuest.phases?.[this.currentQuest.phases.length - 1]?.dialogueId;
+    const completionDialogueId = this.resolveDialogueId(this.currentQuest.completionDialogueId);
+    const lastPhaseDialogueId = this.resolveDialogueId(
+      this.currentQuest.phases?.[this.currentQuest.phases.length - 1]?.dialogueId
+    );
     if (completionDialogueId && state.dialogueManager && completionDialogueId !== lastPhaseDialogueId) {
-      state.dialogueManager.show(completionDialogueId);
+      this.showDialogue(completionDialogueId);
     }
 
     // NEW: Handle onComplete actions

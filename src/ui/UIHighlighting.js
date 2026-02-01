@@ -8,8 +8,7 @@ class UIHighlightingSystem {
     this.isActive = false;
     this.currentTarget = null;
     this.onComplete = null;
-    this.overlay = null;
-    this.dialogueTarget = null;
+    this.elevatedParent = null;
   }
 
   /**
@@ -28,7 +27,6 @@ class UIHighlightingSystem {
     if (this.currentTarget) {
       this.resetTarget(this.currentTarget);
     }
-    const dialogueUI = document.getElementById('dialogue-box');
     const element = document.querySelector(selector);
     if (!element) {
       console.warn(`UIHighlighting: Element not found: ${selector}`);
@@ -40,14 +38,12 @@ class UIHighlightingSystem {
     // Neues Target setzen
     this.currentTarget = element;
 
-    // Overlay anzeigen
-    this.ensureOverlay(element);
-
     // Goldener Rahmen hinzufuegen
     element.classList.add('spotlight-target');
-    if (dialogueUI) {
-      dialogueUI.classList.add('spotlight-target');
-      this.dialogueTarget = dialogueUI;
+    const elevated = element.closest('.right-sidebar');
+    if (elevated) {
+      elevated.classList.add('spotlight-elevated');
+      this.elevatedParent = elevated;
     }
     if (pulse) {
       element.classList.add('spotlight-pulse');
@@ -68,12 +64,11 @@ class UIHighlightingSystem {
       this.resetTarget(this.currentTarget);
       this.currentTarget = null;
     }
-    if (this.dialogueTarget) {
-      this.resetTarget(this.dialogueTarget);
-      this.dialogueTarget = null;
+    if (this.elevatedParent) {
+      this.elevatedParent.classList.remove('spotlight-elevated');
+      this.elevatedParent = null;
     }
 
-    this.removeOverlay();
     this.isActive = false;
 
     if (this.onComplete) {
@@ -87,27 +82,6 @@ class UIHighlightingSystem {
    */
   resetTarget(element) {
     element.classList.remove('spotlight-target', 'spotlight-pulse');
-  }
-
-  ensureOverlay(targetElement) {
-    const host = (targetElement && targetElement.parentElement) || document.body;
-
-    if (this.overlay) {
-      if (this.overlay.parentElement !== host) {
-        host.insertBefore(this.overlay, host.firstChild);
-      }
-      return;
-    }
-
-    this.overlay = document.createElement('div');
-    this.overlay.className = 'spotlight-overlay';
-    host.insertBefore(this.overlay, host.firstChild);
-  }
-
-  removeOverlay() {
-    if (!this.overlay) return;
-    this.overlay.remove();
-    this.overlay = null;
   }
 
   /**

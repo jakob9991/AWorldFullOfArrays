@@ -21,9 +21,17 @@ export function setupCodeRunner(editorManager, executeButtonId = 'execute-button
 
   executeHandler = () => {
     if (state.dialogueManager?.isShowing) {
-      setOutput(outputBox, ['Bitte beende zuerst den Dialog, bevor du Code ausfuehrst.'], 'error');
-      state.audioManager?.playSoundEffect('error');
-      return;
+      const currentPhase = state.questManager?.currentQuest?.phases?.[state.questManager?.currentPhaseIndex ?? -1];
+      const shouldClose =
+        state.questManager?.shouldAutoCloseDialogueOnExecute?.() ??
+        (currentPhase?.type === 'code_challenge');
+      if (shouldClose) {
+        state.dialogueManager.cancel?.();
+      } else {
+        setOutput(outputBox, ['Bitte beende zuerst den Dialog, bevor du Code ausfuehrst.'], 'error');
+        state.audioManager?.playSoundEffect('error');
+        return;
+      }
     }
     if (state.keys) {
       movementKeys.forEach(key => {
@@ -66,6 +74,40 @@ export function cleanupCodeRunner() {
   executeHandler = null;
   executeButton = null;
   keyboardHandler = null;
+}
+
+/**
+ * Detect which array methods/commands were used and learn them
+ */
+function detectAndLearnCommands(code) {
+  if (!state.cheatSheet) return;
+
+  const commandPatterns = [
+    { regex: /console\.log\s*\(/g, id: 'console_log' },
+    { regex: /\.length\b/g, id: 'array_length' },
+    { regex: /\[\s*0\s*\]/g, id: 'array_index' },
+    { regex: /\[\s*\w+\.length\s*-\s*1\s*\]/g, id: 'array_index_last' },
+    { regex: /\.pop\s*\(\s*\)/g, id: 'array_pop' },
+    { regex: /\.push\s*\(/g, id: 'array_push' },
+    { regex: /\.shift\s*\(\s*\)/g, id: 'array_shift' },
+    { regex: /\.unshift\s*\(/g, id: 'array_unshift' },
+    { regex: /\.indexOf\s*\(/g, id: 'array_indexOf' },
+    { regex: /\.includes\s*\(/g, id: 'array_includes' },
+    { regex: /\.splice\s*\(/g, id: 'array_splice' },
+    { regex: /\.slice\s*\(/g, id: 'array_slice' },
+    { regex: /\.join\s*\(/g, id: 'array_join' },
+  ];
+
+  const commands = state.cheatSheet.getAllCommands();
+
+  for (const pattern of commandPatterns) {
+    if (pattern.regex.test(code)) {
+      const command = commands.find(cmd => cmd.id === pattern.id);
+      if (command) {
+        state.cheatSheet.learnCommand(command);
+      }
+    }
+  }
 }
 
 /**
@@ -525,6 +567,11 @@ function finishOutput(editorManager, outputBox, outputLog) {
 
   if (hasMatch) {
     setOutput(outputBox, outputLog, 'success');
+
+    // Learn commands used in the code
+    const userCode = editorManager.getUserCode();
+    detectAndLearnCommands(userCode);
+
     editorManager.markSuccess();
     editorManager.showEditor?.();
     return;
@@ -604,6 +651,11 @@ function setOutput(box, lines, status = 'default') {
   box.classList.remove('success', 'error');
   if (status === 'success') box.classList.add('success');
   if (status === 'error') box.classList.add('error');
+
+  // Flash to show output changed
+  box.classList.remove('flash');
+  void box.offsetWidth;
+  box.classList.add('flash');
 
   box.textContent = (Array.isArray(lines) ? lines.join('\n') : String(lines || '')) || 'Keine Ausgabe.';
 }

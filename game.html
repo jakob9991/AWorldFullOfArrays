@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="./src/styles/dialogue.css">
     <link rel="stylesheet" href="./src/styles/inventory.css">
     <link rel="stylesheet" href="./src/styles/joystick.css">
+    <link rel="stylesheet" href="./src/styles/cheatsheet.css">
     <link rel="stylesheet" href="./src/styles/ui-highlighting.css">
     <link rel="stylesheet" href="./src/styles/settings-menu.css">
     <link rel="stylesheet" href="./src/styles/pause-overlay.css">
@@ -116,6 +117,28 @@
             </div>
         </aside>
 
+        <!-- RIGHT TOP: CheatSheet Panel -->
+        <aside id="cheatsheet-panel" class="cheatsheet-panel">
+            <div class="cheatsheet-header">
+                <div class="cheatsheet-title">
+                    📚 BEFEHLE
+                    <span id="cheatsheet-counter" class="cheatsheet-counter">0</span>
+                </div>
+                <button id="cheatsheet-minimize-btn" class="cheatsheet-minimize-btn">▲</button>
+            </div>
+            <div id="cheatsheet-content" class="cheatsheet-content">
+                <div id="cheatsheet-commands" class="cheatsheet-commands">
+                    <div class="cheatsheet-empty">Noch keine Befehle gelernt</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Mobile CheatSheet Toggle Button -->
+        <button id="cheatsheet-toggle-btn" class="cheatsheet-toggle-btn hidden">📚</button>
+
+        <!-- Dialogue Dim Overlay -->
+        <div id="dialogue-overlay" class="dialogue-overlay hidden"></div>
+
         <!-- RIGHT SIDEBAR: Code Editor Only -->
         <div class="right-sidebar">
 
@@ -123,16 +146,7 @@
             <div id="bottom-panel" class="code-panel">
 
                 <!-- Header Bar with Close Button -->
-                <div class="code-panel-header">
-                    <div class="header-left">
-                        <span class="status-dot"></span>
-                        <span class="panel-title">ARRAY_OS v1.0</span>
-                    </div>
-                    <div class="header-right">
-                        <button id="expand-code-editor" class="icon-btn-small expand-btn-mobile" title="Vollbild">□</button>
-                        <button id="close-terminal" class="icon-btn-small" title="Schliessen [ESC]">&times;</button>
-                    </div>
-                </div>
+               
 
                 <!-- Code Editor Section -->
                 <div class="code-section">
@@ -315,7 +329,7 @@
 
                     <div class="dialogue-buttons">
                         <button id="dlg-btn-next" class="dialogue-button next">
-                            Weiter <span class="btn-icon">&#9660;</span>
+                            <span class="btn-label">Weiter</span> <span class="btn-icon">&#9660;</span><span class="btn-key-hint">ENTER</span>
                         </button>
                     </div>
                 </div>

@@ -42,6 +42,9 @@
     --font-ui: 'Inter', sans-serif;
     --font-code: 'Fira Code', monospace;
     --font-retro: 'Press Start 2P', cursive;
+
+    /* UI layout */
+    --ui-header-height: 56px;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }

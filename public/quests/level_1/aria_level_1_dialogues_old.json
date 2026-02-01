@@ -1,0 +1,227 @@
+{
+  "dialogues": {
+    "aria_intro": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "System initialisiert. Ich bin ARIA.", "emotion": "neutral" },
+        { "text": "Willkommen im ARRAY_OS. Diese Welt besteht aus Arrays.", "emotion": "teaching" }
+      ]
+    },
+    "aria_explain_movement": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Bewege dich ein wenig.", "emotion": "neutral" }
+      ]
+    },
+    "aria_explain_arrays": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Sieh dir die Kommode an. Sie ist ein Array.", "emotion": "teaching" },
+        { "text": "Arrays sind Container. In [] stehen die Werte.", "emotion": "neutral" },
+        { "text": "Beispiel: kommode = [\"handtuch\", \"pasta\"]", "emotion": "teaching" }
+      ]
+    },
+    "aria_explain_questlog": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Das ist dein Quest-Log. Hier siehst du deine Aufgaben.", "emotion": "teaching" },
+        { "text": "Erledigte werden durchgestrichen.", "emotion": "neutral" }
+      ]
+    },
+    "aria_explain_terminal": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Das ist dein Terminal. Hier schreibst du Code.", "emotion": "teaching" }
+      ]
+    },
+    "aria_explain_scanner": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Wenn du an Objekten vorbeiläufst, erscheinen sie hier als Arrays.", "emotion": "teaching" }
+      ]
+    },
+    "aria_explain_usercode": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Unter 'DEIN CODE' schreibst du deinen Code.", "emotion": "teaching" }
+      ]
+    },
+    "aria_explain_execute": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Druecke Strg+Enter oder klicke 'CODE AUSFUEHREN'.", "emotion": "teaching" }
+      ]
+    },
+    "aria_explain_execute_mobile": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Tippe auf den Pfeil, um den Code auszufuehren.", "emotion": "teaching" }
+      ]
+    },
+    "aria_goto_kommode": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Laufe jetzt zur Kommode.", "emotion": "neutral" }
+      ]
+    },
+    "aria_scanned_kommode": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Siehst du? Zwei Strings im Array.", "emotion": "teaching" },
+        { "text": "Arrays können alles speichern: Strings, Zahlen, Booleans...", "emotion": "neutral" }
+      ]
+    },
+    "aria_explain_console_log": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Gib das Array in der Konsole aus.", "emotion": "teaching" },
+        { "text": "Schreibe: console.log(kommode)", "emotion": "neutral" }
+      ]
+    },
+    "aria_console_log_success": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Eine Zeile Code reicht meist.", "emotion": "happy" },
+        { "text": "Unser Ziel: Arrays in Ordnung bringen.", "emotion": "neutral" }
+      ]
+    },
+    "aria_explain_reset": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Mit 'Reset Input' löschst du deinen Code.", "emotion": "teaching" },
+        { "text": "Klicke jetzt darauf.", "emotion": "neutral" }
+      ]
+    },
+    "aria_explain_tips": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Wenn du nicht weiterkommst - hier gibts Hinweise.", "emotion": "teaching" }
+      ]
+    },
+    "aria_explain_inventory": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Items die du aus Arrays entfernst, landen hier.", "emotion": "teaching" },
+        { "text": "Du kannst sie dann per Code woanders hinzufügen.", "emotion": "neutral" }
+      ]
+    },
+    "aria_explain_pop": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Arrays speichern ist gut. Aber wir müssen sie auch ändern können.", "emotion": "teaching" },
+        { "text": ".pop() entfernt das letzte Element.", "emotion": "neutral" }
+      ]
+    },
+    "aria_teach_pop_syntax": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Schreibe: kommode.pop()", "emotion": "teaching" },
+        { "text": "Name des Arrays, ein Punkt, dann der Befehl.", "emotion": "neutral" }
+      ]
+    },
+    "aria_pop_success": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Das entfernte Item ist jetzt im Inventar.", "emotion": "happy" }
+      ]
+    },
+    "aria_explain_push": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": ".push() fügt etwas hinten hinzu.", "emotion": "teaching" },
+        { "text": "Schreibe: kommode.push('pasta')", "emotion": "neutral" }
+      ]
+    },
+    "aria_push_success": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Item zurück in der Kommode.", "emotion": "happy" }
+      ]
+    },
+    "aria_scan_explore": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Schau dich um. Scanne 5 verschiedene Objekte.", "emotion": "neutral" }
+      ]
+    },
+    "aria_goto_table": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Gehe jetzt zum Tisch.", "emotion": "neutral" }
+      ]
+    },
+    "aria_explain_length": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Manchmal brauchen wir die Anzahl der Elemente.", "emotion": "teaching" },
+        { "text": "Schreibe: console.log(tisch.length)", "emotion": "neutral" }
+      ]
+    },
+    "aria_explain_first_index": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Greife zuerst auf das erste Element zu.", "emotion": "teaching" },
+        { "text": "Schreibe: console.log(tisch[0])", "emotion": "neutral" }
+      ]
+    },
+    "aria_first_index_success": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Perfekt. Index 0 ist das erste Element.", "emotion": "happy" }
+      ]
+    },
+    "aria_length_success": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": ".length gibt dir die Anzahl.", "emotion": "happy" }
+      ]
+    },
+    "aria_explain_index": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Arrays starten bei Index 0, nicht 1.", "emotion": "teaching" },
+        { "text": "Das letzte Element? tisch[tisch.length - 1]", "emotion": "neutral" }
+      ]
+    },
+    "aria_index_success": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "So greifst du auf einzelne Elemente zu.", "emotion": "happy" }
+      ]
+    },
+    "aria_box_final_test": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Jetzt kommt ein letzter Test.", "emotion": "neutral" },
+        { "text": "Finde die Box.", "emotion": "teaching" }
+      ]
+    },
+    "aria_explain_box": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Das ist ein besonderes Array.", "emotion": "teaching" },
+        { "text": "Manche Arrays lösen sich auf wenn sie leer sind.", "emotion": "neutral" }
+      ]
+    },
+    "aria_box_collected": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Box im Inventar. Jetzt zum Schrank.", "emotion": "neutral" }
+      ]
+    },
+    "aria_explain_push_schrank": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Pack die Box in den Schrank.", "emotion": "teaching" },
+        { "text": "Schreibe: schrank.push('box')", "emotion": "neutral" }
+      ]
+    },
+    "aria_level_complete": {
+      "speaker": "ARIA",
+      "messages": [
+        { "text": "Level 1 geschafft!", "emotion": "very_happy" },
+        { "text": "Du kennst jetzt: console.log(), .length, [index], .pop(), .push()", "emotion": "proud" }
+      ]
+    }
+  }
+}

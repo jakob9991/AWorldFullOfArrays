@@ -4,8 +4,8 @@
 
 .dialogue-panel {
     position: absolute;
-    top: 10px;
-    bottom: auto;
+    top: auto;
+    bottom: 60px;
     left: 50%;
     transform: translateX(-50%);
     width: 520px;
@@ -20,7 +20,7 @@
     outline-offset: 0;                      /* Direkt dran */
     
     padding: 12px 14px;
-    z-index: 230;
+    z-index: 240;
     
     /* Großer Schatten */
     box-shadow: 
@@ -30,6 +30,18 @@
     animation: slideUpFade 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
     image-rendering: pixelated;
 }
+
+.dialogue-overlay {
+    position: fixed;
+    top: var(--ui-header-height);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 210;
+    pointer-events: none;
+}
+
 
 @keyframes slideUpFade {
     from {
@@ -165,6 +177,14 @@
 .btn-icon {
     font-size: 7px;
     animation: bounceIcon 1s infinite;
+}
+
+.btn-key-hint {
+    font-size: 6px;
+    letter-spacing: 0.5px;
+    opacity: 0.85;
+    margin-left: 6px;
+    display: none;
 }
 
 @keyframes bounceIcon {

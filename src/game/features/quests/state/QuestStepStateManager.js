@@ -49,15 +49,19 @@ export class QuestStepStateManager {
       }
     });
 
+    // Capture CheatSheet learned commands
+    const learnedCommands = state.cheatSheet?.getLearnedCommands?.() || [];
+
     this._phaseSnapshots.set(key, {
       inventory: Array.isArray(state.inventory) ? state.inventory.slice() : [],
       placedItems: Array.isArray(state.placedItems) ? state.placedItems.slice() : [],
       containers,
       itemStates,
-      player
+      player,
+      learnedCommands
     });
     this._persistSnapshots();
-    console.log('[QuestStepState] snapshot stored', { key, containers: Object.keys(containers).length, items: Object.keys(itemStates).length, inventory: state.inventory?.length });
+    console.log('[QuestStepState] snapshot stored', { key, containers: Object.keys(containers).length, items: Object.keys(itemStates).length, inventory: state.inventory?.length, learnedCommands: learnedCommands.length });
   }
 
   restoreSnapshot(questId, phaseIndex) {
@@ -77,6 +81,11 @@ export class QuestStepStateManager {
       if (snapshot.player.direction !== undefined) {
         state.adam.direction = snapshot.player.direction;
       }
+    }
+
+    // Restore CheatSheet learned commands
+    if (state.cheatSheet?.setLearnedCommands && Array.isArray(snapshot.learnedCommands)) {
+      state.cheatSheet.setLearnedCommands(snapshot.learnedCommands);
     }
 
     const containerItemIds = new Set();
@@ -150,7 +159,7 @@ export class QuestStepStateManager {
     rebuildInteractiveGrid();
     updateArrayPanelIfNeeded(true);
     state.inventoryUI?.updateItems(state.inventory || [], state.itemCatalog || {});
-    console.log('[QuestStepState] restoreSnapshot done', { inventory: state.inventory?.length });
+    console.log('[QuestStepState] restoreSnapshot done', { inventory: state.inventory?.length, learnedCommands: snapshot.learnedCommands?.length || 0 });
   }
 
   restoreSnapshotForPhaseStart(questId, phaseIndex) {

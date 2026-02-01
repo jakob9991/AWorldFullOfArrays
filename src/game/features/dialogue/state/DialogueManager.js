@@ -1,4 +1,5 @@
 import { slideIn, slideOut } from '../../../../ui/motion.js';
+import { showSpotlight, hideSpotlight } from '../../../../ui/UIHighlighting.js';
 
 export default class DialogueManager {
   constructor() {
@@ -24,7 +25,8 @@ export default class DialogueManager {
       speaker: null,
       message: null,
       nextBtn: null,
-      skipBtn: null
+      skipBtn: null,
+      overlay: null
     };
 
     // MEMORY LEAK FIX: Store handler reference for cleanup
@@ -66,6 +68,7 @@ export default class DialogueManager {
     this.elements.message = box.querySelector('#dlg-message');
     this.elements.nextBtn = box.querySelector('#dlg-btn-next');
     this.elements.closeBtn = box.querySelector('#dlg-btn-close');
+    this.elements.overlay = document.getElementById('dialogue-overlay');
 
     // 4. Event Listeners hinzufügen (nur wenn Elemente gefunden wurden)
     if (this.elements.nextBtn) {
@@ -96,6 +99,10 @@ export default class DialogueManager {
     this.onCompleteCallback = onComplete;
     this.isShowing = true;
 
+    if (this.elements.overlay) {
+      this.elements.overlay.classList.remove('hidden');
+    }
+
     // Keep inventory open - don't hide it when dialogue appears
     // (Previously we hid inventory, but this caused issues with tutorial flow)
     this.wasInventoryOpen = false;
@@ -112,28 +119,59 @@ export default class DialogueManager {
     });
   }
 
+  isMobilePlatform() {
+    if (typeof window === 'undefined') return false;
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+      return true;
+    }
+    return window.innerWidth <= 1023;
+  }
+
+  resolvePlatformText(text) {
+    if (typeof text === 'string') return text;
+    if (!text || typeof text !== 'object') return '';
+    const isMobile = this.isMobilePlatform();
+    const primary = isMobile ? text.mobile : text.desktop;
+    if (typeof primary === 'string' && primary.trim().length > 0) {
+      return primary;
+    }
+    if (typeof text.default === 'string' && text.default.trim().length > 0) {
+      return text.default;
+    }
+    const fallback = isMobile ? text.desktop : text.mobile;
+    if (typeof fallback === 'string' && fallback.trim().length > 0) {
+      return fallback;
+    }
+    return '';
+  }
+
   // 4. Nachricht rendern (mit Typewriter Setup)
   renderCurrentMessage() {
     if (!this.currentDialogue) return;
-   
+
     const msgData = this.currentDialogue.messages[this.currentMessageIndex];
     const speakerName = this.currentDialogue.speaker || "Unbekannt";
 
     // UI Updates
     this.elements.speaker.textContent = speakerName;
     this.elements.speaker.setAttribute('data-speaker', speakerName.toLowerCase()); // Für CSS Farben
-    
+
     // Avatar Logik (Kannst du später mit echten Bildern ersetzen)
     this.elements.avatar.textContent = speakerName.charAt(0).toUpperCase();
     this.elements.box.setAttribute('data-emotion', msgData.emotion || 'neutral');
 
     // Text vorbereiten
     this.elements.message.textContent = ""; // Leeren
-    this.currentFullText = msgData.text;
-    
+    this.currentFullText = this.resolvePlatformText(msgData.text);
+
     // Button Text Logik
     const isLast = this.currentMessageIndex === this.currentDialogue.messages.length - 1;
     this.elements.nextBtn.innerHTML = isLast ? 'Beenden <span class="btn-icon">✓</span>' : 'Weiter <span class="btn-icon">▼</span>';
+
+    // UI Highlighting (wenn vorhanden)
+    if (msgData.highlight) {
+      showSpotlight(msgData.highlight, { pulse: true });
+    }
 
     // Typewriter starten
     this.startTypewriter(this.currentFullText);
@@ -142,8 +180,12 @@ export default class DialogueManager {
   // 5. Typewriter Effekt
   startTypewriter(text) {
     // Validate text parameter
-    if (typeof text !== 'string' || text.length === 0) {
+    if (typeof text !== 'string') {
       console.error('[DialogueManager] Invalid text for typewriter:', text);
+      this.finishTyping();
+      return;
+    }
+    if (text.length === 0) {
       this.finishTyping();
       return;
     }
@@ -212,6 +254,10 @@ export default class DialogueManager {
     if (!this.currentDialogue) return; // Schutz gegen Aufruf ohne aktiven Dialog
 
     this.clearAutoAdvance();
+
+    // Hide any active UI highlighting before moving to next message
+    hideSpotlight();
+
     if (this.currentMessageIndex < this.currentDialogue.messages.length - 1) {
       this.currentMessageIndex++;
       this.renderCurrentMessage();
@@ -236,6 +282,10 @@ export default class DialogueManager {
     const callback = this.onCompleteCallback;
 
     this.clearAutoAdvance();
+
+    // Hide any active UI highlighting when dialogue ends
+    hideSpotlight();
+
     // Reset state
     this.isShowing = false;
     slideOut(this.elements.box, {
@@ -244,6 +294,10 @@ export default class DialogueManager {
       display: 'none',
       addHidden: true
     });
+
+    if (this.elements.overlay) {
+      this.elements.overlay.classList.add('hidden');
+    }
     this.currentDialogue = null;
     this.onCompleteCallback = null;
 

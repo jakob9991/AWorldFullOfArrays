@@ -4,6 +4,7 @@ import { SaveManager } from '../game/core/state/SaveManager.js';
 import { SettingsManager } from '../game/core/state/SettingsManager.js';
 import { slideIn, slideOut, fadeIn, fadeOut, modalPopIn, modalPopOut } from './motion.js';
 import { VirtualJoystick } from './VirtualJoystick.js';
+import { CheatSheetUI } from './CheatSheetUI.js';
 
 export class UIControls {
   constructor() {
@@ -364,6 +365,10 @@ export class UIControls {
 
     // Initialize Virtual Joystick (Mobile only)
     this.virtualJoystick = new VirtualJoystick();
+
+    // Initialize CheatSheet
+    this.cheatSheet = new CheatSheetUI();
+    state.cheatSheet = this.cheatSheet;
 
    // console.log('[UIControls] Initialized');
   }

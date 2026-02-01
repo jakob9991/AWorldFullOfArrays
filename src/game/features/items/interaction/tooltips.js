@@ -12,6 +12,13 @@ export function drawObjectTooltips() {
   // Sortiere nach Y-Position (weiter unten = später gezeichnet = über anderen)
   // Dadurch werden überlappende Tooltips korrekt übereinander angezeigt
   const sortedObjects = [...nearbyObjects].sort((a, b) => a.y - b.y);
+  const placedTooltips = [];
+  const intersectsAny = (rect) => placedTooltips.some(other => (
+    rect.x < other.x + other.w &&
+    rect.x + rect.w > other.x &&
+    rect.y < other.y + other.h &&
+    rect.y + rect.h > other.y
+  ));
 
   sortedObjects.forEach(obj => {
     // Don't show tooltips for invisible objects
@@ -19,7 +26,7 @@ export function drawObjectTooltips() {
       return;
     }
     const tooltipX = obj.x + obj.width / 2;
-    const tooltipY = obj.y - 10; // Etwas über dem Objekt
+    let tooltipY = obj.y - 10; // Etwas über dem Objekt
 
     // Text-Properties - Pixel-Art Stil
     const text = (obj.name || 'Item').toUpperCase(); // Großbuchstaben für Retro-Look
@@ -35,9 +42,19 @@ export function drawObjectTooltips() {
 
     // Hintergrund - Eckig für Pixel-Art
     const bgX = Math.floor(tooltipX - textWidth / 2 - padding);
-    const bgY = Math.floor(tooltipY - textHeight - padding);
+    let bgY = Math.floor(tooltipY - textHeight - padding);
     const bgWidth = Math.ceil(textWidth + padding * 2);
     const bgHeight = textHeight + padding * 2;
+
+    // Avoid overlapping tooltips by stacking them upward when needed
+    let attempts = 0;
+    while (attempts < 6 && intersectsAny({ x: bgX, y: bgY, w: bgWidth, h: bgHeight })) {
+      bgY -= (bgHeight + 4);
+      tooltipY = bgY + textHeight + padding;
+      attempts += 1;
+    }
+
+    placedTooltips.push({ x: bgX, y: bgY, w: bgWidth, h: bgHeight });
 
     // Hintergrund zeichnen - Spiel-Farben
     // Hauptfarbe: #d4b896 (--bg-medium)

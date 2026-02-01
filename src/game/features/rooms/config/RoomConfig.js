@@ -11,7 +11,7 @@ export const RoomConfig = {
       requiredLevel: 1,
       doorId: null, // Startroom, keine Tür
       unlockMessage: 'Willkommen in deinem Zimmer!',
-      position: { x: 350, y:400} // Spawn-Position
+      position: { x: 550, y:550} // Spawn-Position
     },
      foyer: {
       id: 'foyer',
